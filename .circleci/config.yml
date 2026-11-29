@@ -1,31 +1,49 @@
-# CircleCI resolves a project's config from its DEFAULT branch when the project
-# is first set up, so this file has to exist on main for "Use Existing Config"
-# to succeed. The real pipelines (tests, image publishing) live on dev/staged;
-# this job only proves the lane is wired end to end and costs a few seconds.
+# CircleCI lane: activates as soon as the project is set up in CircleCI.
 version: 2.1
-
 jobs:
-  lane-check:
+  verify:
     docker:
-      - image: cimg/base:current
-    resource_class: small
+      - image: cimg/node:26.13.1
+    resource_class: medium
     steps:
       - checkout
+      - restore_cache:
+          keys:
+            - npm-{{ checksum "package-lock.json" }}
       - run:
-          name: lane is wired
-          command: |
-            echo "CircleCI lane OK for $CIRCLE_PROJECT_REPONAME"
-            echo "branch=$CIRCLE_BRANCH commit=$CIRCLE_SHA1"
+          name: install
+          command: npm ci --no-audit --no-fund
+      - save_cache:
+          key: npm-{{ checksum "package-lock.json" }}
+          paths:
+            - node_modules
       - run:
-          name: record where the real pipelines live
+          name: test
+          command: npm run test:api
+  tests:
+    docker:
+      - image: cimg/node:26.13.1
+    parallelism: 2
+    resource_class: medium
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - npm-{{ checksum "package-lock.json" }}
+      - run:
+          name: install
+          command: npm ci --no-audit --no-fund
+      - run:
+          name: install chromium
+          command: npx playwright install --with-deps chromium
+      - run:
+          name: install the Smarter Testing CLI
           command: |
-            git fetch --depth 1 origin dev 2>/dev/null || true
-            if git cat-file -e origin/dev:.circleci/config.yml 2>/dev/null; then
-              echo "dev carries a CircleCI config"; git show origin/dev:.circleci/config.yml | head -5
-            else
-              echo "dev carries no CircleCI config"
-            fi
-
+            curl -fLSs https://circle.ci/cli | sudo bash
+            circleci extension install testsuite
+      - run:
+          name: end-to-end tests (split by timing across nodes)
+          command: circleci testsuite run "tests"
 workflows:
-  lane:
-    jobs: [lane-check]
+  ci:
+    jobs: [verify, tests]
