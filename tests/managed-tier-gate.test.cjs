@@ -116,7 +116,7 @@ test("subscribe fails closed when the tier is unavailable", async () => {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ tier: "managed", email: "buyer@example.com" }),
   });
-  assert.equal(res.status, 503);
+  assert.equal(res.status, 200, "the host rewrites 503 into an HTML 504 page, so state answers are 200");
   const body = await res.json();
   assert.equal(body.code, "subscription_unavailable");
   assert.equal(body.checkoutUrl, null);
@@ -287,7 +287,7 @@ test("verify fails closed when the tier is unavailable", async () => {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ plan: "indie", invoiceId: "inv_abc12345", email: "buyer@example.com" }),
   });
-  assert.equal(res.status, 503);
+  assert.equal(res.status, 200, "the host rewrites 503 into an HTML 504 page, so state answers are 200");
   const body = await res.json();
   assert.equal(body.code, "subscription_unavailable");
   assert.equal(body.apiKey, undefined);
