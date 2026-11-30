@@ -1,9 +1,21 @@
+// Keep unit tests off the network: the artifact reader would otherwise fetch the
+// platform's published derivation on first request.
+process.env.OFFERS_ARTIFACT_PATH = require("node:path").join(__dirname, "fixtures/derived-offers.json");
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
 // Configuration alone must never expose an unqualified purchase path.
 process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
 const app = require("../server.js");
+
+const AVAILABLE_ARTIFACT = require("node:path").join(__dirname, "fixtures/derived-offers-managed-available.json");
+const UNAVAILABLE_ARTIFACT = require("node:path").join(__dirname, "fixtures/derived-offers.json");
+// The platform's published derivation is the second gate. Tests that expect the
+// tier to be sellable must supply evidence that the platform can deliver it.
+function useOffer(state) {
+  process.env.OFFERS_ARTIFACT_PATH = state === "available" ? AVAILABLE_ARTIFACT : UNAVAILABLE_ARTIFACT;
+}
+
 let server, base;
 before(async () => {
   server = app.listen(0, "127.0.0.1");
@@ -111,7 +123,8 @@ test("health and static pricing remain accessible", async () => {
     await response.arrayBuffer();
   }
 });
-test("a billing base alone is a complete offer, endpoint defaulting to the base", async () => {
+test("a billing base with platform evidence is a complete offer, endpoint defaulting to the base", async () => {
+  useOffer("available");
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
   delete process.env.MANAGED_GATEWAY_ENDPOINT;
   const body = await (await fetch(`${base}/api/pricing/managed`)).json();
@@ -138,6 +151,7 @@ test("a billing base alone is a complete offer, endpoint defaulting to the base"
   }
 });
 test("a fully configured deployment relays a Lightning invoice without claiming entitlement", async () => {
+  useOffer("available");
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
   process.env.MANAGED_GATEWAY_ENDPOINT = "https://api.conxian-labs.com/api/v1/agent";
   const pricing = await (await fetch(`${base}/api/pricing/managed`)).json();

@@ -1,3 +1,6 @@
+// Keep unit tests off the network: the artifact reader would otherwise fetch the
+// platform's published derivation on first request.
+process.env.OFFERS_ARTIFACT_PATH = require("node:path").join(__dirname, "fixtures/derived-offers.json");
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
