@@ -409,7 +409,10 @@ app.get("/api/health", (req, res) => {
     node: process.version,
     infrastructure: {
       status: "unverified",
-      provider: "Render",
+      // The provider is reported only when the host states it. This process runs
+      // on DigitalOcean App Platform and previously claimed "Render" here, which
+      // was simply false. An unreported provider is honest; a wrong one is not.
+      provider: process.env.HOSTING_PROVIDER || "unreported",
       databases: ["corelibs", "Software dev kit", "Business Operating System", "market", "Gateway", "Conxian Nexus"]
     }
   });
@@ -557,18 +560,106 @@ function unavailable(res, payload) {
   return res.status(200).json({ availability: "unavailable", ...payload });
 }
 
+// The platform publishes its own derivation of what may be sold today at
+// platform/derived-offers.json. This site must not re-derive that: two gates
+// drift, and the one that drifts open sells something the platform cannot
+// deliver. So the site reads the artifact and can only ever NARROW the answer —
+// a configured billing rail is necessary and never sufficient.
+const MANAGED_OFFER_ID = "managed-gateway";
+const OFFER_EVIDENCE_TTL_MS = 60_000;
+const offerEvidence = {
+  status: "unverified",
+  source: null,
+  observedAt: null,
+  offers: new Map(),
+  error: "not yet read",
+};
+
+function offersArtifactUrl() {
+  return configuredPublicHttpsUrl("OFFERS_ARTIFACT_URL") ||
+    "https://raw.githubusercontent.com/Conxian/conxius-platform/main/platform/derived-offers.json";
+}
+
+function offerEvidenceStale() {
+  return offerEvidence.observedAt === null ||
+    Date.now() - offerEvidence.observedAt > OFFER_EVIDENCE_TTL_MS;
+}
+
+function offersArtifactPath() {
+  const candidate = process.env.OFFERS_ARTIFACT_PATH;
+  return candidate && candidate.trim() ? candidate.trim() : null;
+}
+
+async function readArtifact() {
+  const localPath = offersArtifactPath();
+  if (localPath) return JSON.parse(require("node:fs").readFileSync(localPath, "utf8"));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch(offersArtifactUrl(), {
+      signal: controller.signal,
+      headers: { accept: "application/json" },
+    });
+    if (!response.ok) throw new Error(`artifact answered ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function refreshOfferEvidence() {
+  offerEvidence.source = offersArtifactPath() || offersArtifactUrl();
+  try {
+    const payload = await readArtifact();
+    const offers = new Map();
+    for (const offer of Array.isArray(payload?.offers) ? payload.offers : []) {
+      if (typeof offer?.id === "string") offers.set(offer.id, offer);
+    }
+    if (offers.size === 0) throw new Error("artifact carried no offers");
+    offerEvidence.offers = offers;
+    offerEvidence.status = "verified";
+    offerEvidence.error = null;
+  } catch (error) {
+    // Keep the last good map but mark it unusable: stale evidence is not evidence.
+    offerEvidence.status = "unverified";
+    offerEvidence.error = error?.message || String(error);
+  }
+  offerEvidence.observedAt = Date.now();
+}
+
+async function ensureOfferEvidence() {
+  // A changed source invalidates the cache: reading a different artifact while
+  // reporting the old one's answer is how a stale claim survives a fix.
+  const current = offersArtifactPath() || offersArtifactUrl();
+  if (offerEvidenceStale() || offerEvidence.source !== current) await refreshOfferEvidence();
+}
+
 function managedTierView() {
   const base = billingBase();
   const endpoint = managedEndpoint();
-  // Availability keys off the billing rail: without it no invoice can be issued
-  // and no key minted. The endpoint defaults to the base host, so a configured
-  // rail is a complete offer.
-  const available = base !== null;
+  // Two independent gates, both required: the billing rail (without it no invoice
+  // can be issued and no key minted) and the platform's published derivation
+  // (without it the platform cannot currently deliver the offer). The site can
+  // only narrow this answer, never widen it.
+  const railConfigured = base !== null;
+  const platformOffer = offerEvidence.status === "verified"
+    ? offerEvidence.offers.get(MANAGED_OFFER_ID) || null
+    : null;
+  const platformAllows = platformOffer !== null && platformOffer.availability === "available";
+  const available = railConfigured && platformAllows;
   return {
     ...MANAGED_TIER,
     pricingStatus: available ? "live" : "reference-only",
     availability: available ? "available" : "unavailable",
     productionSupported: available,
+    blockedBy: available ? null : railConfigured ? "platform-offer-unavailable" : "billing-rail-unconfigured",
+    platformOffer: {
+      id: MANAGED_OFFER_ID,
+      availability: platformAllows ? "available" : "unavailable",
+      source: offerEvidence.source,
+      evidenceStatus: offerEvidence.status,
+      error: offerEvidence.status === "verified" ? null : offerEvidence.error,
+    },
     endpoint: available ? endpoint : null,
     features: available
       ? ["managed-gateway-endpoint", "metered-relay", "rwa-verification", "settlement-ops"]
@@ -632,8 +723,9 @@ function withPricingJsonLd(html) {
   return html.replace("</head>", `${script}</head>`);
 }
 
-app.get("/api/pricing/managed", (req, res) => {
+app.get("/api/pricing/managed", async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
+  await ensureOfferEvidence();
   res.json(managedTierView());
 });
 
@@ -662,6 +754,7 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
   }
 
   res.setHeader("Cache-Control", "no-store");
+  await ensureOfferEvidence();
   const view = managedTierView();
   if (!view.productionSupported) {
     return unavailable(res, {
@@ -748,6 +841,7 @@ app.post("/api/onboarding/verify", onboardingLimiter, async (req, res) => {
   }
 
   res.setHeader("Cache-Control", "no-store");
+  await ensureOfferEvidence();
   const view = managedTierView();
   if (!view.productionSupported) {
     return unavailable(res, { error: "Managed subscriptions are not available", code: "subscription_unavailable" });
@@ -814,6 +908,7 @@ app.get("/api/onboarding/status", onboardingLimiter, async (req, res) => {
   if (!/^[A-Za-z0-9_-]{8,128}$/.test(invoiceId)) {
     return res.status(400).json({ error: "A valid invoice is required", code: "invalid_invoice" });
   }
+  await ensureOfferEvidence();
   const view = managedTierView();
   if (!view.productionSupported) {
     return unavailable(res, { error: "Managed subscriptions are not available", code: "subscription_unavailable" });

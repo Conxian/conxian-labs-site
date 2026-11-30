@@ -264,7 +264,11 @@ test.describe('Conxian Labs Comprehensive Site Verification', () => {
                 const healthJson = await healthRes.json();
                 expect(healthJson.status).toBe("healthy");
                 expect(healthJson.service).toBe("conxian-labs-site");
-                expect(healthJson.infrastructure.provider).toBe("Render");
+                // The provider is reported only when the host states it. Asserting
+                // "Render" here pinned a false claim: this process runs on
+                // DigitalOcean App Platform.
+                expect(healthJson.infrastructure.provider).toBe(process.env.HOSTING_PROVIDER || "unreported");
+                expect(healthJson.infrastructure.status).toBe("unverified");
                 expect(healthJson.infrastructure.databases).toContain("market");
 
                 // Test /api/services

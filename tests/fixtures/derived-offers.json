@@ -1,0 +1,22 @@
+{
+  "contractVersion": "1.0.0",
+  "observedAt": "2026-11-30T12:00:00Z",
+  "minimumEvidenceClass": "provider-manifest",
+  "summary": {
+    "total": 2,
+    "available": 0,
+    "unavailable": 2
+  },
+  "offers": [
+    {
+      "id": "managed-gateway",
+      "availability": "unavailable",
+      "tier": "supported"
+    },
+    {
+      "id": "gateway-observability",
+      "availability": "available",
+      "tier": "operational"
+    }
+  ]
+}
