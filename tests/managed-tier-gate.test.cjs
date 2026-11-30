@@ -1,9 +1,21 @@
+// Keep unit tests off the network: the artifact reader would otherwise fetch the
+// platform's published derivation on first request.
+process.env.OFFERS_ARTIFACT_PATH = require("node:path").join(__dirname, "fixtures/derived-offers.json");
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
 const fs = require("node:fs");
 const path = require("node:path");
 const app = require("../server.js");
+
+const AVAILABLE_ARTIFACT = require("node:path").join(__dirname, "fixtures/derived-offers-managed-available.json");
+const UNAVAILABLE_ARTIFACT = require("node:path").join(__dirname, "fixtures/derived-offers.json");
+// The platform's published derivation is the second gate. Tests that expect the
+// tier to be sellable must supply evidence that the platform can deliver it.
+function useOffer(state) {
+  process.env.OFFERS_ARTIFACT_PATH = state === "available" ? AVAILABLE_ARTIFACT : UNAVAILABLE_ARTIFACT;
+}
+
 
 // The managed tier must never advertise an offer it cannot honour. These tests
 // pin the gate: the tier is "live" only when the gateway billing base AND the
@@ -45,17 +57,26 @@ test("unconfigured managed tier is reference-only and unavailable", async () => 
   assert.equal(body.paymentRail, null);
 });
 
-test("a billing base alone is a complete offer, endpoint defaulting to the base", async () => {
+test("a billing base alone is not sufficient: the platform must also allow the offer", async () => {
+  useOffer("unavailable");
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
-  delete process.env.MANAGED_GATEWAY_ENDPOINT;
-  const body = await managed();
-  assert.equal(body.availability, "available");
-  assert.equal(body.productionSupported, true);
-  // The billing rail is the gateway host, so it is also the delivery endpoint.
-  assert.equal(body.endpoint, "https://gateway.conxian.org");
-  assert.equal(body.paymentRail, "lightning");
-  assert.deepEqual(body.qualificationRequired, ["payment", "entitlement"]);
+  const view = await managed();
+  assert.equal(view.availability, "unavailable");
+  assert.equal(view.productionSupported, false);
+  assert.equal(view.blockedBy, "platform-offer-unavailable");
+  assert.equal(view.platformOffer.id, "managed-gateway");
+  assert.equal(view.platformOffer.evidenceStatus, "verified");
 });
+
+test("a billing base with platform evidence defaults the endpoint to the base", async () => {
+  useOffer("available");
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  const view = await managed();
+  assert.equal(view.productionSupported, true);
+  assert.equal(view.endpoint, "https://gateway.conxian.org");
+  assert.equal(view.blockedBy, null);
+});
+
 
 test("a delivery endpoint alone does not make the tier available", async () => {
   delete process.env.MANAGED_BILLING_BASE_URL;
@@ -66,6 +87,7 @@ test("a delivery endpoint alone does not make the tier available", async () => {
 });
 
 test("both settings configured makes the tier live on the Lightning rail", async () => {
+  useOffer("available");
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
   process.env.MANAGED_GATEWAY_ENDPOINT = "https://gateway.conxian.org/v1/managed";
   const body = await managed();
@@ -99,6 +121,7 @@ test("an unsafe billing base keeps the tier unavailable", async () => {
 });
 
 test("an unsafe endpoint falls back to the valid billing base", async () => {
+  useOffer("available");
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
   process.env.MANAGED_GATEWAY_ENDPOINT = "javascript:alert(1)";
   const body = await managed();
@@ -136,6 +159,7 @@ test("subscribe rejects an unknown plan before contacting the gateway", async ()
 });
 
 test("subscribe relays a Lightning invoice from the gateway", async () => {
+  useOffer("available");
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
   process.env.MANAGED_GATEWAY_ENDPOINT = "https://gateway.conxian.org/v1/managed";
   const realFetch = global.fetch;
@@ -172,6 +196,7 @@ test("subscribe relays a Lightning invoice from the gateway", async () => {
 });
 
 test("subscribe fails closed when the gateway cannot issue an invoice", async () => {
+  useOffer("available");
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
   process.env.MANAGED_GATEWAY_ENDPOINT = "https://gateway.conxian.org/v1/managed";
   const realFetch = global.fetch;
@@ -196,6 +221,7 @@ test("subscribe fails closed when the gateway cannot issue an invoice", async ()
 });
 
 test("verify relays a settlement and returns the once-only key", async () => {
+  useOffer("available");
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
   process.env.MANAGED_GATEWAY_ENDPOINT = "https://gateway.conxian.org/v1/managed";
   const realFetch = global.fetch;
@@ -230,6 +256,7 @@ test("verify relays a settlement and returns the once-only key", async () => {
 });
 
 test("verify fails closed and never returns a key before settlement", async () => {
+  useOffer("available");
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
   process.env.MANAGED_GATEWAY_ENDPOINT = "https://gateway.conxian.org/v1/managed";
   const realFetch = global.fetch;
