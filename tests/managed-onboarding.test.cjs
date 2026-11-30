@@ -80,7 +80,7 @@ test("pricing preserves reference amounts without a live offer or payment pointe
 test("valid signup cannot report purchase, entitlement or provisioning success", async () => {
   delete process.env.MANAGED_BILLING_BASE_URL;
   const response = await post({ tier: "managed", email: "buyer@example.invalid" });
-  assert.equal(response.status, 503);
+  assert.equal(response.status, 200, "the host rewrites 503 into an HTML 504 page, so state answers are 200");
   assert.equal(response.headers.get("cache-control"), "no-store");
   const body = await response.json();
   assert.equal(body.code, "subscription_unavailable");
@@ -91,7 +91,7 @@ test("valid signup cannot report purchase, entitlement or provisioning success",
 });
 test("unconfigured checkout remains unavailable", async () => {
   delete process.env.MANAGED_BILLING_BASE_URL;
-  assert.equal((await post({ tier: "managed", email: "buyer@example.invalid" })).status, 503);
+  assert.equal((await post({ tier: "managed", email: "buyer@example.invalid" })).status, 200);
 });
 test("invalid tier keeps its validation error", async () => {
   const response = await post({ tier: "unsupported", email: "buyer@example.invalid" });
@@ -177,7 +177,7 @@ const postAccess = body => fetch(`${base}/api/onboarding/request-access`, {
 test("request-access fails closed when online intake is unconfigured", async () => {
   delete process.env.ACCESS_REQUEST_ENDPOINT;
   const response = await postAccess({ email: "buyer@example.invalid", organization: "ACME", need: "gateway" });
-  assert.equal(response.status, 503);
+  assert.equal(response.status, 200, "the host rewrites 503 into an HTML 504 page, so state answers are 200");
   assert.equal(response.headers.get("cache-control"), "no-store");
   const body = await response.json();
   assert.equal(body.received, false);

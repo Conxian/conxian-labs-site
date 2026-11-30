@@ -82,12 +82,12 @@ test("signup rejects an invalid sandbox name before any gateway call", async () 
     );
 });
 
-test("signup reports disabled (503) when the gateway has not enabled the lane", async () => {
+test("signup reports unavailable when the gateway has not enabled the lane", async () => {
     await withStubFetch(
         () => ({ ok: false, status: 404, json: async () => ({}) }),
         async () => {
             const response = await postSignup({ tenantId: "acme" });
-            assert.equal(response.status, 503);
+            assert.equal(response.status, 200, "the host rewrites 503 into an HTML 504 page, so state answers are 200");
             assert.equal((await response.json()).code, "signup_disabled");
         },
     );
@@ -122,7 +122,7 @@ test("signup is unavailable when no gateway is configured", async () => {
     delete process.env.MANAGED_BILLING_BASE_URL;
     try {
         const response = await postSignup({ tenantId: "acme" });
-        assert.equal(response.status, 503);
+        assert.equal(response.status, 200, "the host rewrites 503 into an HTML 504 page, so state answers are 200");
         assert.equal((await response.json()).code, "signup_unavailable");
     } finally {
         process.env.MANAGED_BILLING_BASE_URL = previous;
