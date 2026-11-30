@@ -1,3 +1,6 @@
+// Keep unit tests off the network: the artifact reader would otherwise fetch the
+// platform's published derivation on first request.
+process.env.OFFERS_ARTIFACT_PATH = require("node:path").join(__dirname, "fixtures/derived-offers.json");
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
@@ -6,6 +9,15 @@ const path = require("node:path");
 
 process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
 const app = require("../server.js");
+
+const AVAILABLE_ARTIFACT = require("node:path").join(__dirname, "fixtures/derived-offers-managed-available.json");
+const UNAVAILABLE_ARTIFACT = require("node:path").join(__dirname, "fixtures/derived-offers.json");
+// The platform's published derivation is the second gate. Tests that expect the
+// tier to be sellable must supply evidence that the platform can deliver it.
+function useOffer(state) {
+  process.env.OFFERS_ARTIFACT_PATH = state === "available" ? AVAILABLE_ARTIFACT : UNAVAILABLE_ARTIFACT;
+}
+
 
 const root = path.join(__dirname, "..");
 let server, base;
@@ -41,6 +53,7 @@ test("status fails closed when the tier is unavailable", async () => {
 });
 
 test("status reports pending-payment when the gateway shows no settled credit", async () => {
+  useOffer("available");
   const realFetch = global.fetch;
   global.fetch = async (url) => {
     if (String(url).includes("/api/v1/billing/balance")) {
@@ -62,6 +75,7 @@ test("status reports pending-payment when the gateway shows no settled credit", 
 });
 
 test("status reports active only when the gateway shows settled credit", async () => {
+  useOffer("available");
   const realFetch = global.fetch;
   global.fetch = async (url) => {
     if (String(url).includes("/api/v1/billing/balance")) {
@@ -79,6 +93,7 @@ test("status reports active only when the gateway shows settled credit", async (
 });
 
 test("status fails closed when the gateway is unreachable", async () => {
+  useOffer("available");
   const realFetch = global.fetch;
   global.fetch = async (url) => {
     if (String(url).includes("/api/v1/billing/balance")) {
