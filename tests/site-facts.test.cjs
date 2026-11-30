@@ -44,8 +44,9 @@ test("the retired 'Conclave SDK' name is not used as a public product label", ()
 });
 
 test("the homepage repository count matches the live public org repo count", () => {
-    // 10 public, non-archived repos in the Conxian org (verified via the API).
-    assert.match(read("index.html"), /cx-trust-num">10<\/span><span class="cx-trust-label">Public repositories/);
+    // 11 public repos in the Conxian org (GET /orgs/Conxian/repos?type=public, 2026-11-30).
+    // The org total is 14: 11 public + 3 private, of which conxian.github.io is archived.
+    assert.match(read("index.html"), /cx-trust-num">11<\/span><span class="cx-trust-label">Public repositories/);
 });
 
 test("render.yaml documents the Lightning rail, not a retired Merchant-of-Record key", () => {
