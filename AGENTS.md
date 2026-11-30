@@ -8,7 +8,7 @@
 - **Test (single file):** `npx playwright test tests/nav-dropdown.spec.ts`
 - **Debug tests:** `npx playwright test --headed`
 - **Browser install:** `npx playwright install --with-deps chromium`
-- **Node:** v26 (matches `actions/setup-node`, `package.json` engines, and the Render runtime)
+- **Node:** v26 (matches `actions/setup-node`, `package.json` engines, and the App Platform `NODE_VERSION` build env)
 
 ## Promotion and release controls
 
@@ -23,9 +23,13 @@
 
 | Environment | Target | URL | Branch |
 |---|---|---|---|
-| `production` | Render | `www.conxian-labs.com` | `main` (gated by `deploy.yml`) |
+| `production` | DigitalOcean App Platform | `www.conxian-labs.com` | `main` (gated by promotion policy) |
 
-- **Production (Render)**: **Authoritative host.** Auto-deploys via `deploy.yml` signal → Render detects `main` push; pull request previews enabled (Oregon region). Service: `conxian-labs-site` (Node.js web service).
+- **Production (DigitalOcean App Platform)**: **Authoritative host.** App `conxian-labs`, service `labs`,
+  built from `main` with `node server.js`. Deploys are triggered through the App Platform API, not by
+  push: the service has no `deploy_on_push` flag, so a merge to `main` does not itself deploy.
+  `HOSTING_PROVIDER=digitalocean-app-platform` is set in the app spec so `/api/health` can report the
+  host truthfully instead of guessing. Render is no longer used for this site.
 - **GitHub Pages (legacy)**: **Disabled 2026-08-02.** The org-level Pages surface (`conxian.github.io` → `pages.conxian-labs.com`) is a separate concern and does not duplicate production authority.
 
 ## Architecture
@@ -40,9 +44,9 @@
 - **Icons:** `icons.js` — inline SVG replacements (no Material Symbols CDN). Any icon used in markup MUST be defined here or it renders as literal text. `tests/icon-map.test.cjs` enforces this.
 - **Navigation** (`nav.js`): renders the header, footer, and mobile menu at runtime on every page. Desktop dropdowns use hover intent — a ~60ms open delay, a ~220ms close grace, and a CSS bridge (`.cx-menu-panel::before`) spanning the trigger-to-panel gap, so the menu stays open while the pointer travels into it. A hover-opened menu is pinned by a click (the click does not toggle it shut); a second click closes it. `ArrowDown`/`ArrowUp`/`Escape`/`Tab` are handled. `tests/nav-dropdown.spec.ts` covers all of this.
 - **Search** (`search.js`): hand-maintained client-side index. Every `url` must resolve to a real file and every `#anchor` to a real `id`; `tests/search-index.test.cjs` enforces both.
-- **Status probes** (`server.js` → `/api/status`): services are Render **free** instances that cold-start, so each is probed up to `PROBE_ATTEMPTS` (3) times within `PROBE_TOTAL_BUDGET_MS` (60s). Only transport failures/timeouts are retried; an HTTP error status is an honest answer. `unreachable` means every attempt failed. HTTP **429** is classified `rate-limited`, not `unreachable`: the edge answered, so DNS/TLS/edge are proven alive, but identity cannot be confirmed while throttled, so it is never `verified` and never raises `major-outage`. Reported as `rateLimited`. The snapshot also reports `cacheTtlMs` (`PROBE_CACHE_MS`, 30s) so the status page times its refresh to the real cache boundary. Do not poll `/api/status` faster than the 30s cache; tight loops throttle the origin and produce a self-inflicted 429 sweep. Override via `STATUS_PROBE_ATTEMPTS`, `STATUS_PROBE_ATTEMPT_TIMEOUT_MS`, `STATUS_PROBE_BACKOFF_MS`, `STATUS_PROBE_TOTAL_BUDGET_MS`. Do not "fix" cold starts by adding a keep-alive: Render allows only 750 free instance-hours/month per workspace, and three always-on services need ~2,160.
+- **Status probes** (`server.js` → `/api/status`): probed services may cold-start, so each is probed up to `PROBE_ATTEMPTS` (3) times within `PROBE_TOTAL_BUDGET_MS` (60s). Only transport failures/timeouts are retried; an HTTP error status is an honest answer. `unreachable` means every attempt failed. HTTP **429** is classified `rate-limited`, not `unreachable`: the edge answered, so DNS/TLS/edge are proven alive, but identity cannot be confirmed while throttled, so it is never `verified` and never raises `major-outage`. Reported as `rateLimited`. The snapshot also reports `cacheTtlMs` (`PROBE_CACHE_MS`, 30s) so the status page times its refresh to the real cache boundary. Do not poll `/api/status` faster than the 30s cache; tight loops throttle the origin and produce a self-inflicted 429 sweep. Override via `STATUS_PROBE_ATTEMPTS`, `STATUS_PROBE_ATTEMPT_TIMEOUT_MS`, `STATUS_PROBE_BACKOFF_MS`, `STATUS_PROBE_TOTAL_BUDGET_MS`. Do not "fix" cold starts by adding a keep-alive: always-on instances cost money on every host this estate uses, and the retry budget already covers a cold start.
 - **Dynamic API:** `GET /api/health`, `GET /api/site-map`, `GET /api/status`, `GET /api/services`, `GET /api/pricing/managed`
-- **Deploy:** Render web service (`conxian-labs-site`), Node.js environment
+- **Deploy:** DigitalOcean App Platform app `conxian-labs`, service `labs`, Node.js (`node server.js`); deploys via API, not on push
 - **Repo skills** (`.agents/skills/`): repo-scoped guidance for agents — `conxian-design-system`, `conxian-nav-and-search`, `conxian-status-truth`, `conxian-evidence-claims`
 
 ## Design System ("Ivory Foundation")
@@ -101,22 +105,22 @@ desktop menus.
 - `.github/workflows/ci.yml` — build-and-test + security-scan (gitleaks) on push/PR to main, staged, and dev; also runs the branch-promotion policy unit tests.
 - `.github/workflows/branch-promotion-policy.yml` — read-only, trusted-default-branch promotion enforcement for PRs targeting main/staged/dev.
 - `.github/workflows/auto-promotion.yml` — opens immutable promotion candidates: on push to `dev`/`staged` (`dev`→`staged`, `staged`→`main`) and an hourly soak re-check that promotes `staged`→`main` once `MIN_MAINNET_DWELL_HOURS` (default 12) is met.
-- `.github/workflows/deploy.yml` — deployment signal on push to main (`environment: production`)
+- `.github/workflows/deploy.yml` — post-merge smoke check: asserts the live site answers `/api/health` after a `main` push. It does not deploy; deployment is out-of-band via the App Platform API.
 - `.github/workflows/dependency-review.yml` — on PR when lockfiles change
-- **Render**: auto-deploy from `main` → `conxian-labs-site` (Node.js web service, `environment: production`)
+- **DigitalOcean App Platform**: app `conxian-labs` → service `labs` from `main`; deployed via API, verified by `deploy.yml`
 - **GitHub Pages**: org-level (`conxian.github.io` → `pages.conxian-labs.com`), separate from this repo's pipeline; repo-level Pages retired
 
 ## Integration Landscape
 
 | Service | Projects / Resources | Status |
 |---|---|---|
-| **Render** | `conxian-labs-site` (srv-<redacted>) — Node.js web, free, Oregon | ✅ Deployed (v1.1.0) |
+| **DigitalOcean App Platform** | `conxian-labs` — service `labs`, Node.js, `conxian-labs-yiu6o.ondigitalocean.app` | ✅ Deployed |
 | **Supabase** | `Conxian BOS` (supabase-ref-redacted) — PG 17.6, eu-central-1 | ✅ ACTIVE_HEALTHY |
 | **Supabase** | `Conxian-platform` (supabase-ref-redacted) — PG 17.6, eu-central-1 | ✅ ACTIVE_HEALTHY |
 | **NEON** | `Gateway` (neon-ref-redacted) — PG 18, aws-ap-southeast-1 | ✅ Active |
 | **NEON** | `Conxian Nexus` (neon-ref-redacted) — PG 17, aws-eu-central-1 | ✅ Active |
 
-- **Render custom domain**: `www.conxian-labs.com` resolves to `conxian-labs-site.onrender.com` (proxied CNAME); the apex `conxian-labs.com` is a proxied CNAME to the same origin and redirects to `www`. `control.conxian-labs.com` is a Cloudflare 301 redirect to `bos.conxian-labs.com` (Vercel removed 2026-11-03).
+- **Custom domain**: `www.conxian-labs.com` and `conxian-labs.com` are proxied CNAMEs to `conxian-labs-yiu6o.ondigitalocean.app`, served through the `conxian-proxy` Worker; the apex redirects to `www`. `control.conxian-labs.com` is a Cloudflare 301 redirect to `bos.conxian-labs.com` (Vercel removed 2026-11-03).
 - **NEON org**: `neon-org-ref-redacted` (personal API key) — inventory retained privately in `.github-private/restricted/2026-11-14/`
 - **Supabase org**: `supabase-org-ref-redacted` (PAT `sbp_...`)
 
