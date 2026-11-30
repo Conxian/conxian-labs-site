@@ -16,7 +16,7 @@ Host the Conxian-Labs public site and serve as the portfolio, trust, and discove
 
 **Active public surface.** This repository is maintained as a public information and navigation layer for Conxian-Labs and linked ecosystem repositories.
 
-There are currently **no published GitHub releases** for this repository. Unless and until that changes, it should be understood as a deployment-tracked public site repository rather than a versioned application release surface.
+The latest published GitHub release is `v1.1.0` (2026-07-10). This repository remains a deployment-tracked public site rather than a versioned application release surface; the release is a point-in-time site snapshot, not an application support commitment.
 
 ## Audience
 

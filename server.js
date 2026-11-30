@@ -548,6 +548,15 @@ function managedEndpoint() {
   return configuredPublicHttpsUrl("MANAGED_GATEWAY_ENDPOINT") || billingBase();
 }
 
+// DigitalOcean App Platform's ingress replaces an upstream 503 with its own branded
+// 504 HTML page, so a truthful "not available" answer never reaches the browser as
+// JSON — it arrives as an HTML error page with the wrong status. Business-state
+// answers therefore return 200 with availability: "unavailable", matching
+// /api/pricing/managed. A 503 here is a hosting bug, not a client error.
+function unavailable(res, payload) {
+  return res.status(200).json({ availability: "unavailable", ...payload });
+}
+
 function managedTierView() {
   const base = billingBase();
   const endpoint = managedEndpoint();
@@ -655,7 +664,7 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const view = managedTierView();
   if (!view.productionSupported) {
-    return res.status(503).json({
+    return unavailable(res, {
       error: "Managed subscriptions are not available",
       code: "subscription_unavailable",
       tier: MANAGED_TIER.id,
@@ -741,7 +750,7 @@ app.post("/api/onboarding/verify", onboardingLimiter, async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const view = managedTierView();
   if (!view.productionSupported) {
-    return res.status(503).json({ error: "Managed subscriptions are not available", code: "subscription_unavailable" });
+    return unavailable(res, { error: "Managed subscriptions are not available", code: "subscription_unavailable" });
   }
 
   // The tenant is the invoice id: the gateway binds the minted key to it, so the
@@ -769,7 +778,7 @@ app.post("/api/onboarding/verify", onboardingLimiter, async (req, res) => {
       });
     }
     if (response.status === 503) {
-      return res.status(503).json({
+      return unavailable(res, {
         code: "activation_unavailable",
         settled: false,
         next: "Entitlement issuance is not available right now; try again shortly.",
@@ -807,7 +816,7 @@ app.get("/api/onboarding/status", onboardingLimiter, async (req, res) => {
   }
   const view = managedTierView();
   if (!view.productionSupported) {
-    return res.status(503).json({ error: "Managed subscriptions are not available", code: "subscription_unavailable" });
+    return unavailable(res, { error: "Managed subscriptions are not available", code: "subscription_unavailable" });
   }
   try {
     const controller = new AbortController();
@@ -875,7 +884,7 @@ app.post("/api/signup", onboardingLimiter, async (req, res) => {
 
   const base = signupBase();
   if (base === null) {
-    return res.status(503).json({
+    return unavailable(res, {
       error: "Self-serve sign-up is not available on this deployment",
       code: "signup_unavailable",
       next: "Request access and the team will provision an account.",
@@ -903,7 +912,7 @@ app.post("/api/signup", onboardingLimiter, async (req, res) => {
 
     if (response.status === 404) {
       // The gateway has not enabled its open sign-up lane.
-      return res.status(503).json({
+      return unavailable(res, {
         error: "Self-serve sign-up is not enabled yet",
         code: "signup_disabled",
         next: "Request access and the team will provision an account.",
@@ -961,7 +970,7 @@ app.post("/api/onboarding/request-access", onboardingLimiter, async (req, res) =
 
   const intakeUrl = configuredUrl("ACCESS_REQUEST_ENDPOINT");
   if (intakeUrl === null) {
-    return res.status(503).json({
+    return unavailable(res, {
       received: false,
       code: "intake_not_configured",
       fallbackUrl: ACCESS_REQUEST_FALLBACK,

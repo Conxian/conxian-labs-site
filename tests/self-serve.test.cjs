@@ -33,7 +33,7 @@ test("status fails closed when the tier is unavailable", async () => {
   delete process.env.MANAGED_BILLING_BASE_URL;
   try {
     const res = await fetch(`${base}/api/onboarding/status?invoiceId=${INVOICE}`);
-    assert.equal(res.status, 503);
+    assert.equal(res.status, 200, "the host rewrites 503 into an HTML 504 page, so state answers are 200");
     assert.equal((await res.json()).code, "subscription_unavailable");
   } finally {
     process.env.MANAGED_BILLING_BASE_URL = saved;
