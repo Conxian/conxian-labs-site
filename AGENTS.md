@@ -122,3 +122,18 @@ desktop menus.
 
 ---
 *CONXIAN-LABS // 2026 // SOVEREIGN AUTONOMOUS BUSINESS (SAB)*
+
+## Hosting constraints (verified 2026-11-30)
+
+The site runs on DigitalOcean App Platform behind Cloudflare. **The App Platform ingress
+replaces an upstream `503` with its own branded `504` HTML page.** Measured in production:
+`POST /api/onboarding/subscribe` and `POST /api/onboarding/verify` returned `504 text/html`
+while the same code returned `503` JSON locally, and the response body was DO's error page.
+
+So a business-state answer ("this offer is not available") must never use `503`. It returns
+`200` with `availability: "unavailable"` and a `code`, matching `/api/pricing/managed`. Use
+`unavailable(res, payload)` in `server.js`; `tests/unavailable-status.test.cjs` fails the
+build if `res.status(503)` returns.
+
+`502`/`504` remain reserved for genuine upstream failures. `503` from the Cloudflare Worker
+intake receiver is unaffected — Workers do not rewrite it.
