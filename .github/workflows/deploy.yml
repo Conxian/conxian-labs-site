@@ -1,16 +1,31 @@
-name: Deployment Signal
+name: Post-merge smoke
 
+# Deployment to DigitalOcean App Platform is triggered out-of-band through the App
+# Platform API; the service has no deploy_on_push flag, so a merge to `main` does not
+# itself deploy. This job therefore verifies the live surface instead of claiming to
+# signal a deploy it does not perform.
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  signal-deployment:
-    runs-on: ubuntu-latest
+  smoke:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     environment: production
     steps:
-    - name: Signal Render Deployment
-      run: echo "Deployment signaled to Render for Conxian Labs Static Site"
+      - name: Assert the live site answers honestly
+        run: |
+          set -u
+          body=$(curl -fsS --max-time 20 https://www.conxian-labs.com/api/health) || {
+            echo "live /api/health did not answer"; exit 1; }
+          echo "$body"
+          echo "$body" | grep -q '"status":"healthy"' || { echo "status is not healthy"; exit 1; }
+          # A provider of "unreported" is correct when the host does not state one; the
+          # one thing that must never appear again is a provider the site does not run on.
+          if echo "$body" | grep -q '"provider":"Render"'; then
+            echo "the site reports Render while running on App Platform"; exit 1; fi
+          echo "live surface answered and does not misreport its host"
