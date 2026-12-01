@@ -164,3 +164,31 @@ test("the search index does not call Market a live settlement engine", () => {
     assert.ok(!/Conxian Market — Settlement Engine/.test(search), "search must not label Market a live settlement engine");
     assert.match(search, /Settlement & Fee-Model SDK/);
 });
+
+test("governance taxonomy is not claimed as published", () => {
+    // The governance taxonomy lock is empty by design until a provider publishes a
+    // version; the platform never invents one (GOVERNANCE_DEFAULTS_AND_DYNAMIC_PARAMETERS_2026_11_30.md §3).
+    const html = read("research/index.html");
+    assert.match(html, /taxonomy lock is/, "research must state the taxonomy lock is empty");
+    assert.match(html, /empty by design/, "research must state the taxonomy lock is empty by design");
+});
+
+test("actor signatures are presence-only, not cryptographically verified", () => {
+    // Signatures are shape-checked only today; cryptographic verification is #1710 (§6).
+    const html = read("research/index.html");
+    assert.match(html, /Presence-only today/, "research must state signatures are presence-only today");
+    assert.ok(!/signatures are cryptographically verified/i.test(html), "research must not claim signatures are verified");
+});
+
+test("governance registry reports 0 production-supported rows", () => {
+    const html = read("research/index.html");
+    assert.match(html, /0 production-supported/, "research must report 0 production-supported governance rows");
+});
+
+test("anchoring uses the two-family stacks-burn/bitcoin-l1 model, not a single L1 label", () => {
+    const html = read("research/index.html");
+    assert.match(html, /stacks-burn/, "research must name the stacks-burn anchor family");
+    assert.match(html, /bitcoin-l1/, "research must name the bitcoin-l1 anchor family");
+    assert.ok(!/Bitcoin L1 Native/i.test(html), "research must not reduce anchoring to a single 'Bitcoin L1 Native' family");
+});
+
