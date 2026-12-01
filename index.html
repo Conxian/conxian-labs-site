@@ -213,6 +213,7 @@
                     : "Services reachable — " + d.verified + "/" + (d.production?.commissioned ?? d.total) + " verified")
                 : overall === "partial-outage" ? "Partial verification — " + d.verified + "/" + d.total + " verified"
                 : overall === "major-outage" ? "No service verified"
+                : overall === "unverified" ? d.verified + "/" + d.total + " services reachable — production readiness not yet confirmed"
                 : "Status unknown";
             line.textContent = label;
             list.innerHTML = (d.services || []).map(function (s) {
