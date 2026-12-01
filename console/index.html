@@ -92,6 +92,7 @@
         <h2 class="cx-h2">Self-serve managed gateway checkout.</h2>
         <p class="cx-lead">Pick a plan and create a Lightning invoice. Scan the QR or paste the invoice into any Lightning wallet; the gateway issues your managed API key the moment the payment settles. You can look up an existing subscription by its invoice id at any time.</p>
         <p class="cx-form-note"><span class="cx-pill cx-pill--pending">Rolling out</span> Available only while the managed tier is live. When it is not, this form points you to the commercial team — or request a full account instead.</p>
+        <p class="cx-form-note" id="ss-pilot-banner" hidden><span class="cx-pill cx-pill--pending">Early access</span> This is a pilot offering — production attestation (independent review) is still pending. Settlement is proposal-only; the gateway never moves funds.</p>
         <form class="cx-access-form" id="serve-form" novalidate>
           <div class="cx-field">
             <label for="ss-plan">Plan</label>
@@ -150,6 +151,14 @@
         el.className = "cx-form-status" + (state === "ok" ? " cx-status-ok" : state === "warn" ? " cx-status-warn" : state === "error" ? " cx-status-err" : "");
         el.textContent = text;
       }
+
+      // Show the honest "Early access / pilot" banner when the managed tier is in
+      // pilot mode (production attestation still pending). Org-wide directive:
+      // sell a clearly-labelled pilot now, earn the production tier later.
+      fetch("/api/pricing/managed").then(function (r) { return r.json(); }).then(function (p) {
+        var b = document.getElementById("ss-pilot-banner");
+        if (b && p && p.pilot === true) b.hidden = false;
+      }).catch(function () {});
 
       var serveForm = document.getElementById("serve-form");
       if (serveForm) {
