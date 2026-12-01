@@ -188,6 +188,51 @@ const postAccess = body => fetch(`${base}/api/onboarding/request-access`, {
   method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
 });
 
+test("a configured deployment relays a Paystack card checkout without claiming entitlement", async () => {
+  useOffer("available");
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  const postCard = body => fetch(`${base}/api/onboarding/card`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  const realFetch = global.fetch;
+  let seenBody = null;
+  global.fetch = async (url, opts) => {
+    if (String(url).includes("/api/v1/billing/paystack/checkout")) {
+      seenBody = JSON.parse(opts.body);
+      return { ok: true, json: async () => ({
+        authorization_url: "https://checkout.paystack.com/x", reference: "T1", mode: "oneoff",
+      }) };
+    }
+    return realFetch(url, opts);
+  };
+  try {
+    const response = await postCard({ tier: "managed", plan: "business", email: "buyer@example.invalid" });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.paymentRail, "card");
+    assert.equal(body.authorizationUrl, "https://checkout.paystack.com/x");
+    assert.equal(body.entitlement, "pending-payment");
+    assert.ok(body.tenantId, "a tenant id keys the minted entitlement");
+    // The site never sends an amount: the gateway owns the price.
+    assert.equal(seenBody.amount, undefined);
+    assert.equal(seenBody.tenant_id, body.tenantId);
+    for (const field of ["apiKey", "license", "provisioned"]) assert.equal(body[field], undefined);
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+test("card checkout rejects an invalid email before any provider call", async () => {
+  const response = await fetch(`${base}/api/onboarding/card`, {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ tier: "managed", email: "nope" }),
+  });
+  assert.equal(response.status, 400);
+  const body = await response.json();
+  assert.equal(body.code, "invalid_email");
+});
+
+
 test("request-access fails closed when online intake is unconfigured", async () => {
   delete process.env.ACCESS_REQUEST_ENDPOINT;
   const response = await postAccess({ email: "buyer@example.invalid", organization: "ACME", need: "gateway" });
