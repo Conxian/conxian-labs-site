@@ -1,9 +1,9 @@
-name: Post-merge smoke
+name: Deploy (post-merge)
 
-# Deployment to DigitalOcean App Platform is triggered out-of-band through the App
-# Platform API; the service has no deploy_on_push flag, so a merge to `main` does not
-# itself deploy. This job therefore verifies the live surface instead of claiming to
-# signal a deploy it does not perform.
+# Automated production deploy: every push to `main` triggers a DigitalOcean App
+# Platform deployment, waits for it, then asserts the live surface answers
+# honestly. The App Platform service has no deploy_on_push flag, so the deploy is
+# triggered out-of-band through the App Platform API. No manual approval gate.
 on:
   push:
     branches: [ main ]
@@ -13,10 +13,46 @@ permissions:
   contents: read
 
 jobs:
-  smoke:
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    environment: production
+  deploy:
+    runs-on: ubuntu-latest
     steps:
+      - name: Trigger DigitalOcean App Platform deployment
+        id: trigger
+        env:
+          DO_API_TOKEN: ${{ secrets.DO_API_TOKEN }}
+          DO_APP_ID: 423578d1-b07c-4418-b2d2-3c5205274064
+        run: |
+          set -euo pipefail
+          resp=$(curl -fsS -X POST \
+            -H "Authorization: Bearer ${DO_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            "https://api.digitalocean.com/v2/apps/${DO_APP_ID}/deployments" \
+            -d '{}')
+          echo "${resp}"
+          id=$(printf '%s' "${resp}" | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
+          echo "deployment-id=${id}" >> "${GITHUB_OUTPUT}"
+
+      - name: Wait for deployment
+        env:
+          DO_API_TOKEN: ${{ secrets.DO_API_TOKEN }}
+          DO_APP_ID: 423578d1-b07c-4418-b2d2-3c5205274064
+          DEPLOYMENT_ID: ${{ steps.trigger.outputs.deployment-id }}
+        run: |
+          set -u
+          for i in $(seq 1 36); do
+            phase=$(curl -fsS \
+              -H "Authorization: Bearer ${DO_API_TOKEN}" \
+              "https://api.digitalocean.com/v2/apps/${DO_APP_ID}/deployments/${DEPLOYMENT_ID}" \
+              | grep -o '"phase":"[^"]*"' | head -1 | cut -d'"' -f4)
+            echo "deployment ${DEPLOYMENT_ID} phase: ${phase} (${i}/36)"
+            case "${phase}" in
+              ACTIVE) echo "deployment active"; exit 0 ;;
+              ERROR|CANCELED|SUPERSEDED) echo "deployment ended: ${phase}"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "deployment did not finish in 6 minutes"; exit 1
+
       - name: Assert the live site answers honestly
         run: |
           set -u
@@ -24,8 +60,6 @@ jobs:
             echo "live /api/health did not answer"; exit 1; }
           echo "$body"
           echo "$body" | grep -q '"status":"healthy"' || { echo "status is not healthy"; exit 1; }
-          # A provider of "unreported" is correct when the host does not state one; the
-          # one thing that must never appear again is a provider the site does not run on.
           if echo "$body" | grep -q '"provider":"Render"'; then
             echo "the site reports Render while running on App Platform"; exit 1; fi
           echo "live surface answered and does not misreport its host"

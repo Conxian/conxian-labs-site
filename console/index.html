@@ -38,6 +38,7 @@
     .cx-status-ok { color: var(--cx-ok); }
     .cx-status-warn { color: var(--cx-warn); }
     .cx-status-err { color: var(--cx-danger, #B42318); }
+    .cx-form-note .cx-pill { margin-right: 0.45rem; vertical-align: middle; }
     @media (max-width: 900px) {
       .cx-console-actions { grid-template-columns: 1fr; }
       .cx-panel-row { grid-template-columns: 1fr 1fr; }
@@ -51,10 +52,10 @@
     <section class="cx-wrap cx-console-hero">
       <span class="cx-kicker">Console</span>
       <h1 class="cx-h2">Provision, manage, and cancel your services.</h1>
-      <p class="cx-lead">Create a managed gateway, issue API keys, watch usage and billing, and cancel — all from one place. Managed gateway checkout is self-serve while the managed tier is live: pick a plan, pay a Lightning invoice, and claim your key. A full console account (key rotation, usage history, billing) is provisioned on request.</p>
+      <p class="cx-lead">Run your managed gateway from one place: create endpoints, issue and rotate API keys, watch metered usage and billing, and cancel. Get a full console account on request, or self-serve with Lightning while the managed tier is live.</p>
       <div class="cx-btn-row">
-        <a class="cx-btn cx-btn--primary" href="#console-serve">Provision now</a>
-        <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request access</a>
+        <a class="cx-btn cx-btn--primary" href="/get-started#request-access">Request access</a>
+        <a class="cx-btn cx-btn--ghost" href="#console-serve">Self-serve checkout</a>
       </div>
     </section>
 
@@ -67,7 +68,7 @@
             <span class="cx-card-num">PROVISION</span>
             <h3>Create a managed gateway</h3>
             <p>Pick a plan and provision a managed gateway endpoint. Your key is issued once payment settles.</p>
-            <a class="cx-btn cx-btn--dark" href="#console-serve">Provision now</a>
+            <a class="cx-btn cx-btn--dark" href="#console-serve">Start provisioning</a>
           </div>
           <div class="cx-console-card">
             <span class="cx-card-num">MANAGE</span>
@@ -88,9 +89,9 @@
     <section class="cx-band" id="console-serve">
       <div class="cx-wrap">
         <span class="cx-kicker">Self-serve</span>
-        <h2 class="cx-h2">Provision a managed gateway now.</h2>
+        <h2 class="cx-h2">Self-serve managed gateway checkout.</h2>
         <p class="cx-lead">Pick a plan and create a Lightning invoice. Scan the QR or paste the invoice into any Lightning wallet; the gateway issues your managed API key the moment the payment settles. You can look up an existing subscription by its invoice id at any time.</p>
-        <p class="cx-form-note">Self-serve checkout is available only while the managed tier is live. When it is not, this form points you to the commercial team instead of creating an invoice.</p>
+        <p class="cx-form-note"><span class="cx-pill cx-pill--pending">Rolling out</span> Available only while the managed tier is live. When it is not, this form points you to the commercial team — or request a full account instead.</p>
         <form class="cx-access-form" id="serve-form" novalidate>
           <div class="cx-field">
             <label for="ss-plan">Plan</label>
@@ -131,7 +132,7 @@
           <p class="cx-form-status" id="lk-status" role="status" aria-live="polite"></p>
         </form>
         <div class="cx-btn-row">
-          <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request a full console account</a>
+          <a class="cx-btn cx-btn--primary" href="/get-started#request-access">Request a full console account</a>
           <a class="cx-btn cx-btn--ghost" href="/status">Live service status</a>
         </div>
       </div>
