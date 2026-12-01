@@ -637,22 +637,31 @@ async function ensureOfferEvidence() {
 function managedTierView() {
   const base = billingBase();
   const endpoint = managedEndpoint();
-  // Two independent gates, both required: the billing rail (without it no invoice
-  // can be issued and no key minted) and the platform's published derivation
-  // (without it the platform cannot currently deliver the offer). The site can
-  // only narrow this answer, never widen it.
+  // Two independent gates, both required for *production*: the billing rail
+  // (without it no invoice can be issued and no key minted) and the platform's
+  // published derivation (without it the platform cannot currently deliver the
+  // offer as production-supported). The site can only narrow this answer.
   const railConfigured = base !== null;
   const platformOffer = offerEvidence.status === "verified"
     ? offerEvidence.offers.get(MANAGED_OFFER_ID) || null
     : null;
   const platformAllows = platformOffer !== null && platformOffer.availability === "available";
   const available = railConfigured && platformAllows;
+  // Pilot / early-access (industry-standard startup path): an operator-enabled
+  // controlled launch that is SELLABLE with just the billing rail configured,
+  // before the platform attests full production support. It is clearly labelled
+  // and is NEVER reported as production-supported — promotion to production
+  // still requires the reviewed attestation (community review + independent pen
+  // test). This stops gating all revenue on perfection while competitors ship.
+  const pilot = process.env.PILOT_ENABLED === "true" && railConfigured;
+  const sellable = available || pilot;
   return {
     ...MANAGED_TIER,
-    pricingStatus: available ? "live" : "reference-only",
-    availability: available ? "available" : "unavailable",
+    pricingStatus: available ? "live" : pilot ? "pilot" : "reference-only",
+    availability: available ? "available" : pilot ? "pilot" : "unavailable",
     productionSupported: available,
-    blockedBy: available ? null : railConfigured ? "platform-offer-unavailable" : "billing-rail-unconfigured",
+    pilot,
+    blockedBy: available ? null : pilot ? null : railConfigured ? "platform-offer-unavailable" : "billing-rail-unconfigured",
     platformOffer: {
       id: MANAGED_OFFER_ID,
       availability: platformAllows ? "available" : "unavailable",
@@ -660,18 +669,18 @@ function managedTierView() {
       evidenceStatus: offerEvidence.status,
       error: offerEvidence.status === "verified" ? null : offerEvidence.error,
     },
-    endpoint: available ? endpoint : null,
-    features: available
+    endpoint: sellable ? endpoint : null,
+    features: sellable
       ? ["managed-gateway-endpoint", "metered-relay", "rwa-verification", "settlement-ops"]
       : [],
     // The checkout is the gateway's Lightning invoice rail, not a hosted MoR
     // URL. No static checkout URL is advertised; the invoice is created per
     // request and is single-use.
     checkoutUrl: null,
-    paymentRail: available ? "lightning" : null,
-    plans: available ? Object.keys(MANAGED_PLANS) : [],
+    paymentRail: sellable ? "lightning" : null,
+    plans: sellable ? Object.keys(MANAGED_PLANS) : [],
     x402PaymentPointer: null,
-    qualificationRequired: available ? ["payment", "entitlement"] : ["payment", "entitlement", "runtime-provisioning"],
+    qualificationRequired: sellable ? ["payment", "entitlement"] : ["payment", "entitlement", "runtime-provisioning"],
   };
 }
 
@@ -756,7 +765,7 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   await ensureOfferEvidence();
   const view = managedTierView();
-  if (!view.productionSupported) {
+  if (!view.productionSupported && !view.pilot) {
     return unavailable(res, {
       error: "Managed subscriptions are not available",
       code: "subscription_unavailable",
@@ -799,7 +808,8 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
     return res.status(200).json({
       tier: MANAGED_TIER.id,
       plan: selected,
-      availability: "available",
+      availability: view.pilot ? "pilot" : "available",
+      pilot: view.pilot,
       paymentRail: "lightning",
       // The bolt11 invoice is the payable artifact; the buyer pays it in any
       // Lightning wallet. `invoice_id` is what the gateway verifies against.
@@ -841,7 +851,7 @@ app.post("/api/onboarding/card", onboardingLimiter, async (req, res) => {
   await ensureOfferEvidence();
   const view = managedTierView();
   const base = billingBase();
-  if (!view.productionSupported || !base) {
+  if ((!view.productionSupported && !view.pilot) || !base) {
     return unavailable(res, {
       error: "Card checkout is not available",
       code: "card_unavailable",
@@ -885,7 +895,8 @@ app.post("/api/onboarding/card", onboardingLimiter, async (req, res) => {
     }
     return res.status(200).json({
       tier: MANAGED_TIER.id,
-      availability: "available",
+      availability: view.pilot ? "pilot" : "available",
+      pilot: view.pilot,
       paymentRail: "card",
       tenantId: tenant,
       authorizationUrl: checkout.authorization_url,
@@ -924,7 +935,7 @@ app.post("/api/onboarding/verify", onboardingLimiter, async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   await ensureOfferEvidence();
   const view = managedTierView();
-  if (!view.productionSupported) {
+  if (!view.productionSupported && !view.pilot) {
     return unavailable(res, { error: "Managed subscriptions are not available", code: "subscription_unavailable" });
   }
 
@@ -991,7 +1002,7 @@ app.get("/api/onboarding/status", onboardingLimiter, async (req, res) => {
   }
   await ensureOfferEvidence();
   const view = managedTierView();
-  if (!view.productionSupported) {
+  if (!view.productionSupported && !view.pilot) {
     return unavailable(res, { error: "Managed subscriptions are not available", code: "subscription_unavailable" });
   }
   try {
