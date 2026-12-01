@@ -232,6 +232,21 @@ test("card checkout rejects an invalid email before any provider call", async ()
   assert.equal(body.code, "invalid_email");
 });
 
+test("pilot mode is sellable but never reported as production-supported", async () => {
+  // Platform offer unavailable (no independent review yet) + operator enables pilot.
+  useOffer("unavailable");
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  process.env.PILOT_ENABLED = "true";
+  try {
+    const pricing = await (await fetch(`${base}/api/pricing/managed`)).json();
+    assert.equal(pricing.availability, "pilot");
+    assert.equal(pricing.pilot, true);
+    assert.equal(pricing.productionSupported, false, "a pilot is never production-supported");
+  } finally {
+    delete process.env.PILOT_ENABLED;
+  }
+});
+
 
 test("request-access fails closed when online intake is unconfigured", async () => {
   delete process.env.ACCESS_REQUEST_ENDPOINT;
