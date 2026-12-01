@@ -51,7 +51,7 @@
     <section class="cx-wrap cx-console-hero">
       <span class="cx-kicker">Console</span>
       <h1 class="cx-h2">Provision, manage, and cancel your services.</h1>
-      <p class="cx-lead">The Conxian console is where you create a managed gateway, issue API keys, watch usage and billing, and cancel. Managed gateway access is self-serve below: pick a plan, pay with Lightning, and claim your key. A full console account (key rotation, usage history, billing) is provisioned on request while self-serve sign-up is being completed.</p>
+      <p class="cx-lead">Create a managed gateway, issue API keys, watch usage and billing, and cancel — all from one place. Managed gateway checkout is self-serve while the managed tier is live: pick a plan, pay a Lightning invoice, and claim your key. A full console account (key rotation, usage history, billing) is provisioned on request.</p>
       <div class="cx-btn-row">
         <a class="cx-btn cx-btn--primary" href="#console-serve">Provision now</a>
         <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request access</a>
@@ -89,7 +89,8 @@
       <div class="cx-wrap">
         <span class="cx-kicker">Self-serve</span>
         <h2 class="cx-h2">Provision a managed gateway now.</h2>
-        <p class="cx-lead">Pick a plan and pay with Lightning. The gateway issues your managed API key the moment the payment settles. You can look up an existing subscription by its invoice id at any time.</p>
+        <p class="cx-lead">Pick a plan and create a Lightning invoice. Scan the QR or paste the invoice into any Lightning wallet; the gateway issues your managed API key the moment the payment settles. You can look up an existing subscription by its invoice id at any time.</p>
+        <p class="cx-form-note">Self-serve checkout is available only while the managed tier is live. When it is not, this form points you to the commercial team instead of creating an invoice.</p>
         <form class="cx-access-form" id="serve-form" novalidate>
           <div class="cx-field">
             <label for="ss-plan">Plan</label>
@@ -107,7 +108,8 @@
           <p class="cx-form-status" id="ss-status" role="status" aria-live="polite"></p>
         </form>
         <div class="cx-invoice" id="ss-invoice" hidden>
-          <img id="ss-qr" alt="Lightning invoice QR code" width="220" height="220">
+          <img id="ss-qr" alt="Lightning invoice QR code" width="220" height="220" hidden>
+          <p class="cx-form-note" id="ss-qr-note" hidden>The invoice QR could not be rendered — paste the invoice text below into any Lightning wallet.</p>
           <p class="cx-form-status" id="ss-invoice-meta"></p>
           <label for="ss-bolt11">Lightning invoice</label>
           <input id="ss-bolt11" type="text" readonly>
@@ -152,6 +154,7 @@
         var status = document.getElementById("ss-status");
         var invoiceBox = document.getElementById("ss-invoice");
         var qr = document.getElementById("ss-qr");
+        var qrNote = document.getElementById("ss-qr-note");
         var meta = document.getElementById("ss-invoice-meta");
         var bolt11 = document.getElementById("ss-bolt11");
         var claimBtn = document.getElementById("ss-claim");
@@ -180,8 +183,12 @@
                   code.addData(res.body.paymentRequest);
                   code.make();
                   qr.src = code.createDataURL(4, 8);
+                  qr.hidden = false;
+                  if (qrNote) qrNote.hidden = true;
                 } catch (err) {
                   qr.removeAttribute("src");
+                  qr.hidden = true;
+                  if (qrNote) qrNote.hidden = false;
                 }
                 bolt11.value = res.body.paymentRequest;
                 meta.textContent = res.body.amountSats + " sats · " + res.body.term +
