@@ -143,3 +143,11 @@ test("console exposes the self-serve provision flow and the status lookup", () =
   assert.ok(html.includes("/api/onboarding/verify"), "console must offer the claim step");
   assert.ok(html.includes("/api/onboarding/status"), "console must offer the status lookup");
 });
+
+test("console renders the invoice QR locally with a fallback when rendering fails", () => {
+  const html = fs.readFileSync(path.join(root, "console", "index.html"), "utf8");
+  // The QR <img> must start hidden so an un-rendered invoice never shows a
+  // broken image, and a paste-the-invoice fallback must be present.
+  assert.match(html, /id="ss-qr"[^>]*\bhidden\b/, "the invoice QR must be hidden until an invoice renders it");
+  assert.ok(html.includes('id="ss-qr-note"'), "the console must offer a paste-the-invoice fallback when QR rendering fails");
+});
