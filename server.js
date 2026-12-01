@@ -670,9 +670,12 @@ function managedTierView() {
       error: offerEvidence.status === "verified" ? null : offerEvidence.error,
     },
     endpoint: sellable ? endpoint : null,
-    features: sellable
-      ? ["managed-gateway-endpoint", "metered-relay", "rwa-verification", "settlement-ops"]
-      : [],
+    // Customer-reachable services only (dogfooded 2026-12-01): the managed
+    // endpoint (capabilities/chains) and proposal-only settlement. `metered-relay`
+    // (`/nwc/relay`) and `rwa-verification` are still admin-gated (gateway#1133),
+    // so they are advertised as coming-soon rather than as usable features.
+    features: sellable ? ["managed-gateway-endpoint", "settlement-ops"] : [],
+    comingSoon: ["metered-relay", "rwa-verification"],
     // The checkout is the gateway's Lightning invoice rail, not a hosted MoR
     // URL. No static checkout URL is advertised; the invoice is created per
     // request and is single-use.
