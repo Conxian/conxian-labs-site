@@ -14,7 +14,7 @@
     "tailwindcss": "^3.4.19"
   },
   "dependencies": {
-    "@playwright/browser-chromium": "^1.65.0",
+    "@playwright/browser-chromium": "^1.65.1",
     "compression": "^1.8.2",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5"
