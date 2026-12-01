@@ -65,11 +65,11 @@
             <div class="proposal-card">
                 <div class="proposal-meta">
                     <span class="proposal-tag">Zero-Token Policy</span>
-                    <span><strong>Anchor:</strong> Bitcoin L1 Native</span>
+                    <span><strong>Anchor:</strong> Bitcoin-referencing — <code>stacks-burn</code> (default) + <code>bitcoin-l1</code> (binding)</span>
                     <span><strong>Boundary:</strong> .org Open Core vs .com Commercial</span>
                 </div>
-                <h3>Sovereign Bitcoin L1 Architecture & Institutional Mandate</h3>
-                <p>The Conxian ecosystem is rooted in Bitcoin L1. Its <strong>Zero-Token Policy</strong> excludes a native Conxian token and native staking incentives. External assets, bridges and independently evidenced staking adapters remain in scope; each operation requires its own acceptance evidence.</p>
+                <h3>Sovereign Bitcoin-rooted Architecture & Institutional Mandate</h3>
+                <p>The Conxian ecosystem is rooted in Bitcoin L1 as its finality root. Governance records reference Bitcoin through two anchor families — <code>stacks-burn</code> (Stacks burn-block height, the default for routine records) and <code>bitcoin-l1</code> (native Bitcoin height, required for high-value binding actions). Its <strong>Zero-Token Policy</strong> excludes a native Conxian token and native staking incentives. External assets, bridges and independently evidenced staking adapters remain in scope; each operation requires its own acceptance evidence.</p>
                 <div class="detail-grid" style="margin-top: 1.5rem;">
                     <article class="detail-card">
                         <h3>The Open Core (<code>conxian.org</code>)</h3>
@@ -122,6 +122,45 @@
                 </ul>
             </div>
         </section>
+
+        <section class="section">
+            <h2>Governance Defaults &amp; Dynamic Parameters</h2>
+            <p class="section-intro">Recommended starting defaults for the Conxian governance model, published as <strong>v0 / recommended / not-live</strong>. They feed the <code>conxius-platform</code> boundary and the protocol handoff in <code>#1167</code>; none of them changes a contract by itself. The governance registry reports <strong>0 production-supported</strong> rows and the taxonomy lock is <strong>empty by design</strong> — these are decision inputs, not a claim that anything is switched on.</p>
+            <div class="proposal-card">
+                <h3>Six decision defaults at a glance</h3>
+                <ul class="inline-list" style="margin-top: 1rem;">
+                    <li><strong>Taxonomy publisher:</strong> a provider repository publishes <code>conxian.governance-taxonomy.v1</code>; the platform lock only <em>accepts</em> it. The lock is empty until a provider publishes — the platform never invents a version.</li>
+                    <li><strong>Anchoring:</strong> two Bitcoin-referencing families — <code>stacks-burn</code> (Stacks burn-block height, default for routine records, ≥1 Bitcoin confirmation) and <code>bitcoin-l1</code> (native Bitcoin height, high-value binding, ≥6 confirmations).</li>
+                    <li><strong>Community DAO ownership:</strong> input to <code>#1167</code>, not decided here. Recommended: bicameral (contributor + operator houses), proof-of-contribution franchise, founding docs in a community repository (not <code>conxian-business</code>).</li>
+                    <li><strong>Actor signature verification:</strong> <code>secp256k1-schnorr</code> (BIP-340) default, <code>ed25519</code> allowed, RFC-8785 JCS canonicalization, 15-minute binding expiry. <strong>Presence-only today</strong> — signatures are shape-checked, not yet cryptographically verified.</li>
+                    <li><strong>Live observe adapters:</strong> read-only, no vendor SDK. Snapshot is never promotable; Clarity is the only Bitcoin-anchored promotable path.</li>
+                    <li><strong>Lightning / bitcoin-rooted proof:</strong> a <code>bitcoinRooted:true</code> claim requires a fresh two-probe (bitcoind <code>verificationprogress ≥ 0.999</code> and lightningd <code>getinfo</code>). Until then those rows stay <strong>unavailable</strong>.</li>
+                </ul>
+            </div>
+            <div class="proposal-card" style="margin-top: 1rem;">
+                <h3>Dynamic parameter register (v0)</h3>
+                <p>Every economic number is named, bounded, oracle-driven and hysteretic, split into three classes: <strong>S</strong> (safety/finality — correctness the platform may enforce), <strong>C</strong> (client-owned policy — the platform ships no default), and <strong>M</strong> (market/dynamic — moves with supply and demand within bounds).</p>
+                <table class="pricing-table" aria-describedby="gov-param-caption" style="margin-top: 1rem;">
+                    <caption id="gov-param-caption">Verified defaults from <code>lib-conxian-core</code> and the platform schema (2026-11-30); recommended, not live.</caption>
+                    <thead>
+                        <tr><th>Parameter</th><th>Default</th><th>Class</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Anchor family (routine / binding)</td><td><code>stacks-burn</code> ≥1 conf / <code>bitcoin-l1</code> ≥6 conf</td><td>S</td></tr>
+                        <tr><td>Evidence staleness (on-chain / off-chain)</td><td>30 min / 60 min</td><td>S</td></tr>
+                        <tr><td>Binding action expiry</td><td>15 min</td><td>S</td></tr>
+                        <tr><td>Signature algorithms</td><td><code>secp256k1-schnorr</code>, <code>ed25519</code></td><td>S</td></tr>
+                        <tr><td>Settlement fee tiers</td><td>50 / 25 / 15 / 10 bps (floor 10 bps)</td><td>M</td></tr>
+                        <tr><td>Managed gateway</td><td>$200/mo + $0.01 relay + $0.05 RWA + $0.10 settlement</td><td>M</td></tr>
+                        <tr><td>Nexus subscription ladder</td><td>Free 0 sats / Pro 100k / Enterprise 1M (50k / 500k / 5M signatures)</td><td>M</td></tr>
+                        <tr><td>Quorum, threshold, voting weight</td><td>no platform default (client-owned)</td><td>C</td></tr>
+                        <tr><td>Challenge window</td><td>72 h (bound 24–168 h)</td><td>M</td></tr>
+                    </tbody>
+                </table>
+                <p style="margin-top: 1rem;">Fee and ladder figures run in <strong>shadow mode</strong> — computed and logged, not applied — until there is real demand; the same fail-closed posture as the capability registry. Source: <code>GOVERNANCE_DEFAULTS_AND_DYNAMIC_PARAMETERS_2026_11_30.md</code>.</p>
+            </div>
+        </section>
+
 
         <section class="section">
             <h2 id="domains">Active Research Domains & Platform Pillars</h2>
