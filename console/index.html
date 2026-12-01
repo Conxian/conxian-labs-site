@@ -105,7 +105,10 @@
             <label for="ss-email">Email</label>
             <input id="ss-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@company.com">
           </div>
-          <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Create my invoice</button>
+          <div class="cx-btn-row">
+            <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Pay with Lightning</button>
+            <button class="cx-btn cx-btn--dark" type="button" id="ss-card">Pay by card</button>
+          </div>
           <p class="cx-form-status" id="ss-status" role="status" aria-live="polite"></p>
         </form>
         <div class="cx-invoice" id="ss-invoice" hidden>
@@ -205,6 +208,27 @@
             })
             .catch(function () { setState(status, "error", "Could not reach onboarding. Please try again later."); });
         });
+
+        var cardBtn = document.getElementById("ss-card");
+        if (cardBtn) cardBtn.addEventListener("click", function () {
+          var addr = (email.value || "").trim();
+          if (!addr || addr.indexOf("@") < 0) { setState(status, "error", "Enter a valid email address."); return; }
+          setState(status, "", "Starting secure card checkout…");
+          fetch("/api/onboarding/card", {
+            method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ tier: "managed", plan: planSel.value, email: addr })
+          }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
+            .then(function (res) {
+              if (res.ok && res.body && res.body.authorizationUrl) {
+                setState(status, "ok", "Redirecting to secure card checkout…");
+                window.location.href = res.body.authorizationUrl;
+                return;
+              }
+              setState(status, "error", (res.body && (res.body.next || res.body.error)) || "Card checkout is not available right now.");
+            })
+            .catch(function () { setState(status, "error", "Could not reach the card rail. Try again shortly."); });
+        });
+
 
         if (claimBtn) claimBtn.addEventListener("click", function () {
           if (!active) return;

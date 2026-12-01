@@ -821,6 +821,87 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
   }
 });
 
+// Card rail: relay a self-serve checkout to the gateway's Paystack card
+// checkout (the "buy" half of the card rail). The gateway owns the price and
+// mints the managed key from its signed webhook after the payment settles; the
+// site never takes an amount from the request and never sees the payment. This
+// is the card counterpart to /api/onboarding/subscribe (Lightning). It exists so
+// the managed tier can be bought by card when the Lightning node is unavailable
+// (e.g. still syncing) or a customer has no Lightning wallet.
+app.post("/api/onboarding/card", onboardingLimiter, async (req, res) => {
+  const { tier, email, tenant_id } = req.body || {};
+  if (tier !== "managed") {
+    return res.status(400).json({ error: "Unsupported tier", code: "unsupported_tier" });
+  }
+  if (!email || typeof email !== "string" || !email.includes("@")) {
+    return res.status(400).json({ error: "A valid email is required", code: "invalid_email" });
+  }
+
+  res.setHeader("Cache-Control", "no-store");
+  await ensureOfferEvidence();
+  const view = managedTierView();
+  const base = billingBase();
+  if (!view.productionSupported || !base) {
+    return unavailable(res, {
+      error: "Card checkout is not available",
+      code: "card_unavailable",
+      next: "Contact the commercial team for a scoped evaluation",
+    });
+  }
+  // A per-checkout tenant id keys the minted entitlement. The browser may pass
+  // one it stored, otherwise a random one is issued and returned for lookup.
+  const tenant = (typeof tenant_id === "string" && tenant_id.trim().length > 0)
+    ? tenant_id.trim().slice(0, 128)
+    : "web-" + Math.random().toString(36).slice(2, 10);
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch(`${base}/api/v1/billing/paystack/checkout`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tenant_id: tenant, email }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!response.ok) {
+      return res.status(502).json({
+        error: "The card rail did not start a checkout",
+        code: "checkout_unavailable",
+        next: "Try again shortly, or contact the commercial team",
+      });
+    }
+    const checkout = await response.json();
+    if (!checkout.authorization_url) {
+      return res.status(502).json({
+        error: "The card rail returned no checkout url",
+        code: "checkout_unavailable",
+        next: "Try again shortly, or contact the commercial team",
+      });
+    }
+    return res.status(200).json({
+      tier: MANAGED_TIER.id,
+      availability: "available",
+      paymentRail: "card",
+      tenantId: tenant,
+      authorizationUrl: checkout.authorization_url,
+      reference: checkout.reference || null,
+      entitlement: "pending-payment",
+      next: "Complete the card payment; your managed API key is issued after the payment settles",
+    });
+  } catch (error) {
+    return res.status(502).json({
+      error: "The card rail could not be reached",
+      code: "billing_unreachable",
+      next: "Try again shortly, or contact the commercial team",
+    });
+  }
+});
+
 // Claim a paid subscription: relay the invoice to the gateway's verify step,
 // which mints the managed API key only after it confirms settlement on-chain.
 // This is the missing half of the paid loop (#1591) — without it a customer who
