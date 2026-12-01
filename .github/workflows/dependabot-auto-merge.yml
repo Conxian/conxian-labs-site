@@ -28,7 +28,8 @@ jobs:
         run: |
           set -euo pipefail
           gh pr list --repo "$REPO" --state open --author "app/dependabot" \
-            --base dev --limit 100 --json number -q '.[].number' | while read -r pr; do
+            --base dev --limit 100 --json number,labels \
+            -q '.[] | select(any(.labels[]?; .name == "automerge")) | .number' | while read -r pr; do
               echo "Arming auto-merge on #$pr"
               gh pr merge --auto --merge "$pr" --repo "$REPO" || true
             done
