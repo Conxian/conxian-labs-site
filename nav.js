@@ -262,6 +262,7 @@
           overall === "operational" ? "All systems operational"
           : overall === "partial-outage" ? "Partial outage"
           : overall === "major-outage" ? "Major outage"
+          : overall === "unverified" ? "Readiness unconfirmed"
           : "Unknown";
         if (text) text.textContent = label;
         if (dot) dot.className = "cx-dot cx-" + overall;
