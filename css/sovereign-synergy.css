@@ -8,7 +8,16 @@
  * tests/design-compliance.spec.ts and stay authoritative.
  */
 body.cx-labs-home {
-  --cx-surface-low: #f4efe5; /* warm band surface, additive only */
+  /* Home-scoped warm variants. Declared as their own tokens so the canonical
+   * --cx-* palette is never redefined by a page theme; --cx-surface-low is
+   * aliased to the warm value so existing hover/band rules keep their tint. */
+  --cx-home-surface-warm: #F4EFE5;
+  --cx-home-band: #F0EDE5;
+  --cx-home-ink: #202020;
+  --cx-home-text: #F4F2EE;
+  --cx-home-dim: #D0C9BB;
+  --cx-home-accent: #E2A878;
+  --cx-surface-low: var(--cx-home-surface-warm);
 }
 body.cx-labs-home #cx-nav {
   background: rgba(253,251,247,.96);
@@ -20,7 +29,7 @@ body.cx-labs-home .cx-brand-mark {
    * the warm gradient is applied as a subtle inner sheen only. */
   background: var(--cx-accent);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), inset 0 -10px 14px rgba(120, 70, 0, .28);
-  color: #fff;
+  color: var(--cx-on-accent);
   transform: rotate(45deg);
   border-radius: 6px;
 }
@@ -84,7 +93,7 @@ body.cx-labs-home .cx-h2 {
   text-wrap: balance;
 }
 body.cx-labs-home .cx-band { padding-block: clamp(4.5rem,6vw,7rem); }
-body.cx-labs-home .cx-band--low { background: #f0ede5; }
+body.cx-labs-home .cx-band--low { background: var(--cx-home-band); }
 body.cx-labs-home .cx-card {
   border: 1px solid var(--cx-line);
   border-radius: 4px;
@@ -99,11 +108,11 @@ body.cx-labs-home .cx-btn { border-radius: 3px; }
 body.cx-labs-home .cx-btn--primary { background: var(--cx-primary); border-color: var(--cx-primary); }
 body.cx-labs-home .cx-btn--primary:hover { background: var(--cx-accent-dim); border-color: var(--cx-accent-dim); }
 body.cx-labs-home .cx-trust { border-block-color: rgba(194,94,0,.2); }
-body.cx-labs-home #cx-footer { background: #202020; border-color: var(--cx-line); color: #f4f2ee; }
+body.cx-labs-home #cx-footer { background: var(--cx-home-ink); border-color: var(--cx-line); color: var(--cx-home-text); }
 body.cx-labs-home #cx-footer p,
-body.cx-labs-home #cx-footer a { color: #d0c9bb; }
+body.cx-labs-home #cx-footer a { color: var(--cx-home-dim); }
 body.cx-labs-home #cx-footer a:hover { color: var(--cx-accent); }
-body.cx-labs-home #cx-footer .cx-foot-col h4 { color: #e2a878; }
+body.cx-labs-home #cx-footer .cx-foot-col h4 { color: var(--cx-home-accent); }
 .cx-public-bridge { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; margin-top: 1.8rem; color: var(--text-dim); font-size: .82rem; }
 .cx-public-bridge a { color: var(--cx-accent-dim); font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
 body.cx-labs-home :is(a,button,input):focus-visible { outline: 3px solid var(--cx-accent); outline-offset: 3px; }
