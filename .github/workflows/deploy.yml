@@ -66,6 +66,11 @@ jobs:
             echo "the site reports Render while running on App Platform"; exit 1; fi
           echo "live surface answered and does not misreport its host"
 
+      # This job previously needed no checkout -- it only called the App Platform API.
+      # Emitting a manifest needs the tree, both to hash it and to run the emitter.
+      - name: Checkout the deployed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       # The contract spine expects a manifest and a verification result per deploy
       # (conxian-business#2392). The artifact is the source archive of the deployed
       # commit, because App Platform builds from the repository rather than from a
