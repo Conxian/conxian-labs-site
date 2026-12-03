@@ -1,0 +1,25 @@
+{
+  "resultVersion": "1.0.0",
+  "manifestRef": "labs-site.json",
+  "timestamp": "2026-12-03T18:34:31Z",
+  "verifier": "deploy-do.yml",
+  "outcome": "passed",
+  "checks": [
+    {
+      "name": "deploy-active",
+      "status": "passed",
+      "evidence": {
+        "type": "artifact-uri",
+        "uri": "https://github.com/Conxian/conxian-labs-site/actions/runs/47174962914"
+      }
+    },
+    {
+      "name": "live-health",
+      "status": "passed",
+      "evidence": {
+        "type": "artifact-uri",
+        "uri": "https://github.com/Conxian/conxian-labs-site/actions/runs/47174962914"
+      }
+    }
+  ]
+}
