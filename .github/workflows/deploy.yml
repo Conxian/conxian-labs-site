@@ -75,24 +75,35 @@ jobs:
       # (conxian-business#2392). The artifact is the source archive of the deployed
       # commit, because App Platform builds from the repository rather than from a
       # local build output.
-      - name: Emit the deployment manifest and verification result
+      - name: Read the site version
+        id: version
+        run: |
+          set -euo pipefail
+          echo "value=$(python3 -c "import json;print(json.load(open('package.json'))['version'])")" >> "${GITHUB_OUTPUT}"
+
+      - name: Archive the deployed tree
+        id: archive
         run: |
           set -euo pipefail
           git archive --format=tar HEAD > "${RUNNER_TEMP}/labs-site.tar"
-          python3 scripts/emit_deployment_manifest.py \
-            --repo "${GITHUB_REPOSITORY}" \
-            --service labs-site \
-            --artifact-name conxian-labs-site \
-            --artifact-type static-site \
-            --version "$(python3 -c "import json;print(json.load(open('package.json'))['version'])")" \
-            --commit-sha "${GITHUB_SHA}" \
-            --trigger push \
-            --artifact "${RUNNER_TEMP}/labs-site.tar" \
-            --artifact-reference "digitalocean-app 423578d1-b07c-4418-b2d2-3c5205274064 deployment ${{ steps.trigger.outputs.deployment-id }}" \
-            --check "deploy-active=passed" \
-            --check "live-health=passed" \
-            --evidence-uri "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-            --out-dir "${RUNNER_TEMP}/manifests"
+          echo "path=${RUNNER_TEMP}/labs-site.tar" >> "${GITHUB_OUTPUT}"
+
+      - name: Emit the deployment manifest and verification result
+        uses: Conxian/.github/actions/emit-deployment-manifest@25214fcf4f1b09b056fda5b840b1f587a3617280
+        with:
+          repo: ${{ github.repository }}
+          service: labs-site
+          version: ${{ steps.version.outputs.value }}
+          commit-sha: ${{ github.sha }}
+          trigger: push
+          artifact: ${{ steps.archive.outputs.path }}
+          artifact-type: static-site
+          artifact-name: conxian-labs-site
+          artifact-reference: "digitalocean-app 423578d1-b07c-4418-b2d2-3c5205274064 deployment ${{ steps.trigger.outputs.deployment-id }}"
+          checks: |
+            deploy-active=passed
+            live-health=passed
+          evidence-uri: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
       # Publishing to a branch of this public repository lets the consumer read the
       # record anonymously: `conxian-business` holds no credential for this repository.
