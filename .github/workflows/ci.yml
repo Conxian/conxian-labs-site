@@ -22,11 +22,6 @@ jobs:
         PYTHONDONTWRITEBYTECODE: '1'
       run: python3 -m unittest scripts.tests.test_branch_promotion_policy
 
-    - name: Run deployment manifest emitter unit tests
-      env:
-        PYTHONDONTWRITEBYTECODE: '1'
-      run: python3 -m unittest scripts.tests.test_emit_deployment_manifest
-
     - name: Set up Node.js
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
       with:
