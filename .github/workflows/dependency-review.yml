@@ -3,14 +3,9 @@ name: Dependency Review
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - '**/package-lock.json'
-      - '**/yarn.lock'
-      - '**/pnpm-lock.yaml'
-      - '**/Cargo.lock'
-      - '**/Gemfile.lock'
-      - '**/go.sum'
-      - '**/composer.lock'
+    # No `paths:` filter. A lockfile-only filter meant an LGPL action could be added to a
+    # workflow without this check ever running -- which is how Swatinem/rust-cache reached
+    # eleven workflow steps elsewhere while this gate reported nothing.
 
 permissions:
   contents: read
