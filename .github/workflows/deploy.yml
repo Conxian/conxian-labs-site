@@ -86,6 +86,7 @@ jobs:
             --artifact-type static-site \
             --version "$(python3 -c "import json;print(json.load(open('package.json'))['version'])")" \
             --commit-sha "${GITHUB_SHA}" \
+            --trigger push \
             --artifact "${RUNNER_TEMP}/labs-site.tar" \
             --artifact-reference "digitalocean-app 423578d1-b07c-4418-b2d2-3c5205274064 deployment ${{ steps.trigger.outputs.deployment-id }}" \
             --check "deploy-active=passed" \
