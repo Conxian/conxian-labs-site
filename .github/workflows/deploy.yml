@@ -10,7 +10,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # `contents: write` is only for publishing the deployment manifest to the
+  # `deployment-manifests` branch. The deploy itself needs no write access.
+  contents: write
 
 jobs:
   deploy:
@@ -63,3 +65,41 @@ jobs:
           if echo "$body" | grep -q '"provider":"Render"'; then
             echo "the site reports Render while running on App Platform"; exit 1; fi
           echo "live surface answered and does not misreport its host"
+
+      # The contract spine expects a manifest and a verification result per deploy
+      # (conxian-business#2392). The artifact is the source archive of the deployed
+      # commit, because App Platform builds from the repository rather than from a
+      # local build output.
+      - name: Emit the deployment manifest and verification result
+        run: |
+          set -euo pipefail
+          git archive --format=tar HEAD > "${RUNNER_TEMP}/labs-site.tar"
+          python3 scripts/emit_deployment_manifest.py \
+            --repo "${GITHUB_REPOSITORY}" \
+            --service labs-site \
+            --artifact-name conxian-labs-site \
+            --artifact-type static-site \
+            --version "$(python3 -c "import json;print(json.load(open('package.json'))['version'])")" \
+            --commit-sha "${GITHUB_SHA}" \
+            --artifact "${RUNNER_TEMP}/labs-site.tar" \
+            --artifact-reference "digitalocean-app 423578d1-b07c-4418-b2d2-3c5205274064 deployment ${{ steps.trigger.outputs.deployment-id }}" \
+            --check "deploy-active=passed" \
+            --check "live-health=passed" \
+            --evidence-uri "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --out-dir "${RUNNER_TEMP}/manifests"
+
+      # Publishing to a branch of this public repository lets the consumer read the
+      # record anonymously: `conxian-business` holds no credential for this repository.
+      # The branch is not `main`, so it cannot re-trigger this deploy.
+      - name: Publish the manifest to the deployment-manifests branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan deployment-manifests-publish
+          git rm -rf . --quiet
+          mkdir -p manifests
+          cp "${RUNNER_TEMP}"/manifests/*.json manifests/
+          git add manifests
+          git commit --quiet -m "deployment manifest: labs-site ${GITHUB_SHA}"
+          git push --force origin HEAD:deployment-manifests
