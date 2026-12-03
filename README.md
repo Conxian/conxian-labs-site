@@ -81,9 +81,9 @@ read-back are required before any cutover.
 
 ## Deployment posture
 
-- **Authoritative production host**: Render (`conxian-labs-site`), deploying from `main` at `https://www.conxian-labs.com`
+- **Authoritative production host**: DigitalOcean App Platform (app `conxian-labs`, service `labs`), built from `main` at `https://www.conxian-labs.com`. Deploys are triggered through the App Platform API, not by push. Render is retired for this site.
 - **GitHub Pages**: Retired for this repository. The org-level Pages surface (`conxian.github.io` → `pages.conxian-labs.com`) is a separate concern and does not carry production authority for this site.
-- Treat Gateway, Vault/KMS, and Nexus endpoint hostnames mentioned in this repository as planned or non-public unless explicitly marked active.
+- Treat Gateway, Vault/KMS, and Nexus endpoint hostnames mentioned in this repository as planned or non-public unless explicitly marked active. The routing table below is declared intent: `sdk`, `platform` and `market.conxian.org` did not resolve in DNS when last measured, and `GET /api/status` reports the measured state of every host under `routes[]`.
 - If formal GitHub releases are later adopted for the site, keep release notes aligned with deployment guidance so public readers can distinguish code changes from live-site changes.
 
 ## Service Endpoints & Strict Domain Routing
@@ -95,11 +95,11 @@ Conxian maintains a strict legal and architectural firewall separating the open-
 - `gateway.conxian.org`: `conxian-gateway` (Middleware, Fusion Auth & Sentinel Secret Filter)
 - `sdk.conxian.org`: `conxius-enclave-sdk` (Hardware Enclave Key Management & Signing SDK)
 - `platform.conxian.org`: `conxius-platform` (Platform Environment & Container Orchestration)
-- `market.conxian.org`: `conxian_market` (Nakamoto-Ready Settlement & Liquidity Engine)
+- `market.conxian.org`: `conxian_market` (settlement and fee-model SDK, in development — execution and settlement are not yet live)
 
 ### Corporate & Operations Surface (`conxian-labs.com`)
-- `bos.conxian-labs.com`: `conxian-business` (Business Operating System Execution Engine)
-- `www.conxian-labs.com`: `conxian-labs-site` (Authoritative Builder & Operator Surface on Render)
+- `bos.conxian-labs.com`: `conxian-business` (Business Operating System — state orchestration and governance)
+- `www.conxian-labs.com`: `conxian-labs-site` (authoritative builder and operator surface, DigitalOcean App Platform)
 
 
 ## Business-as-a-Platform (BaaP) Architecture
@@ -121,7 +121,8 @@ Conxian operates as an integrated **Business-as-a-Platform (BaaP)** ecosystem po
 ### Dynamic API Discovery Endpoints
 - `GET /api/health`: Platform runtime health, Node version, and deployment status.
 - `GET /api/site-map`: Programmatic route directory across all public surfaces.
-- `GET /api/services`: Live BaaP service pillar directory and operational capabilities.
+- `GET /api/services`: BaaP service catalogue. Each row states whether it is `probed` and its measured `lifecycle` (`uncommissioned` or `production`), never a blanket "active".
+- `GET /api/status`: probed runtime reachability, plus `catalogue[]` for surfaces with no runtime to probe (`probed: false` with a reason), plus `routes[]` with a measured DNS resolution per advertised host, plus `ageMs`.
 
 ## Technical architecture
 

@@ -3,6 +3,7 @@ const compression = require("compression");
 const { rateLimit } = require("express-rate-limit");
 const path = require("path");
 const fs = require("fs");
+const dns = require("node:dns").promises;
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -185,6 +186,58 @@ const SERVICE_REGISTRY = [
 // host is never presented as an independently verified service.
 const ALIAS_REGISTRY = [];
 
+// Surfaces that exist but cannot be probed for reachability, each with the
+// reason. Reported alongside the probes so the status surface covers the whole
+// estate instead of only the three runtimes, without implying an uptime
+// measurement that does not exist. `probed: false` is the machine-readable form
+// of that distinction.
+const CATALOGUE_REGISTRY = [
+  { id: "market", name: "Conxian Market Settlement & Fee-Model SDK", kind: "library", route: "/commercial", reason: "Published library. Execution and settlement are not yet live, so there is no runtime to probe." },
+  { id: "sdk", name: "Conxius Enclave SDK", kind: "library", route: "/sdk", reason: "Published library, consumed by services rather than hosted as a separate runtime." },
+  { id: "corelibs", name: "Corelibs Cryptographic Library", kind: "library", route: "/docs", reason: "Published library, consumed by services rather than hosted as a separate runtime." },
+  { id: "platform", name: "Conxius Platform", kind: "tooling", route: "/operators", reason: "Development and control-plane scaffolding. No public runtime endpoint to probe." },
+  { id: "site", name: "Conxian Labs site", kind: "runtime", route: "/", reason: "This host answers the probe itself, so it cannot independently verify its own identity." },
+];
+
+// Every host the site advertises as a route, including the ones that are not
+// probed over HTTP. Declared is not the same as resolved: when this was first
+// measured, sdk/platform/market.conxian.org did not resolve at all while still
+// being advertised. Resolving each host turns the declared routing matrix into
+// a measured one, for the cost of a DNS lookup per snapshot instead of an HTTP
+// request.
+const ROUTE_REGISTRY = [
+  { host: "nexus.conxian.org", service: "nexus" },
+  { host: "gateway.conxian.org", service: "gateway" },
+  { host: "sdk.conxian.org", service: "sdk" },
+  { host: "platform.conxian.org", service: "platform" },
+  { host: "market.conxian.org", service: "market" },
+  { host: "docs.conxian.org", service: "corelibs" },
+  { host: "bos.conxian-labs.com", service: "bos" },
+  { host: "www.conxian-labs.com", service: "site" },
+];
+
+// Bumped when the /api/status payload changes shape, so a consumer can pin a
+// version instead of discovering a field appeared by surprise.
+const STATUS_SCHEMA_VERSION = "1.1";
+
+async function resolveRoute(route) {
+  const started = Date.now();
+  try {
+    const record = await dns.lookup(route.host);
+    return {
+      ...route, resolves: true, address: record.address, family: record.family,
+      latencyMs: Date.now() - started,
+    };
+  } catch (error) {
+    return {
+      ...route, resolves: false, address: null, family: null,
+      error: String((error && error.code) || error),
+      latencyMs: Date.now() - started,
+    };
+  }
+}
+
+
 const PROBE_CACHE_MS = 30000;
 // Render free instances spin down when idle and pay a cold start on the next
 // request, which can exceed any single tight timeout. Probing once with a short
@@ -315,7 +368,7 @@ async function serviceSnapshot() {
   const productionKey = [...production].sort().join(",");
   if (probeCache.results && now - probeCache.at < PROBE_CACHE_MS
     && probeCache.productionKey === productionKey) {
-    return { ...probeCache.results, cached: true };
+    return { ...probeCache.results, cached: true, ageMs: now - probeCache.at };
   }
   // Coalesce concurrent callers onto one probe sweep. Without this, a burst of
   // requests after a cache expiry would each wake the free-tier runtimes.
@@ -323,16 +376,17 @@ async function serviceSnapshot() {
     return probeInFlight.promise;
   }
   const promise = (async () => {
-    const results = await Promise.all(
-      [...SERVICE_REGISTRY, ...ALIAS_REGISTRY].map(s => probeService(s)),
-    );
-    return buildSnapshot(results, production, productionKey);
+    const [results, routes] = await Promise.all([
+      Promise.all([...SERVICE_REGISTRY, ...ALIAS_REGISTRY].map(s => probeService(s))),
+      Promise.all(ROUTE_REGISTRY.map(r => resolveRoute(r))),
+    ]);
+    return buildSnapshot(results, production, productionKey, routes);
   })().finally(() => { probeInFlight = null; });
   probeInFlight = { productionKey, promise };
   return promise;
 }
 
-function buildSnapshot(results, production, productionKey) {
+function buildSnapshot(results, production, productionKey, routes = []) {
   const commissioned = results.filter(r => production.has(r.id));
   // Rate limiting is not an outage: the edge answered and proved the runtime is
   // alive, so it must not drive the banner red the way a genuine failure does.
@@ -345,7 +399,12 @@ function buildSnapshot(results, production, productionKey) {
   const total = results.length;
   const limits = probeLimits();
   const snapshot = {
+    schemaVersion: STATUS_SCHEMA_VERSION,
     generatedAt: new Date().toISOString(),
+    // Age of this reading. 0 on a fresh sweep, and the true elapsed time when
+    // the snapshot is served from cache, so a consumer can tell a 2-second-old
+    // reading from a 29-second-old one instead of assuming freshness.
+    ageMs: 0,
     total,
     reachable: results.filter(r => r.reachable).length,
     verified: results.filter(r => r.verified).length,
@@ -380,6 +439,13 @@ function buildSnapshot(results, production, productionKey) {
       ...rest,
       lifecycle: production.has(rest.id) ? "production" : "uncommissioned",
     })),
+    // The rest of the estate. These are deliberately not probed; `probed: false`
+    // plus a stated reason is the honest form, and it stops "not listed" from
+    // reading as "healthy".
+    catalogue: CATALOGUE_REGISTRY.map(entry => ({ ...entry, probed: false })),
+    // Declared routes, resolved. A host that does not resolve is reported as
+    // such rather than presented as a working route.
+    routes,
     cached: false,
   };
   probeCache = { at: Date.now(), results: snapshot, productionKey };
@@ -395,12 +461,28 @@ app.get("/api/status", async (req, res) => {
   }
 });
 
-app.get("/api/health", (req, res) => {
-  res.setHeader("Cache-Control", "no-store");
-  res.json({
-    status: "healthy",
+// Health is split into liveness and readiness, because one field cannot mean
+// both. This endpoint used to answer `status: "healthy"` while also declaring
+// `dependenciesVerified: false` in the same payload — a monitor reading the
+// headline field went green while the site could not reach anything it depends
+// on (conxian-labs-site#358).
+//
+// `status` is now derived from the dependency result, so `unverified` can never
+// present as healthy. `liveness` answers "is the process up"; `readiness`
+// answers "can it serve". A business-state answer stays 200: the App Platform
+// ingress rewrites an upstream 503 into its own 504 page, so a 503 would be
+// reported as an infrastructure failure rather than a state.
+function healthPayload() {
+  const dependenciesVerified = false;
+  return {
+    // Derived, not asserted. Nothing here probes the databases, so the honest
+    // value is "unverified" until a real dependency check exists.
+    status: dependenciesVerified ? "healthy" : "unverified",
+    liveness: "alive",
+    readiness: dependenciesVerified ? "ready" : "unverified",
+    meaning: "status is derived from dependency verification; liveness is process-only",
     scope: "web-process",
-    dependenciesVerified: false,
+    dependenciesVerified,
     service: "conxian-labs-site",
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
@@ -415,12 +497,64 @@ app.get("/api/health", (req, res) => {
       provider: process.env.HOSTING_PROVIDER || "unreported",
       databases: ["corelibs", "Software dev kit", "Business Operating System", "market", "Gateway", "Conxian Nexus"]
     }
+  };
+}
+
+app.get("/api/health", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json(healthPayload());
+});
+
+// Process liveness only. A monitor that wants "is it up" points here and cannot
+// accidentally read a readiness claim out of it.
+app.get("/api/health/live", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    status: "alive",
+    scope: "web-process",
+    service: "conxian-labs-site",
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+  });
+});
+
+// Readiness. Dependencies are not probed, so this cannot claim `ready`; it
+// reports `unverified` with the reason, at HTTP 200 (see the note above on 503).
+app.get("/api/health/ready", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const payload = healthPayload();
+  res.json({
+    status: payload.readiness,
+    scope: "web-process",
+    dependenciesVerified: payload.dependenciesVerified,
+    reason: "Dependency reachability is not probed by this process, so readiness cannot be confirmed.",
+    service: payload.service,
+    timestamp: payload.timestamp,
+    infrastructure: payload.infrastructure,
   });
 });
 
 app.get("/api/services", (req, res) => {
   res.setHeader("Cache-Control", "no-store");
+  // This catalogue used to advertise the three probed runtimes as active while
+  // /api/status reported the same three as uncommissioned and overall
+  // unverified. Two endpoints of the same site contradicted each other. The
+  // lifecycle is now derived from the one commissioning rule
+  // (STATUS_PRODUCTION_SERVICES) that /api/status uses, so the two cannot drift
+  // apart again: an uncommissioned runtime is described as uncommissioned here.
+  const production = productionServiceIds();
+  const probed = new Map(SERVICE_REGISTRY.map(s => [s.id, s]));
+  const catalogue = new Map(CATALOGUE_REGISTRY.map(s => [s.id, s]));
+  const rows = [
+    { id: "bos", name: "Business Operating System (BOS)", type: "State orchestration & governance", route: "/bos" },
+    { id: "nexus", name: "Conxian Nexus Proof & Price Oracle", type: "Proof & oracle layer", route: "/research" },
+    { id: "gateway", name: "Gateway (Fusion & Sentinel)", type: "Middleware & access control", route: "/docs" },
+    { id: "market", name: "Conxian Market Settlement & Fee-Model SDK", type: "Settlement and fee-model SDK (in development)", route: "/commercial" },
+    { id: "sdk", name: "Conxius Enclave SDK", type: "Cross-platform enclave and key-management interfaces", route: "/sdk" },
+    { id: "corelibs", name: "Corelibs Cryptographic Library", type: "Shared protocol cryptographic primitives", route: "/docs" },
+  ];
   res.json({
+    schemaVersion: STATUS_SCHEMA_VERSION,
     platform: "Conxian Business-as-a-Platform (BaaP)",
     status: "unverified",
     scope: "reference-catalog",
@@ -439,23 +573,36 @@ app.get("/api/services", (req, res) => {
       "conxian-business": "bos.conxian-labs.com",
       "conxian-labs-site": "www.conxian-labs.com"
     },
-    services: [
-      { id: "bos", name: "Business Operating System (BOS)", type: "State Orchestration & Governance", status: "active", host: "bos.conxian-labs.com", route: "/bos" },
-      { id: "nexus", name: "Conxian Nexus Proof & Price Oracle", type: "Decentralized Proof & Oracle Layer", status: "active", host: "nexus.conxian.org", route: "/research" },
-      { id: "gateway", name: "Gateway (Fusion & Sentinel)", type: "Middleware & Access Control", status: "active", host: "gateway.conxian.org", route: "/docs" },
-      { id: "market", name: "Conxian Market Settlement Engine", type: "Nakamoto-Ready Liquidity Engine", status: "library", host: "market.conxian.org", route: "/commercial" },
-      { id: "sdk", name: "Conxius Enclave SDK", type: "Cross-Platform Hardware Signing Abstraction", status: "library", host: "sdk.conxian.org", route: "/sdk" },
-      { id: "corelibs", name: "Corelibs Cryptographic Library", type: "Shared Protocol Cryptographic Primitives", status: "library", host: "docs.conxian.org", route: "/docs" }
-    ].map(service => ({ ...service, productionSupported: false })),
+    services: rows.map(row => {
+      const isProbed = probed.has(row.id);
+      const lifecycle = isProbed
+        ? (production.has(row.id) ? "production" : "uncommissioned")
+        : "catalogued";
+      return {
+        ...row,
+        host: isProbed ? probed.get(row.id).host : ROUTE_REGISTRY.find(r => r.service === row.id)?.host ?? null,
+        // `status` is kept for existing consumers but now carries the measured
+        // lifecycle instead of the old unconditional "active".
+        status: lifecycle,
+        lifecycle,
+        probed: isProbed,
+        readiness: isProbed ? "runtime" : (catalogue.get(row.id)?.kind ?? "library"),
+        productionSupported: false,
+      };
+    }),
     // Internal topology is summarised by ROLE only. Provider resource
-    // identifiers (Render service/workspace ids, database project refs) are
-    // not published: they are internal identifiers per
+    // identifiers (workspace ids, database project refs) are not published:
+    // they are internal identifiers per
     // conxian-business docs/DATA_CLASSIFICATION_GUARDRAILS.md. See
     // conxian-business#1817.
     infrastructureTopology: {
       status: "historical-reference",
       verified: false,
-      renderHost: "conxian-labs-site",
+      // The site is served by DigitalOcean App Platform. Render is retired for
+      // this site (AGENTS.md), so it is named as retired rather than presented
+      // as the current host.
+      deployPlatform: "digitalocean-app-platform",
+      retiredProviders: ["render"],
       neonDatabases: ["corelibs", "Software dev kit", "Business Operating System", "market", "Gateway", "Conxian Nexus"],
       supabaseProjects: ["Conxian BOS", "Conxian-platform"]
     }
