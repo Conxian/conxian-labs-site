@@ -51,6 +51,17 @@ test("the homepage repository count matches the live public org repo count", () 
     assert.match(read("index.html"), /cx-trust-num">12<\/span><span class="cx-trust-label">Public repositories/);
 });
 
+test("README does not present Render as the production host or Market as an engine", () => {
+    // The README still named Render as the authoritative production host and
+    // described market/bos as "Engine"s after AGENTS.md had recorded Render as
+    // retired and the page copy had dropped the engine framing.
+    const readme = read("README.md");
+    assert.ok(!/Authoritative production host\*\*:\s*Render/i.test(readme), "Render is retired; DigitalOcean App Platform is the host");
+    assert.ok(!/Liquidity Engine/.test(readme), "README must not call Market a liquidity engine");
+    assert.ok(!/Execution Engine/.test(readme), "README must not call BOS an execution engine");
+    assert.ok(!/Live BaaP service pillar directory/.test(readme), "the catalogue reports unverified, not live");
+});
+
 test("render.yaml documents the Lightning rail, not a retired Merchant-of-Record key", () => {
     const yaml = read("render.yaml");
     assert.ok(!yaml.includes("MERCHANT_CHECKOUT_URL"), "render.yaml still declares the retired card-checkout key");
@@ -157,6 +168,25 @@ test("no page prints the retired 80/10/10 yield split", () => {
     const offenders = markup().filter(({ html }) => /80\/10\/10/.test(html));
     assert.deepEqual(offenders.map(o => o.file), [], "the 80/10/10 split is retired by ADR-007");
     assert.ok(read("pricing/index.html").includes("ADR-007"), "pricing must state the current fee model");
+});
+
+test("no machine-readable surface calls Market a live settlement engine", () => {
+    // The markup and README checks below missed the API: /api/services shipped
+    // "Conxian Market Settlement Engine" / "Nakamoto-Ready Liquidity Engine"
+    // long after the page copy was corrected, because the ban only scanned
+    // index.html and README.md. Any surface an agent can read is in scope.
+    const server = read("server.js");
+    assert.ok(!/Market Settlement Engine/.test(server), "server.js must not label Market a settlement engine");
+    assert.ok(!/Liquidity Engine/.test(server), "server.js must not label Market a liquidity engine");
+    assert.match(server, /Market Settlement & Fee-Model SDK/, "the catalogue must use the canonical Market name");
+});
+
+test("no endpoint asserts an active status for an uncommissioned runtime", () => {
+    // /api/services reported status:"active" for bos/gateway/nexus while
+    // /api/status reported the same three as uncommissioned. Commissioning is
+    // the single source of truth and must not be restated as a literal.
+    const server = read("server.js");
+    assert.ok(!/status:\s*"active"/.test(server), "no endpoint may hardcode status:\"active\"");
 });
 
 test("the search index does not call Market a live settlement engine", () => {

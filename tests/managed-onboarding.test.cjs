@@ -46,12 +46,21 @@ test("service catalog preserves intended routes without claiming verified deploy
     assert.equal(service.productionSupported, false);
   }
   // market/sdk/corelibs are published libraries, not independently-run
-  // runtimes, so they are catalogued as libraries rather than uptime targets.
+  // runtimes, so they are catalogued rather than presented as uptime targets.
   for (const id of ["market", "sdk", "corelibs"]) {
-    assert.equal(body.services.find(service => service.id === id).status, "library");
+    const service = body.services.find(entry => entry.id === id);
+    assert.equal(service.status, "catalogued");
+    assert.equal(service.probed, false);
   }
+  // The probed runtimes carry their measured lifecycle, not a blanket "active".
+  // Nothing is commissioned in this environment, so they are uncommissioned —
+  // which is exactly what /api/status reports for the same three.
   for (const id of ["bos", "nexus", "gateway"]) {
-    assert.equal(body.services.find(service => service.id === id).status, "active");
+    const service = body.services.find(entry => entry.id === id);
+    assert.equal(service.probed, true);
+    assert.equal(service.lifecycle, "uncommissioned");
+    assert.equal(service.status, service.lifecycle);
+    assert.notEqual(service.status, "active");
   }
   assert.equal(body.infrastructureTopology.status, "historical-reference");
   assert.equal(body.infrastructureTopology.verified, false);
@@ -62,7 +71,11 @@ test("health verifies only this web process", async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "no-store");
   const body = await response.json();
-  assert.equal(body.status, "healthy");
+  // status is derived from dependency verification, so it cannot read green
+  // while dependenciesVerified is false (conxian-labs-site#358).
+  assert.equal(body.status, "unverified");
+  assert.equal(body.liveness, "alive");
+  assert.equal(body.readiness, "unverified");
   assert.equal(body.scope, "web-process");
   assert.equal(body.dependenciesVerified, false);
   assert.equal(body.infrastructure.status, "unverified");
