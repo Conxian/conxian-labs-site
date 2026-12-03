@@ -1,14 +1,17 @@
 /* Conxian Labs — Common Design Token Foundation
  * Shared across all pages (homepage, sub-pages, standalone)
  * Ivory Foundation design system — self-contained, zero CDN dependencies
+ *
+ * The palette literals live in css/site.css (`--cx-*`). These are the legacy
+ * short names, aliased so a colour only ever changes in one place.
  */
 
 :root {
-  --bg: #FDFBF7;
-  --accent: #C25E00;
-  --text-main: #121212;
-  --text-dim: #555555;
-  --radius: 4px;
+  --bg: var(--cx-bg);
+  --accent: var(--cx-accent);
+  --text-main: var(--cx-ink);
+  --text-dim: var(--cx-dim);
+  --radius: var(--cx-radius);
 }
 
 body {

@@ -36,7 +36,7 @@
 - **Server:** Express.js (Node.js) — dynamic web service with static file serving
 - **Templates:** HTML5/CSS3/Vanilla JS — server-side routing, client-side interactivity
 - **Homepage** (`index.html`): Purged Tailwind CSS (13.9KB, no CDN)
-- **Sub-pages** (12 pages under route directories): shared `package-page.css`
+- **Sub-pages** (17 pages under route directories): shared `package-page.css`
 - **Standalone pages** (`404.html`): own design with shared tokens from `css/common.css`
 - **Shared logging:** `logger.js` (IIFE singleton)
 - **Fonts:** Self-hosted JetBrains Mono in `fonts/` (676K, 6 weights) — no Google Fonts CDN
@@ -50,6 +50,15 @@
 - **Repo skills** (`.agents/skills/`): repo-scoped guidance for agents — `conxian-design-system`, `conxian-nav-and-search`, `conxian-status-truth`, `conxian-evidence-claims`
 
 ## Design System ("Ivory Foundation")
+
+**Token ownership (single source of truth):** the palette literals live once, in
+`css/site.css` under `:root` (`--cx-*`). `css/common.css` and `package-page.css`
+alias their legacy short names (`--bg`, `--accent`, `--text-main`, …) to those
+values rather than restating hex codes, and the homepage-only
+`css/sovereign-synergy.css` uses `--cx-home-*` for its warm variants so a page
+theme never redefines a canonical token. Custom properties resolve at
+computed-value time, so the aliases hold regardless of stylesheet load order.
+Every page loads `css/site.css`; add a new colour there, never inline.
 - **Background:** `#FDFBF7` (Ivory)
 - **Surface:** `#FFFFFF` (White panels)
 - **Primary accent:** `#C25E00` (Earthy Orange)
@@ -96,10 +105,10 @@ desktop menus.
 - **Managed checkout rail:** ADR-009 makes the gateway the single monetization surface; the sanctioned rail is Lightning subscription, **not** a card Merchant of Record. The gate is `MANAGED_BILLING_BASE_URL` (absence ⇒ managed tier unavailable). `MERCHANT_CHECKOUT_URL` is retired.
 
 ## Known Issues
-- **CI is org-locked (account billing):** every Actions job across the org is created but runs **0 steps** and fails in 2–3s with *"The job was not started because your account is locked due to a billing issue."* The lock is **billing arrears**: a card is on file, but the account is blocked until the outstanding balance is settled (owner-stated). Net usage is well under budget, so this is a lock, not a spend cap. Making a repo public does **not** clear it (tested). **Owner action:** settle the outstanding balance (Organization → Billing & plans). Until then no required check can go green and `staged→main` cannot produce genuine CI evidence.
+- **CI billing lock: CLEARED (verified 2026-12-03).** The org-wide *"job was not started because your account is locked due to a billing issue"* condition described here is no longer present: `conxian-labs-site` runs complete normally (`CI`, `Deploy (post-merge)`, `Code Quality: Push on main` all `completed/success` at 2026-12-03T18:32Z). Required checks can therefore go green and `staged→main` can produce genuine CI evidence again. Kept as dated history because the billing state is an owner-side condition that could recur.
 - **Promotion gate is enforced:** `main` requires `Enforce branch promotion rules` (ruleset `23017156`); issue #233 is closed. The gate is fail-closed from first install — the CI lock above, not a missing gate, is what blocks a genuine `staged→main` acceptance.
 - **No automated CSS pipeline** — Tailwind build requires manual `npm run build:css` when classes change
-- **Custom domain ownership split** — `www.conxian-labs.com` (proxied CNAME) and the apex (proxied CNAME, redirects to `www`) both resolve to `conxian-labs-site.onrender.com`; `control.conxian-labs.com` is now a Cloudflare 301 redirect to `bos.conxian-labs.com` (Vercel removed 2026-11-03).
+- **Custom domain ownership split** — `www.conxian-labs.com` (proxied CNAME) and the apex (proxied CNAME, redirects to `www`) both resolve to `conxian-labs-yiu6o.ondigitalocean.app` (DigitalOcean App Platform; the earlier `conxian-labs-site.onrender.com` target is retired); `control.conxian-labs.com` is now a Cloudflare 301 redirect to `bos.conxian-labs.com` (Vercel removed 2026-11-03).
 
 ## CI/CD
 - `.github/workflows/ci.yml` — build-and-test + security-scan (gitleaks) on push/PR to main, staged, and dev; also runs the branch-promotion policy unit tests.

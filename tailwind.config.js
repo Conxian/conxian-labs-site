@@ -1,4 +1,12 @@
 /** @type {import('tailwindcss').Config} */
+/*
+ * Homepage-only Tailwind projection of the Ivory Foundation palette.
+ * css/site.css holds the canonical literals (`--cx-*`); this file exists only
+ * because the homepage utilities are compiled ahead of time. Where a value
+ * below differs from its --cx-* counterpart it is a legacy near-miss kept to
+ * avoid an unverified visual change on the homepage — align both together, and
+ * rebuild with `npm run build:css`, if the two are ever reconciled.
+ */
 module.exports = {
   content: ["./index.html"],
   darkMode: "class",
