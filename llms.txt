@@ -13,6 +13,9 @@ Conxian Labs is a non-custodial software infrastructure provider. It does not cu
 - [Console](https://www.conxian-labs.com/console): Self-serve managed gateway checkout (Lightning), key claim, and subscription lookup; full accounts for keys, usage, billing, and cancellation are provisioned on request.
 - [Pricing](https://www.conxian-labs.com/pricing): Commercial packaging and plan matrix (packaging guidance, not a live rate card).
 - [Status](https://www.conxian-labs.com/status): Live reachability of the public Conxian service surfaces.
+- [Docs](https://www.conxian-labs.com/docs): Quickstart, public API reference, and architecture notes.
+- [Changelog](https://www.conxian-labs.com/changelog): Dated site changes with commit and pull-request proof links.
+- [Commercial Brief](https://www.conxian-labs.com/commercial): Buyer brief and per-surface readiness boundaries.
 - [Security](https://www.conxian-labs.com/security): Security posture and vulnerability disclosure.
 
 ## Machine-readable APIs
@@ -29,6 +32,8 @@ Conxian Labs is a non-custodial software infrastructure provider. It does not cu
 - Gateway health: https://gateway.conxian.org/api/v1/health
 - Nexus health: https://nexus.conxian.org/health
 - BOS health: https://bos.conxian-labs.com/api/health
+- Enclave SDK (crates.io): https://crates.io/crates/conxius-enclave-sdk
+- Core library (crates.io): https://crates.io/crates/lib-conxian-core
 
 ## Security
 

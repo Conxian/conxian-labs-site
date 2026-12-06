@@ -13,8 +13,23 @@
     <meta property="og:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../package-page.css">
+    <script src="../surfaces.js"></script>
     <script src="../search.js"></script>
     <link rel="stylesheet" href="../css/site.css">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Conxian Labs | Documentation">
+    <meta name="twitter:description" content="Learn how to evaluate and integrate the Conxian Market, Gateway, Wallet, Conxius Enclave SDK, and Core software surfaces.">
+    <meta name="twitter:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.conxian-labs.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Documentation", "item": "https://www.conxian-labs.com/docs"}
+      ]
+    }
+    </script>
 </head>
 <body>
     <header id="cx-nav"></header>
@@ -48,6 +63,68 @@
             </div>
         </section>
 
+        <section class="section" id="quickstart">
+            <h2>Send your first request</h2>
+            <p class="section-intro">The public site APIs are unauthenticated and safe to probe. Each call below returns the same measured state the site renders, so you can verify a claim before you build on it. These are read-only discovery endpoints; the managed gateway surface is separate and requires a key.</p>
+            <div class="detail-grid">
+                <article class="detail-card">
+                    <h3>1. Read the estate status</h3>
+                    <pre class="cx-codeblock"><code>curl -s https://www.conxian-labs.com/api/status | jq</code></pre>
+                    <p>Returns the probed runtimes, the unprobed catalogue, and the measured DNS state of every advertised host.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>2. Check the service catalogue</h3>
+                    <pre class="cx-codeblock"><code>curl -s https://www.conxian-labs.com/api/services | jq</code></pre>
+                    <p>Shows each surface's lifecycle and whether it is a probed runtime or a catalogued library.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>3. Read managed-tier availability</h3>
+                    <pre class="cx-codeblock"><code>curl -s https://www.conxian-labs.com/api/pricing/managed | jq</code></pre>
+                    <p>Reports the packaging state. An unavailable tier is a <code>200</code> business answer, not an error.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" id="api-reference">
+            <h2>Public API reference</h2>
+            <p class="section-intro">Five read-only endpoints expose the site's own measured state. They are the machine-readable counterpart to the pages, and they never claim more than the probe returned.</p>
+            <div class="pricing-table-scroll">
+                <table class="pricing-table">
+                    <caption>Unauthenticated read endpoints on www.conxian-labs.com</caption>
+                    <thead>
+                        <tr><th scope="col">Endpoint</th><th scope="col">Returns</th><th scope="col">Use it for</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>GET /api/health</code></td><td>Liveness and dependency verification</td><td>Host health. It reports <code>unverified</code> until dependencies are confirmed.</td></tr>
+                        <tr><td><code>GET /api/status</code></td><td>Probed runtimes, catalogue, and measured routes</td><td>Reachability without an SLA claim.</td></tr>
+                        <tr><td><code>GET /api/services</code></td><td>Service catalogue and lifecycle</td><td>Separating commissioned runtimes from catalogued libraries.</td></tr>
+                        <tr><td><code>GET /api/site-map</code></td><td>Every public route</td><td>Discovery of the public surface.</td></tr>
+                        <tr><td><code>GET /api/pricing/managed</code></td><td>Managed-tier packaging state</td><td>Checking availability before checkout.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section" id="libraries">
+            <h2>Install the libraries</h2>
+            <p class="section-intro">Two surfaces publish to crates.io. Pin the published version; do not pin an unreleased tag. The SDK's value-bearing signing path remains conditional, so review its readiness evidence before treating an interface as production-supported.</p>
+            <div class="detail-grid">
+                <article class="detail-card">
+                    <h3>Conxius Enclave SDK</h3>
+                    <pre class="cx-codeblock"><code>cargo add conxius-enclave-sdk@2.1.0</code></pre>
+                    <p>Enclave, key-management, attestation, and signing boundaries. Hardware-provider enablement is a qualification target; value-bearing signing is conditional.</p>
+                    <a class="btn btn-secondary" href="https://crates.io/crates/conxius-enclave-sdk" target="_blank" rel="noopener noreferrer">crates.io</a>
+                </article>
+                <article class="detail-card">
+                    <h3>Core library</h3>
+                    <pre class="cx-codeblock"><code>cargo add lib-conxian-core@0.3.3</code></pre>
+                    <p>Shared protocol primitives, chain adapters, and fail-closed verification boundaries.</p>
+                    <a class="btn btn-secondary" href="https://crates.io/crates/lib-conxian-core" target="_blank" rel="noopener noreferrer">crates.io</a>
+                </article>
+            </div>
+            <p class="section-note">No install command is published here for Gateway, Nexus, Wallet, or Platform: those surfaces are consumed as services, nodes, clients, or operator scaffolding. Follow each repository's own runtime instructions.</p>
+        </section>
+
         <section class="section">
             <h2 id="gateway">Architecture & Integration Specifications</h2>
             <div class="detail-grid">
@@ -74,7 +151,7 @@
             <h2>Ecosystem Components</h2>
             <ul class="inline-list">
                 <li><strong>conxian_market:</strong> Settlement and fee-model SDK under development; execution and settlement paths are not yet live.</li>
-                <li><strong>Conxian Gateway:</strong> Beta and pilot-first integration surface for local discovery, verification, and workflow rehearsal.</li>
+                <li><strong>Conxian Gateway:</strong> Beta/pilot-first integration surface for local discovery, verification, and workflow rehearsal.</li>
                 <li><strong>Conxius Wallet:</strong> Stable, non-custodial, Android-first reference client for demo and integration-to-launch work.</li>
                 <li><strong>Conxius Enclave SDK:</strong> Beta/conditional builder surface for enclave, signing, attestation, and key-management boundaries.</li>
                 <li id="core"><strong>lib-conxian-core:</strong> Live shared foundation with stable API and fail-closed verification boundaries; not a paid tier.</li>
@@ -87,6 +164,7 @@
             <div class="inline-list">
                 <li><a href="/research">Research Papers:</a> Deep dive into the cryptographic theories and settlement-protocol research direction.</li>
                 <li><a href="https://github.com/Conxian">GitHub Examples:</a> Fork-ready sample applications and integration harnesses.</li>
+                <li><a href="https://github.com/Conxian/conxian-labs-site/releases">Releases &amp; Changelog:</a> Version history for this public site.</li>
                 <li><a href="/commercial">Commercial Brief:</a> Understand the core public surfaces, current boundaries, and buyer entry paths.</li>
                 <li><a href="/commercial/pilot">Scoped Pilot:</a> Review inputs, success criteria, evidence checkpoints, and exit paths.</li>
                 <li><a href="/pricing">Packaging Guidance:</a> Understand the boundary between open-source and scoped services.</li>

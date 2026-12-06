@@ -39,9 +39,9 @@ const ALLOWED = [
     "/", "/index.html", "/404.html", "/privacy.html",
     "/robots.txt", "/sitemap.xml", "/favicon.svg", "/llms.txt",
     "/.well-known/security.txt",
-    "/css/common.css", "/css/tailwind.css",
-    "/nav.js", "/search.js", "/logger.js", "/icons.js", "/qrcode.min.js",
-    "/fonts/fonts.css", "/about", "/sdk", "/pricing", "/commercial/pilot",
+    "/css/common.css", "/css/home-base.css",
+    "/nav.js", "/search.js", "/surfaces.js", "/logger.js", "/icons.js", "/qrcode.min.js",
+    "/fonts/fonts.css", "/about", "/sdk", "/pricing", "/commercial/pilot", "/changelog",
 ];
 
 test("internal documents and server-side files are not served", async () => {

@@ -18,9 +18,9 @@ test.describe('Commercial asset pack', () => {
 
         const surfaces = [
             ['#commercial-market', 'Market (conxian_market)', 'In development', 'https://github.com/Conxian/conxian_market'],
-            ['#commercial-gateway', 'Gateway', 'Beta / pilot-first', 'https://github.com/Conxian/conxian-gateway'],
+            ['#commercial-gateway', 'Gateway', 'Beta/pilot-first', 'https://github.com/Conxian/conxian-gateway'],
             ['#commercial-wallet', 'Wallet', 'Stable reference client', 'https://github.com/Conxian/conxius-wallet'],
-            ['#commercial-sdk', 'Conxius Enclave SDK', 'Beta / conditional', 'https://github.com/Conxian/conxius-enclave-sdk'],
+            ['#commercial-sdk', 'Conxius Enclave SDK', 'Beta/conditional', 'https://github.com/Conxian/conxius-enclave-sdk'],
             ['#commercial-core', 'Core', 'Live shared foundation', 'https://github.com/Conxian/lib-conxian-core']
         ] as const;
 
@@ -61,7 +61,7 @@ test.describe('Commercial asset pack', () => {
         for (const phrase of [
             'Gateway // Beta',
             'Wallet // stable reference',
-            'SDK // Beta / conditional',
+            'SDK // Beta/conditional',
             'Core // live foundation',
             'No generally available hosted Gateway endpoint',
             'No custody of funds, assets, private keys, or signing control',
