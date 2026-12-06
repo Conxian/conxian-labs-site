@@ -1005,7 +1005,12 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
 function siteBaseUrl(req) {
   const configured = process.env.SITE_BASE_URL && process.env.SITE_BASE_URL.trim();
   if (configured) return configured.replace(/\/+$/, "");
-  return `${req.protocol}://${req.get("host")}`;
+  const host = req.get("host");
+  // Behind DigitalOcean the TLS hop is terminated at the edge, so Express sees
+  // http. The gateway only accepts https callback origins; local development
+  // keeps whatever scheme the request used.
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host || "");
+  return `${local ? req.protocol : "https"}://${host}`;
 }
 
 // Card rail: relay a self-serve checkout to the gateway's Paystack card
