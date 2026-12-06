@@ -49,7 +49,19 @@ jobs:
             echo "deployment ${DEPLOYMENT_ID} phase: ${phase} (${i}/36)"
             case "${phase}" in
               ACTIVE) echo "deployment active"; exit 0 ;;
-              ERROR|CANCELED|SUPERSEDED) echo "deployment ended: ${phase}"; exit 1 ;;
+              ERROR) echo "deployment ended: ${phase}"; exit 1 ;;
+              CANCELED|SUPERSEDED)
+                latest=$(curl -fsS \
+                  -H "Authorization: Bearer ${DO_API_TOKEN}" \
+                  "https://api.digitalocean.com/v2/apps/${DO_APP_ID}/deployments?per_page=1")
+                latest_id=$(printf '%s' "${latest}" | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
+                latest_phase=$(printf '%s' "${latest}" | grep -o '"phase":"[^"]*"' | head -1 | cut -d'"' -f4)
+                if [ "${latest_id}" != "${DEPLOYMENT_ID}" ] && [ "${latest_phase}" = "ACTIVE" ]; then
+                  echo "deployment ${DEPLOYMENT_ID} ${phase}; newer deployment ${latest_id} is ACTIVE"
+                  exit 0
+                fi
+                echo "deployment ended: ${phase}"; exit 1
+                ;;
             esac
             sleep 10
           done
