@@ -2,20 +2,51 @@
  * Scoped to .cx-* classes so it composes with both the Tailwind homepage and
  * the package-page stylesheet without collisions.
  */
+
+/* Single source of truth for the Ivory Foundation palette. Every page loads
+ * this file, so the literal values live here once; common.css and
+ * package-page.css alias their legacy token names to these. Custom properties
+ * resolve at computed-value time, so the aliases work regardless of the order
+ * the stylesheets happen to load in. */
 :root {
-  --cx-bg: #fdfbf7;
+  --cx-bg: #FDFBF7;
   --cx-ink: #121212;
-  --cx-dim: #555;
-  --cx-accent: #c25e00;
+  --cx-dim: #555555;
+  --cx-accent: #C25E00;
   --cx-accent-dim: #944600;
-  --cx-primary: #2e403b;
-  --cx-surface: #ffffff;
-  --cx-surface-low: #f6f3f2;
+  --cx-primary: #2E403B;
+  --cx-surface: #FFFFFF;
+  --cx-surface-low: #F6F3F2;
+  --cx-surface-mid: #F0EDEC;
+  --cx-surface-highest: #E5E2E1;
   --cx-line: rgba(18, 18, 18, 0.08);
-  --cx-ok: #1f8a4c;
-  --cx-warn: #c98a00;
-  --cx-bad: #c23b22;
+  --cx-grid-line: rgba(194, 94, 0, 0.03);
+  --cx-ghost-border: rgba(221, 193, 178, 0.15);
+  --cx-ok: #1F8A4C;
+  --cx-warn: #C98A00;
+  --cx-bad: #C23B22;
+  /* 12% tints used for status dots and soft chips, derived from the semantic
+   * colours above so a palette change only has to happen once. */
+  --cx-ok-soft: rgba(31, 138, 76, 0.12);
+  --cx-warn-soft: rgba(201, 138, 0, 0.12);
+  --cx-bad-soft: rgba(194, 59, 34, 0.12);
+  --cx-accent-soft: rgba(194, 94, 0, 0.12);
+  --cx-dim-soft: rgba(85, 85, 85, 0.12);
+  --cx-on-accent: #FFFFFF;
+  --cx-danger: var(--cx-bad);
+  --cx-radius: 4px;
   --cx-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Base canvas. Every page loads this file, so the Ivory surface and mono
+ * typography are guaranteed even on pages that do not load package-page.css.
+ * Before this rule, get-started, get-started/signup and console had no body
+ * background at all and rendered transparent. */
+body {
+  background-color: var(--cx-bg);
+  color: var(--cx-ink);
+  font-family: var(--cx-mono);
+  -webkit-font-smoothing: antialiased;
 }
 
 .cx-skip {
@@ -23,7 +54,7 @@
   left: -9999px;
   top: 0;
   background: var(--cx-primary);
-  color: #fff;
+  color: var(--cx-on-accent);
   padding: 0.6rem 1rem;
   z-index: 200;
 }
@@ -60,7 +91,7 @@
   height: 30px;
   border-radius: 7px;
   background: var(--cx-accent);
-  color: #fff;
+  color: var(--cx-on-accent);
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -161,6 +192,7 @@
 }
 .cx-search-input:focus { border-color: var(--cx-accent); }
 .cx-search-wrap .search-results {
+  display: none;
   position: absolute;
   top: 100%;
   right: 0;
@@ -180,6 +212,7 @@
 .cx-search-wrap .search-result:hover { background: var(--cx-surface-low); }
 .cx-search-wrap .search-result .title { font-weight: 600; }
 .cx-search-wrap .search-result .desc { color: var(--cx-dim); font-size: 0.66rem; margin-top: 0.15rem; }
+.cx-search-wrap .search-result.active { background: var(--cx-surface-low); }
 .cx-status-pill {
   display: inline-flex;
   align-items: center;
@@ -194,7 +227,7 @@
   border-radius: 999px;
   white-space: nowrap;
 }
-.cx-dot { width: 7px; height: 7px; border-radius: 50%; background: #9aa0a6; }
+.cx-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cx-dim); }
 .cx-dot.cx-operational { background: var(--cx-ok); }
 .cx-dot.cx-partial-outage { background: var(--cx-warn); }
 .cx-dot.cx-major-outage { background: var(--cx-bad); }
@@ -214,7 +247,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   background: var(--cx-ink);
-  color: #fff;
+  color: var(--cx-on-accent);
   text-decoration: none;
   padding: 0.6rem 1rem;
   border-radius: 8px;
@@ -301,7 +334,7 @@
   height: 34px;
   border-radius: 50%;
   background: var(--cx-primary);
-  color: #fff;
+  color: var(--cx-on-accent);
   display: grid;
   place-items: center;
   font-family: var(--cx-mono);
@@ -321,7 +354,7 @@
 .cx-tier li { font-size: 0.8rem; color: var(--cx-dim); padding-left: 1.2rem; position: relative; line-height: 1.5; }
 .cx-tier li::before { content: "→"; position: absolute; left: 0; color: var(--cx-accent); }
 .cx-tier .cx-tier-cta { margin-top: auto; }
-.cx-badge { font-family: var(--cx-mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; background: var(--cx-accent); color: #fff; padding: 0.25rem 0.6rem; border-radius: 999px; align-self: flex-start; }
+.cx-badge { font-family: var(--cx-mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; background: var(--cx-accent); color: var(--cx-on-accent); padding: 0.25rem 0.6rem; border-radius: 999px; align-self: flex-start; }
 
 .cx-btn {
   display: inline-flex;
@@ -339,9 +372,9 @@
   border: 1px solid transparent;
   cursor: pointer;
 }
-.cx-btn--primary { background: var(--cx-accent); color: #fff; }
+.cx-btn--primary { background: var(--cx-accent); color: var(--cx-on-accent); }
 .cx-btn--primary:hover { background: var(--cx-accent-dim); }
-.cx-btn--dark { background: var(--cx-ink); color: #fff; }
+.cx-btn--dark { background: var(--cx-ink); color: var(--cx-on-accent); }
 .cx-btn--dark:hover { background: var(--cx-primary); }
 .cx-btn--ghost { background: transparent; border-color: var(--cx-line); color: var(--cx-ink); }
 .cx-btn--ghost:hover { background: var(--cx-surface-low); }
@@ -369,6 +402,19 @@
 .cx-form-status a { color: var(--cx-accent); }
 .cx-form-note { font-size: 0.78rem; color: var(--cx-dim); margin: 0; }
 .cx-form-note a { color: var(--cx-accent); }
+
+/* Checkout widgets shared by /console and /get-started. */
+.cx-field select { font-family: inherit; font-size: 0.95rem; color: var(--cx-ink); background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 8px; padding: 0.75rem 0.9rem; }
+.cx-field select:focus { outline: 2px solid var(--cx-accent); outline-offset: 1px; border-color: var(--cx-accent); }
+.cx-invoice { display: flex; flex-direction: column; gap: 0.8rem; max-width: 34rem; margin-top: 1.5rem; padding: 1.4rem; background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 14px; }
+.cx-invoice img { align-self: flex-start; background: #fff; border: 1px solid var(--cx-line); border-radius: 8px; padding: 6px; }
+.cx-invoice input { font-family: var(--cx-mono); font-size: 0.72rem; color: var(--cx-ink); background: var(--cx-surface-low); border: 1px solid var(--cx-line); border-radius: 8px; padding: 0.6rem 0.7rem; }
+.cx-invoice .cx-btn { align-self: flex-start; }
+.cx-key { display: flex; flex-direction: column; gap: 0.5rem; }
+.cx-key code { font-family: var(--cx-mono); font-size: 0.8rem; }
+.cx-status-ok { color: var(--cx-ok); }
+.cx-status-warn { color: var(--cx-warn); }
+.cx-status-err { color: var(--cx-bad); }
 
 @media (max-width: 1100px) {
   .cx-links { display: none; }

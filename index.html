@@ -101,7 +101,7 @@
                 <span>Taproot</span><span>MuSig2</span><span>Schnorr</span><span>ISO 20022</span>
             </div>
             <div class="cx-trust">
-                <div class="cx-trust-item"><span class="cx-trust-num">11</span><span class="cx-trust-label">Public repositories</span></div>
+                <div class="cx-trust-item"><span class="cx-trust-num">12</span><span class="cx-trust-label">Public repositories</span></div>
                 <div class="cx-trust-item"><span class="cx-trust-num">6</span><span class="cx-trust-label">Software surfaces</span></div>
                 <div class="cx-trust-item"><span class="cx-trust-num">Live</span><span class="cx-trust-label">Status &amp; uptime page</span></div>
                 <div class="cx-trust-item"><span class="cx-trust-num">Non-custodial</span><span class="cx-trust-label">Key control boundary</span></div>
@@ -218,7 +218,7 @@
             line.textContent = label;
             list.innerHTML = (d.services || []).map(function (s) {
                 var state = s.verified ? "verified" : (s.alias ? "alias" : (s.rateLimited ? "rate limited" : (s.reachable ? "unverified" : "unreachable")));
-                var color = s.verified ? "#1f8a4c" : (s.alias ? "#C25E00" : (s.rateLimited ? "#C25E00" : "#B00020"));
+                var color = s.verified ? "var(--cx-ok)" : (s.alias || s.rateLimited ? "var(--cx-accent)" : "var(--cx-bad)");
                 return '<div style="display:flex;justify-content:space-between;font-size:0.72rem;font-family:var(--cx-mono)">' +
                     '<span style="color:var(--cx-dim)">' + s.id + '</span>' +
                     '<span style="color:' + color + '">' + state + '</span></div>';

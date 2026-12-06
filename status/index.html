@@ -22,11 +22,11 @@
             margin-bottom: 2rem;
         }
         .overall-dot { width: 14px; height: 14px; border-radius: 999px; background: var(--text-dim); flex: 0 0 auto; }
-        .overall-dot.operational { background: #2E7D32; box-shadow: 0 0 0 4px rgba(46,125,50,0.12); }
-        .overall-dot.partial-outage { background: #C25E00; box-shadow: 0 0 0 4px rgba(194,94,0,0.12); }
-        .overall-dot.unverified { background: #6F7780; box-shadow: 0 0 0 4px rgba(111,119,128,.12); }
-        .overall-dot.major-outage { background: #B00020; box-shadow: 0 0 0 4px rgba(176,0,32,0.12); }
-        .overall-dot.rate-limited { background: #C25E00; box-shadow: 0 0 0 4px rgba(194,94,0,0.12); }
+        .overall-dot.operational { background: var(--cx-ok); box-shadow: 0 0 0 4px var(--cx-ok-soft); }
+        .overall-dot.partial-outage { background: var(--cx-accent); box-shadow: 0 0 0 4px var(--cx-accent-soft); }
+        .overall-dot.unverified { background: var(--cx-dim); box-shadow: 0 0 0 4px var(--cx-dim-soft); }
+        .overall-dot.major-outage { background: var(--cx-bad); box-shadow: 0 0 0 4px var(--cx-bad-soft); }
+        .overall-dot.rate-limited { background: var(--cx-accent); box-shadow: 0 0 0 4px var(--cx-accent-soft); }
         .overall-label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem; }
         .overall-meta { color: var(--text-dim); font-size: 0.7rem; margin-left: auto; }
         .status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
@@ -36,25 +36,40 @@
         }
         .status-card .row { display: flex; align-items: center; gap: 0.75rem; }
         .status-card .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--text-dim); flex: 0 0 auto; }
-        .status-card .dot.up { background: #2E7D32; }
-        .status-card .dot.alias { background: #C25E00; }
-        .status-card .dot.unverified { background: #6F7780; }
-        .status-card .dot.degraded { background: #C25E00; }
-        .status-card .dot.rate-limited { background: #C25E00; }
-        .status-card .dot.down { background: #B00020; }
+        .status-card .dot.up { background: var(--cx-ok); }
+        .status-card .dot.alias { background: var(--cx-accent); }
+        .status-card .dot.unverified { background: var(--cx-dim); }
+        .status-card .dot.degraded { background: var(--cx-accent); }
+        .status-card .dot.rate-limited { background: var(--cx-accent); }
+        .status-card .dot.down { background: var(--cx-bad); }
         .status-card h3 { font-size: 1rem; margin: 0; }
         .status-card .role { color: var(--text-dim); font-size: 0.7rem; margin: 0.35rem 0 0.75rem; }
         .status-card .meta { display: flex; gap: 1rem; font-size: 0.68rem; color: var(--text-dim); flex-wrap: wrap; }
         .status-card .meta code { color: var(--text-main); }
-        .status-card .alias-note { margin: 0.75rem 0 0; font-size: 0.68rem; color: #C25E00; }
+        .status-card .alias-note { margin: 0.75rem 0 0; font-size: 0.68rem; color: var(--cx-accent); }
         .status-note { margin-top: 2rem; color: var(--text-dim); font-size: 0.72rem; }
+        .status-subhead {
+            margin: 2.4rem 0 0.35rem; font-size: 0.78rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-dim);
+        }
+        .status-subhead-note { margin: 0 0 1rem; font-size: 0.7rem; color: var(--text-dim); }
+        .estate-list { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--ghost-border); border-radius: var(--radius); background: var(--surface); }
+        .estate-row { display: grid; grid-template-columns: minmax(11rem, 1.1fr) minmax(9rem, 0.9fr) 2fr; gap: 1rem; align-items: baseline; padding: 0.7rem 1rem; border-bottom: 1px solid var(--ghost-border); font-size: 0.72rem; }
+        .estate-row:last-child { border-bottom: 0; }
+        .estate-row .estate-name { font-weight: 700; color: var(--text-main); }
+        .estate-row .estate-tag { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); }
+        .estate-row .estate-note { color: var(--text-dim); }
+        .estate-row .estate-badge { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
+        .estate-row .estate-badge.ok { color: var(--cx-ok); }
+        .estate-row .estate-badge.none { color: var(--cx-bad); }
+        @media (max-width: 720px) { .estate-row { grid-template-columns: 1fr; gap: 0.2rem; } }
         .state-pill { margin-left: auto; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; }
-        .state-pill.up { color: #2E7D32; }
-        .state-pill.alias { color: #C25E00; }
-        .state-pill.unverified { color: #6F7780; }
-        .state-pill.degraded { color: #C25E00; }
-        .state-pill.rate-limited { color: #C25E00; }
-        .state-pill.down { color: #B00020; }
+        .state-pill.up { color: var(--cx-ok); }
+        .state-pill.alias { color: var(--cx-accent); }
+        .state-pill.unverified { color: var(--cx-dim); }
+        .state-pill.degraded { color: var(--cx-accent); }
+        .state-pill.rate-limited { color: var(--cx-accent); }
+        .state-pill.down { color: var(--cx-bad); }
         .status-toolbar {
             display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
             margin-bottom: 1rem;
@@ -110,8 +125,15 @@
                 </div>
             </div>
             <div id="status-grid" class="status-grid" aria-live="polite"></div>
+            <h2 class="status-subhead">Catalogued — not probed</h2>
+            <p class="status-subhead-note">Surfaces that exist but have no separate runtime to probe. Listing them keeps "not shown" from reading as "healthy".</p>
+            <div id="catalogue-list" class="estate-list" aria-live="polite"></div>
+
+            <h2 class="status-subhead">Declared routes — measured DNS</h2>
+            <p class="status-subhead-note">Every host this site advertises, resolved from the Conxian Labs edge. A declared route is not a resolved route.</p>
+            <div id="route-list" class="estate-list" aria-live="polite"></div>
             <p class="status-note">
-                Source: <code>GET /api/status</code> — the Conxian Labs site probes each service surface's public health endpoint, retrying up to three times within a 60s budget so a cold start is never reported as an outage, and caches the result for 30 seconds. <strong>Verified</strong> means the surface's own runtime answered with its expected identity. <strong>Unreachable</strong> means the runtime stayed unresponsive after every attempt. <strong>Safety mode</strong> means the runtime is up but has paused value-bearing operations. Published libraries (Market, Enclave SDK, Corelibs) are consumed by these services and are catalogued in <code>GET /api/services</code>; they are not separate hosts and are not probed here. Reachability is not a hosted-service, settlement or custody commitment.
+                Source: <code>GET /api/status</code> — the Conxian Labs site probes each service surface's public health endpoint, retrying up to three times within a 60s budget so a cold start is never reported as an outage, and caches the result for 30 seconds. <strong>Verified</strong> means the surface's own runtime answered with its expected identity. <strong>Unreachable</strong> means the runtime stayed unresponsive after every attempt. <strong>Safety mode</strong> means the runtime is up but has paused value-bearing operations. Published libraries (Market, Enclave SDK, Corelibs) are consumed by these services and are catalogued in <code>GET /api/services</code>; they are not separate hosts and are not probed here, and are listed above as <em>not probed</em> rather than given a green state. Every advertised host is resolved from this edge and reported above: a declared route is not a resolved route, so a host with no DNS is shown as such. Each reading carries its own age, and the payload carries a <code>schemaVersion</code>. Reachability is not a hosted-service, settlement or custody commitment.
             </p>
         </section>
     </main>
@@ -123,6 +145,8 @@
         const overallMeta = document.getElementById('overall-meta');
         const summaryEl = document.getElementById('status-summary');
         const grid = document.getElementById('status-grid');
+        const catalogueList = document.getElementById('catalogue-list');
+        const routeList = document.getElementById('route-list');
         const countdownEl = document.getElementById('status-countdown');
         const refreshBtn = document.getElementById('status-refresh-btn');
 
@@ -160,7 +184,8 @@
             overallLabel.textContent = data.overall === 'operational' && !allVerified && (data.rateLimited || 0) > 0
                 ? 'Reachable — ' + (data.rateLimited || 0) + ' rate limited, none verified'
                 : (LABELS[data.overall] || 'Unknown');
-            overallMeta.textContent = (data.production?.commissioned ?? '—') + ' commissioned · ' + data.verified + '/' + data.total + ' independently healthy · ' + data.aliases + ' aliases · ' + data.down + ' unreachable · ' + (data.coldStarts || 0) + ' cold start' + ((data.coldStarts || 0) === 1 ? '' : 's') + ' · ' + (data.rateLimited || 0) + ' rate limited · checked ' + new Date(data.generatedAt).toLocaleTimeString();
+            overallMeta.textContent = (data.production?.commissioned ?? '—') + ' commissioned · ' + data.verified + '/' + data.total + ' independently healthy · ' + data.aliases + ' aliases · ' + data.down + ' unreachable · ' + (data.coldStarts || 0) + ' cold start' + ((data.coldStarts || 0) === 1 ? '' : 's') + ' · ' + (data.rateLimited || 0) + ' rate limited · checked ' + new Date(data.generatedAt).toLocaleTimeString() +
+                (typeof data.ageMs === 'number' ? ' (' + Math.round(data.ageMs / 1000) + 's ago' + (data.cached ? ', cached' : '') + ')' : '');
             summarize(data);
             grid.innerHTML = '';
             const services = (data.services || []).slice().sort(function (a, b) {
@@ -228,6 +253,58 @@
                         'Answered on attempt ' + svc.attempts + ' after a cold start; this is a slow wake-up, not an outage.';
                 }
                 grid.appendChild(card);
+            }
+            renderCatalogue(data.catalogue || []);
+            renderRoutes(data.routes || []);
+        }
+
+        // Surfaces with no runtime to probe. `probed: false` is shown as such
+        // rather than as a green state, so absence of a probe never reads as
+        // absence of a problem.
+        function renderCatalogue(entries) {
+            catalogueList.innerHTML = '';
+            if (entries.length === 0) {
+                catalogueList.innerHTML = '<div class="estate-row"><span class="estate-note">No catalogued surfaces reported.</span></div>';
+                return;
+            }
+            for (const entry of entries) {
+                const row = document.createElement('div');
+                row.className = 'estate-row';
+                row.dataset.probed = String(Boolean(entry.probed));
+                row.innerHTML =
+                    '<span class="estate-name"></span>' +
+                    '<span class="estate-tag"></span>' +
+                    '<span class="estate-note"></span>';
+                row.querySelector('.estate-name').textContent = entry.name;
+                row.querySelector('.estate-tag').textContent = (entry.kind || 'surface') + ' · not probed';
+                row.querySelector('.estate-note').textContent = entry.reason || '';
+                catalogueList.appendChild(row);
+            }
+        }
+
+        // Every advertised host, resolved. A host that does not resolve is
+        // reported as missing instead of being left out.
+        function renderRoutes(routes) {
+            routeList.innerHTML = '';
+            if (routes.length === 0) {
+                routeList.innerHTML = '<div class="estate-row"><span class="estate-note">No routes reported.</span></div>';
+                return;
+            }
+            for (const route of routes) {
+                const row = document.createElement('div');
+                row.className = 'estate-row';
+                row.innerHTML =
+                    '<span class="estate-name"></span>' +
+                    '<span class="estate-badge"></span>' +
+                    '<span class="estate-note"></span>';
+                row.querySelector('.estate-name').textContent = route.host;
+                const badge = row.querySelector('.estate-badge');
+                badge.className = 'estate-badge ' + (route.resolves ? 'ok' : 'none');
+                badge.textContent = route.resolves ? 'resolves' : 'no dns';
+                row.querySelector('.estate-note').textContent = route.resolves
+                    ? (route.address || '') + ' · ' + route.latencyMs + 'ms'
+                    : 'does not resolve (' + (route.error || 'unknown') + ') — declared route, not a working one';
+                routeList.appendChild(row);
             }
         }
 

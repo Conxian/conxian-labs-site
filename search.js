@@ -57,7 +57,6 @@
     if (!dd) {
       dd = document.createElement('div');
       dd.className = 'search-results';
-      dd.style.cssText = 'position:absolute;top:100%;left:0;right:0;margin-top:8px;background:#FFFFFF;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,0.1);z-index:100;max-height:320px;overflow-y:auto;display:none;';
       wrapper.appendChild(dd);
     }
     if (dd.tagName.toLowerCase() !== 'section') {
@@ -71,10 +70,15 @@
   function renderResult(page, baseUrl) {
     var a = document.createElement('a');
     a.href = baseUrl + page.url;
-    a.style.cssText = 'display:block;padding:12px 16px;text-decoration:none;border-bottom:1px solid #F0EDE8;';
-    a.innerHTML = '<div style="font-family:JetBrains Mono,monospace;font-size:0.75rem;font-weight:700;color:#121212;margin-bottom:2px;">' + page.title + '</div><div style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:#555555;line-height:1.4;">' + page.desc + '</div>';
-    a.addEventListener('mouseenter', function() { a.style.background = '#F5F2ED'; });
-    a.addEventListener('mouseleave', function() { a.style.background = ''; });
+    a.className = 'search-result';
+    var title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = page.title;
+    var desc = document.createElement('div');
+    desc.className = 'desc';
+    desc.textContent = page.desc;
+    a.appendChild(title);
+    a.appendChild(desc);
     return a;
   }
 
@@ -82,8 +86,7 @@
     if (!input || input.dataset.searchBound === '1') return;
     input.dataset.searchBound = '1';
     if (!input) return;
-    var wrapper = input.closest('.relative') || input.closest('.search-bar') || input.parentElement;
-    wrapper.style.position = 'relative';
+    var wrapper = input.closest('.cx-search-wrap') || input.closest('.relative') || input.parentElement;
 
     var baseUrl = getBaseUrl();
     var dd = createDropdown(wrapper);
@@ -93,13 +96,13 @@
 
     function showResults(results) {
       dd.innerHTML = '';
-      if (results.length === 0) { dd.style.display = 'none'; return; }
-      results.forEach(function(p, i) {
+      if (results.length === 0) { dd.classList.remove('visible'); return; }
+      results.forEach(function(p) {
         var el = renderResult(p, baseUrl);
-        el.addEventListener('click', function() { dd.style.display = 'none'; });
+        el.addEventListener('click', function() { dd.classList.remove('visible'); });
         dd.appendChild(el);
       });
-      dd.style.display = 'block';
+      dd.classList.add('visible');
       currentResults = results;
       selectedIndex = -1;
     }
@@ -109,7 +112,7 @@
     });
 
     input.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') { dd.style.display = 'none'; input.blur(); return; }
+      if (e.key === 'Escape') { dd.classList.remove('visible'); input.blur(); return; }
       if (e.key === 'ArrowDown') { e.preventDefault(); selectedIndex = Math.min(selectedIndex + 1, currentResults.length - 1); updateSelection(); return; }
       if (e.key === 'ArrowUp') { e.preventDefault(); selectedIndex = Math.max(selectedIndex - 1, -1); updateSelection(); return; }
       if (e.key === 'Enter' && selectedIndex >= 0 && currentResults[selectedIndex]) {
@@ -121,7 +124,7 @@
     function updateSelection() {
       var items = dd.children;
       for (var i = 0; i < items.length; i++) {
-        items[i].style.background = i === selectedIndex ? '#F5F2ED' : '';
+        items[i].classList.toggle('active', i === selectedIndex);
       }
       if (selectedIndex >= 0 && items[selectedIndex]) {
         items[selectedIndex].scrollIntoView({ block: 'nearest' });
@@ -129,7 +132,7 @@
     }
 
     input.addEventListener('blur', function() {
-      setTimeout(function() { dd.style.display = 'none'; }, 200);
+      setTimeout(function() { dd.classList.remove('visible'); }, 200);
     });
 
     input.addEventListener('focus', function() {
