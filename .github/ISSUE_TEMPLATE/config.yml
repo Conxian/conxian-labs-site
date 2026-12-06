@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Service status
+    url: https://www.conxian-labs.com/api/status
+    about: Check measured service reachability before declaring an incident.
+  - name: ITIL5 working framework
+    url: https://github.com/Conxian/conxian-labs-site/blob/main/docs/operations/ITIL5_WORKING_FRAMEWORK.md
+    about: How to declare an incident, problem, change or service request in this repository.
   - name: Governance support routing
     url: https://github.com/Conxian/.github/blob/main/SUPPORT.md
     about: Start here for general support, governance requests, and issue-routing guidance.

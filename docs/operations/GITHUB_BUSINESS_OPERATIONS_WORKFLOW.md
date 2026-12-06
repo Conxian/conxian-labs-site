@@ -41,6 +41,13 @@ contact details, messages, contracts, negotiated pricing, tax identifiers,
 bank/payment data or credentials. Use a restricted repository or approved private
 system when even sanitized coordination would reveal the counterparty.
 
+## Related service-management routes
+
+Incident, problem, change, service-request, improvement and risk records use the
+ITIL5 working framework in [`ITIL5_WORKING_FRAMEWORK.md`](ITIL5_WORKING_FRAMEWORK.md).
+This workflow remains the intake and evidence contract; the ITIL framework adds
+the service-management routes.
+
 ## Reuse the template
 
 Open business-operations issues with the

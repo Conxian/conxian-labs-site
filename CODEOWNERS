@@ -10,3 +10,4 @@
 /.github/ISSUE_TEMPLATE/** @botshelomokoka @admin-conxian-labs
 /.github/PULL_REQUEST_TEMPLATE* @botshelomokoka @admin-conxian-labs
 /.github/workflows/** @botshelomokoka @admin-conxian-labs
+/docs/operations/ @botshelomokoka @admin-conxian-labs
