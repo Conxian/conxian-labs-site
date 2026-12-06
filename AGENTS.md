@@ -65,11 +65,11 @@ targeted Playwright specs.
 ## Architecture
 - **Server:** Express.js (Node.js) — dynamic web service with static file serving
 - **Templates:** HTML5/CSS3/Vanilla JS — server-side routing, client-side interactivity
-- **Homepage** (`index.html`): Purged Tailwind CSS (13.9KB, no CDN)
-- **Sub-pages** (17 pages under route directories): shared `package-page.css`
+- **Homepage** (`index.html`): `css/home-base.css` (small reset + `cx-home-*` utilities, no Tailwind, no CDN)
+- **Sub-pages** (19 pages under route directories): shared `package-page.css`
 - **Standalone pages** (`404.html`): own design with shared tokens from `css/common.css`
 - **Shared logging:** `logger.js` (IIFE singleton)
-- **Fonts:** Self-hosted JetBrains Mono in `fonts/` (676K, 6 weights) — no Google Fonts CDN
+- **Fonts:** Self-hosted JetBrains Mono in `fonts/` (660K, 6 weights) — no Google Fonts CDN
 - **Shared CSS:** `css/common.css` — design tokens, body reset, logo, utility classes
 - **Icons:** `icons.js` — inline SVG replacements (no Material Symbols CDN). Any icon used in markup MUST be defined here or it renders as literal text. `tests/icon-map.test.cjs` enforces this.
 - **Navigation** (`nav.js`): renders the header, footer, and mobile menu at runtime on every page. Desktop dropdowns use hover intent — a ~60ms open delay, a ~220ms close grace, and a CSS bridge (`.cx-menu-panel::before`) spanning the trigger-to-panel gap, so the menu stays open while the pointer travels into it. A hover-opened menu is pinned by a click (the click does not toggle it shut); a second click closes it. `ArrowDown`/`ArrowUp`/`Escape`/`Tab` are handled. `tests/nav-dropdown.spec.ts` covers all of this.
@@ -91,6 +91,8 @@ values rather than restating hex codes, and the homepage-only
 theme never redefines a canonical token. Custom properties resolve at
 computed-value time, so the aliases hold regardless of stylesheet load order.
 Every page loads `css/site.css`; add a new colour there, never inline.
+The homepage also loads `css/home-base.css` (a small reset plus `cx-home-*`
+helpers) and `css/sovereign-synergy.css`; neither is a second token source.
 - **Background:** `#FDFBF7` (Ivory)
 - **Surface:** `#FFFFFF` (White panels)
 - **Primary accent:** `#C25E00` (Earthy Orange)
@@ -100,7 +102,7 @@ Every page loads `css/site.css`; add a new colour there, never inline.
 - **Border radius:** 4px (sharp institutional)
 - **Logos:** black background, grayscale + brightness filter
 
-## Page Inventory (18 routes)
+## Page Inventory (20 routes)
 Every page renders the shared header (`#cx-nav`) and footer (`#cx-footer`) via
 `nav.js`; the "Nav?" column marks whether the page also appears in the primary
 desktop menus.
@@ -110,6 +112,7 @@ desktop menus.
 | `/` | `index.html` | ✅ |
 | `/sdk` | `sdk/index.html` | ✅ |
 | `/docs` | `docs/index.html` | ✅ |
+| `/changelog` | `changelog/index.html` | ✅ (via Developers) |
 | `/pricing` | `pricing/index.html` | ✅ (direct link) |
 | `/partners` | `partners/index.html` | ✅ |
 | `/operators` | `operators/index.html` | ✅ |
@@ -124,8 +127,11 @@ desktop menus.
 | `/bos` | `bos/index.html` | ✅ |
 | `/status` | `status/index.html` | ✅ (via Developers) |
 | `/get-started` | `get-started/index.html` | ✅ (via Developers) |
+| `/get-started/signup` | `get-started/signup/index.html` | — (linked from Get Started) |
 | `/console` | `console/index.html` | ✅ (direct link) |
 | `/404.html` | `404.html` | — |
+
+- **Buyer-page split (decided 2026-12-06):** `/commercial` is the buyer and executive brief (surface readiness, evidence, pilot path). `/enterprise` is the deployment and capabilities page (procurement, governance, written scope). Both stay canonical and cross-link; neither redirects to the other. Do not merge them to reduce the route count.
 
 ## Ecosystem Facts (verified against the org, do not drift)
 
@@ -140,7 +146,7 @@ desktop menus.
 ## Known Issues
 - **CI billing lock: CLEARED (verified 2026-12-03).** The org-wide *"job was not started because your account is locked due to a billing issue"* condition described here is no longer present: `conxian-labs-site` runs complete normally (`CI`, `Deploy (post-merge)`, `Code Quality: Push on main` all `completed/success` at 2026-12-03T18:32Z). Required checks can therefore go green and `staged→main` can produce genuine CI evidence again. Kept as dated history because the billing state is an owner-side condition that could recur.
 - **Promotion gate is enforced:** `main` requires `Enforce branch promotion rules` (ruleset `23017156`); issue #233 is closed. The gate is fail-closed from first install — the CI lock above, not a missing gate, is what blocks a genuine `staged→main` acceptance.
-- **No automated CSS pipeline** — Tailwind build requires manual `npm run build:css` when classes change
+- **No CSS build step** — all styles are hand-authored `css/*.css` files; no Tailwind, no generated CSS
 - **Custom domain ownership split** — `www.conxian-labs.com` (proxied CNAME) and the apex (proxied CNAME, redirects to `www`) both resolve to `conxian-labs-yiu6o.ondigitalocean.app` (DigitalOcean App Platform; the earlier `conxian-labs-site.onrender.com` target is retired); `control.conxian-labs.com` is now a Cloudflare 301 redirect to `bos.conxian-labs.com` (Vercel removed 2026-11-03).
 
 ## CI/CD

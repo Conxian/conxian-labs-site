@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="../logger.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dated record of changes to the Conxian Labs public site, with a link to the artifact behind each claim.">
+    <title>Conxian Labs | Changelog</title>
+    <link rel="canonical" href="https://www.conxian-labs.com/changelog">
+    <meta property="og:url" content="https://www.conxian-labs.com/changelog">
+    <meta property="og:title" content="Conxian Labs | Changelog">
+    <meta property="og:description" content="What changed on the public site, when, and the commit or pull request that proves it.">
+    <meta property="og:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Conxian Labs | Changelog">
+    <meta name="twitter:description" content="What changed on the public site, when, and the commit or pull request that proves it.">
+    <meta name="twitter:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.conxian-labs.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Changelog", "item": "https://www.conxian-labs.com/changelog"}
+      ]
+    }
+    </script>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../package-page.css">
+    <script src="../surfaces.js"></script>
+    <script src="../search.js"></script>
+    <link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+    <header id="cx-nav"></header>
+
+    <main class="page">
+        <section class="hero">
+            <span class="kicker">Public Record</span>
+            <h1>Changelog</h1>
+            <p>What changed on this site, when it changed, and the commit or pull request that proves it. The full archive lives in <a href="https://github.com/Conxian/conxian-labs-site/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.</p>
+        </section>
+
+        <section class="section">
+            <h2>2026-12-06</h2>
+            <ul class="inline-list">
+                <li><strong>Surface registry and IA cleanup.</strong> Navigation, search, and the commercial/docs surface lists now read one registry, so a product cannot be renamed or re-routed in one place and left stale in another. See <a href="/surfaces.js">surfaces.js</a>, the <a href="/docs#quickstart">public API quickstart</a>, and the <a href="/commercial">commercial brief</a>.</li>
+                <li><strong>ITIL5 working framework.</strong> Incident, problem, change, service-request, improvement, and risk issue forms, a service catalogue, and a deploy/rollback runbook. See <a href="https://github.com/Conxian/conxian-labs-site/pull/385" target="_blank" rel="noopener noreferrer">PR #385</a>.</li>
+                <li><strong>Lightning-only public payment rail.</strong> Public pages advertise only the live rail; card checkout stays internal until it is verified. See <a href="https://github.com/Conxian/conxian-labs-site/commit/49b920a" target="_blank" rel="noopener noreferrer">commit 49b920a</a>.</li>
+                <li><strong>Shared onboarding client.</strong> Console, get-started, and pricing use one invoice → verify → lookup implementation. See <a href="https://github.com/Conxian/conxian-labs-site/commit/18f2017" target="_blank" rel="noopener noreferrer">commit 18f2017</a>.</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2>2026-12-03</h2>
+            <ul class="inline-list">
+                <li><strong>Estate licence policy.</strong> One definition drives the licence check across the estate. See <a href="https://github.com/Conxian/conxian-labs-site/pull/382" target="_blank" rel="noopener noreferrer">PR #382</a>.</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2>2026-11-30</h2>
+            <ul class="inline-list">
+                <li><strong>Business-state answers use HTTP 200.</strong> An unavailable subscription returns <code>200</code> with <code>availability: "unavailable"</code> instead of <code>503</code>, because the App Platform ingress replaces an upstream <code>503</code> with its own HTML <code>504</code>. See <a href="https://github.com/Conxian/conxian-labs-site/commit/b396dc9" target="_blank" rel="noopener noreferrer">commit b396dc9</a> and <a href="/research#managed-tier-enablement">the enablement gate</a>.</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2>2026-11-14</h2>
+            <ul class="inline-list">
+                <li><strong>Status probes classify 429 honestly.</strong> A throttled probe is reported as <code>rate-limited</code>, never <code>unreachable</code> and never <code>verified</code>. See <a href="https://github.com/Conxian/conxian-labs-site/commit/055a71d" target="_blank" rel="noopener noreferrer">commit 055a71d</a> and <a href="/status">the status page</a>.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer id="cx-footer"></footer>
+    <script>
+        Logger.info("PAGE_LOAD", "Route accessed", { path: window.location.pathname });
+    </script>
+    <script src="../nav.js"></script>
+</body>
+</html>
