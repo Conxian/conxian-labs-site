@@ -15,19 +15,35 @@
   <script src="../surfaces.js"></script>
   <script src="../search.js"></script>
   <style>
-    .cx-console-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 1.5rem; align-items: start; }
-    .cx-console-plans { display: grid; gap: 0.75rem; border: 0; padding: 0; margin: 0; }
+    .cx-console-hero { max-width: 66rem; }
+    .cx-console-title { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; margin-bottom: 1rem; }
+    .cx-console-hero-note { margin-top: 1rem; }
+    .cx-console-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 1.5rem; align-items: start; margin-top: 1.5rem; }
+    .cx-console-panel { display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem; background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 14px; }
+    .cx-console-panel--invoice { background: var(--cx-surface-low); }
+    .cx-console-step { font-family: var(--cx-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cx-accent); }
+    .cx-console-panel .cx-access-form { max-width: none; margin-top: 0; }
+    .cx-console-panel .cx-invoice { max-width: none; margin-top: 0; }
+    .cx-console-plans { display: grid; gap: 0.6rem; border: 0; padding: 0; margin: 0; }
     .cx-console-legend { font-family: var(--cx-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cx-dim); margin-bottom: 0.4rem; padding: 0; }
     .cx-plan { display: flex; align-items: flex-start; gap: 0.8rem; padding: 1rem; border: 1px solid var(--cx-line); border-radius: 10px; background: var(--cx-surface); cursor: pointer; }
     .cx-plan:hover { border-color: var(--cx-accent); }
     .cx-plan input { margin-top: 0.25rem; accent-color: var(--cx-accent); }
     .cx-plan-body { display: flex; flex-direction: column; gap: 0.15rem; flex: 1; }
-    .cx-plan-name { font-weight: 700; font-size: 0.9rem; }
-    .cx-plan-note { font-size: 0.76rem; color: var(--cx-dim); }
+    .cx-plan-name { font-weight: 700; font-size: 0.92rem; }
+    .cx-plan-note { font-size: 0.78rem; color: var(--cx-dim); }
     .cx-plan-price { font-family: var(--cx-mono); font-size: 0.74rem; margin-top: 0.15rem; }
     .cx-plan--selected { border-color: var(--cx-accent); background: var(--cx-surface-low); }
-    .cx-console-amount { font-family: var(--cx-mono); font-size: 0.74rem; color: var(--cx-dim); }
-    @media (max-width: 900px) { .cx-console-grid { grid-template-columns: 1fr; } }
+    .cx-plan-badge { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--cx-accent); color: var(--cx-on-accent); font-family: var(--cx-mono); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; vertical-align: middle; }
+    .cx-console-amount { font-family: var(--cx-mono); font-size: 0.78rem; color: var(--cx-dim); margin: 0; }
+    .cx-console-qr { display: flex; align-items: flex-start; }
+    .cx-console-qr img { max-width: 220px; height: auto; }
+    .cx-console-lookup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: 1.5rem; }
+    .cx-console-lookup .cx-access-form { max-width: none; margin-top: 0; }
+    .cx-console-lookup .cx-invoice { max-width: none; margin-top: 0; }
+    @media (max-width: 900px) {
+      .cx-console-grid, .cx-console-lookup { grid-template-columns: 1fr; }
+    }
   </style>
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Console | Conxian Labs">
@@ -48,14 +64,15 @@
   <header id="cx-nav"></header>
   <main id="cx-main">
     <section class="cx-band">
-      <div class="cx-wrap">
+      <div class="cx-wrap cx-console-hero">
         <span class="cx-kicker">Console</span>
-        <h1 class="cx-h2">Provision, manage, and cancel your services.</h1>
-        <p class="cx-lead">Run a managed gateway from one place: create an endpoint, pay with Lightning, and claim your API key when the payment settles. Console accounts for keys, usage, billing, and cancellation are provisioned on request while self-serve sign-up is being completed.</p>
+        <h1 class="cx-h2 cx-console-title">Provision, manage, and cancel your gateway.</h1>
+        <p class="cx-lead">Run a managed gateway from one place: create an endpoint, pay with Lightning, and claim your API key when the payment settles. Full console accounts for key rotation, usage, billing and cancellation are provisioned on request while self-serve sign-up is being completed.</p>
         <div class="cx-btn-row">
-          <a class="cx-btn cx-btn--primary" href="/get-started#request-access">Request access</a>
-          <a class="cx-btn cx-btn--ghost" href="#console-serve">Self-serve checkout</a>
+          <a class="cx-btn cx-btn--primary" href="#console-serve">Self-serve checkout</a>
+          <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request access</a>
         </div>
+        <p class="cx-form-note cx-console-hero-note">Lightning is the live checkout rail. Card checkout is not enabled.</p>
       </div>
     </section>
 
@@ -65,17 +82,17 @@
         <h2 class="cx-h2">Everything you need to operate.</h2>
         <div class="cx-grid cx-grid--3">
           <div class="cx-card">
-            <span class="cx-card-num">PROVISION</span>
+            <span class="cx-card-num">01 / PROVISION</span>
             <h3>Create a managed gateway</h3>
             <p>Pick a plan and provision a managed gateway endpoint. Your key is issued once payment settles.</p>
           </div>
           <div class="cx-card">
-            <span class="cx-card-num">MANAGE</span>
+            <span class="cx-card-num">02 / MANAGE</span>
             <h3>Keys, usage, and billing</h3>
             <p>Claim your managed key, inspect your balance and endpoint, and see what your subscription covers.</p>
           </div>
           <div class="cx-card">
-            <span class="cx-card-num">CONTROL</span>
+            <span class="cx-card-num">03 / CONTROL</span>
             <h3>Change or cancel</h3>
             <p>Upgrade, downgrade, or cancel at any time. Cancellation stops billing at the end of the period. Request a full console account to manage a live subscription.</p>
           </div>
@@ -87,11 +104,12 @@
       <div class="cx-wrap">
         <span class="cx-kicker">Self-serve</span>
         <h2 class="cx-h2">Self-serve managed gateway checkout.</h2>
-        <p class="cx-lead">Pick a plan and create a Lightning invoice. Scan the QR or paste the invoice into any Lightning wallet; the gateway issues your managed API key the moment the payment settles. The site never handles the payment.</p>
+        <p class="cx-lead">Pick a plan and create a Lightning invoice. Scan the QR or paste the invoice into any Lightning wallet; the gateway issues your managed API key when the payment settles. The site never handles the payment.</p>
         <p class="cx-form-status" id="tier-status" role="status" aria-live="polite">Checking managed-tier availability…</p>
 
-        <div class="cx-console-grid" style="margin-top:1.5rem">
-          <div>
+        <div class="cx-console-grid">
+          <div class="cx-console-panel">
+            <div class="cx-console-step">Step 1 · Configure &amp; pay</div>
             <form class="cx-access-form" id="serve-form" novalidate>
               <fieldset class="cx-console-plans">
                 <legend class="cx-console-legend">Select a plan</legend>
@@ -106,7 +124,7 @@
                 <label class="cx-plan" data-plan="business">
                   <input type="radio" name="plan" value="business" checked>
                   <span class="cx-plan-body">
-                    <span class="cx-plan-name">Business</span>
+                    <span class="cx-plan-name">Business <span class="cx-plan-badge">Popular</span></span>
                     <span class="cx-plan-note">Managed production tier</span>
                     <span class="cx-plan-price">128,000 sats / mo</span>
                   </span>
@@ -120,7 +138,7 @@
                   </span>
                 </label>
               </fieldset>
-              <p class="cx-form-note">Reference rate card; the gateway sets the invoice amount. Free sandbox? <a href="/get-started/signup">Create a sandbox</a>. See <a href="/pricing">pricing</a> for packaging detail.</p>
+              <p class="cx-form-note">Reference rate card; the gateway sets the invoice amount. See <a href="/pricing">pricing</a> for packaging detail.</p>
               <div class="cx-field">
                 <label for="ss-email">Email for receipts and key recovery</label>
                 <input id="ss-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@company.com">
@@ -129,18 +147,19 @@
               <div class="cx-btn-row">
                 <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Pay with Lightning</button>
               </div>
-              <p class="cx-form-note">Lightning is the live checkout rail.</p>
+              <p class="cx-form-note">Lightning is the live checkout rail. Card checkout is not enabled.</p>
               <p class="cx-form-status" id="ss-status" role="status" aria-live="polite"></p>
             </form>
           </div>
 
-          <div>
+          <div class="cx-console-panel cx-console-panel--invoice">
+            <div class="cx-console-step">Step 2 · Invoice &amp; key issuance</div>
             <div class="cx-invoice" id="ss-placeholder">
               <p class="cx-form-note">Your Lightning invoice, invoice ID, and API key appear here after you create an invoice. Nothing is shown until the gateway returns a real invoice.</p>
             </div>
             <div class="cx-invoice" id="ss-invoice" hidden>
               <p class="cx-console-amount" id="ss-amount">128,000 sats / mo</p>
-              <img id="ss-qr" alt="Lightning invoice QR code" width="220" height="220" hidden>
+              <div class="cx-console-qr"><img id="ss-qr" alt="Lightning invoice QR code" width="220" height="220" hidden></div>
               <p class="cx-form-note" id="ss-qr-note" hidden>The invoice QR could not be rendered — paste the invoice text below into any Lightning wallet.</p>
               <p class="cx-form-status" id="ss-invoice-meta"></p>
               <label for="ss-bolt11">Lightning invoice</label>
@@ -148,7 +167,7 @@
               <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-bolt11">Copy invoice</button>
               <p class="cx-form-note">Invoice ID — save this to look up your subscription later: <code id="ss-invoice-id"></code></p>
               <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-invoice-id">Copy invoice ID</button>
-              <button class="cx-btn cx-btn--dark" type="button" id="ss-claim">I have paid — issue my key</button>
+              <button class="cx-btn cx-btn--dark" type="button" id="ss-claim">Verify payment &amp; issue key</button>
               <p class="cx-form-status" id="ss-claim-status" role="status" aria-live="polite"></p>
               <div class="cx-key" id="ss-key" hidden>
                 <label for="ss-apikey">Managed API key — shown once, store it now</label>
@@ -157,6 +176,7 @@
                 <p class="cx-form-note">Endpoint: <code id="ss-endpoint"></code></p>
               </div>
             </div>
+            <p class="cx-form-note">The key is issued only after the gateway confirms settlement; it is shown once.</p>
           </div>
         </div>
       </div>
@@ -167,21 +187,23 @@
         <span class="cx-kicker">Manage</span>
         <h2 class="cx-h2">Look up an existing subscription.</h2>
         <p class="cx-lead">Paste the invoice ID from checkout to see whether the payment settled and which endpoint is active. To rotate keys, change plan, or cancel a live subscription, request a full console account.</p>
-        <form class="cx-access-form" id="lookup-form" novalidate>
-          <div class="cx-field">
-            <label for="lk-invoice">Invoice ID</label>
-            <input id="lk-invoice" name="invoiceId" type="text" placeholder="inv_..." autocomplete="off">
+        <div class="cx-console-lookup">
+          <form class="cx-access-form" id="lookup-form" novalidate>
+            <div class="cx-field">
+              <label for="lk-invoice">Invoice ID</label>
+              <input id="lk-invoice" name="invoiceId" type="text" placeholder="inv_..." autocomplete="off">
+            </div>
+            <div class="cx-btn-row">
+              <button class="cx-btn cx-btn--primary" type="submit" id="lk-submit">Check status</button>
+              <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request a full console account</a>
+            </div>
+            <p class="cx-form-status" id="lk-status" role="status" aria-live="polite"></p>
+          </form>
+          <div class="cx-invoice" id="lk-result" hidden>
+            <p class="cx-form-status" id="lk-summary"></p>
+            <p class="cx-form-note">Endpoint: <code id="lk-endpoint"></code></p>
+            <p class="cx-form-note">Balance: <code id="lk-balance"></code></p>
           </div>
-          <div class="cx-btn-row">
-            <button class="cx-btn cx-btn--primary" type="submit" id="lk-submit">Check status</button>
-            <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request a full console account</a>
-          </div>
-          <p class="cx-form-status" id="lk-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="cx-invoice" id="lk-result" hidden>
-          <p class="cx-form-status" id="lk-summary"></p>
-          <p class="cx-form-note">Endpoint: <code id="lk-endpoint"></code></p>
-          <p class="cx-form-note">Balance: <code id="lk-balance"></code></p>
         </div>
       </div>
     </section>
