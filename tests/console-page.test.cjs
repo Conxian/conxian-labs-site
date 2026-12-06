@@ -48,6 +48,20 @@ test("the self-serve pages share the onboarding client", () => {
     assert.ok(fs.existsSync(path.join(root, "onboarding.js")), "onboarding.js must exist");
 });
 
+test("console keeps card checkout server-priced and the Lightning pilot unavailable", () => {
+    // #423: the card rail prices one configured Paystack plan. The console must
+    // not present a tier amount as the card charge until the gateway returns it.
+    assert.ok(html.includes("Reference tiers"), "tier cards must be labelled as reference, not a card selection");
+    assert.match(html, /Card checkout is priced by the configured plan/i);
+    assert.ok(!/\$29|\$99|\$790/.test(html), "console must not invent USD tier prices");
+    assert.ok(!/Unlimited endpoints/i.test(html), "console must not promise an uncatalogued entitlement");
+    // #422 / #407: the Lightning backend is not connected. Keep the pilot
+    // visible and honest, but not selectable or able to render a fake invoice.
+    assert.match(html, /data-rail="lightning"[\s\S]{0,240}?<input[^>]*disabled/, "Lightning must be disabled while its backend is unavailable");
+    assert.match(html, /name="plan"[^>]*disabled/, "reference tiers must not be selectable for card checkout");
+    assert.ok(!/Active · Business Tier|Next renewal:/i.test(html), "console must not preload subscription state");
+});
+
 test("console uses the repo design system and no third-party CDNs", () => {
     assert.ok(html.includes('href="../css/site.css"'), "console must load the shared site stylesheet");
     assert.ok(html.includes('id="cx-nav"') && html.includes('id="cx-footer"'), "console must use the shared nav/footer");
