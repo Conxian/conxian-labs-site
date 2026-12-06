@@ -249,7 +249,7 @@ const ROUTE_REGISTRY = [
 
 // Bumped when the /api/status payload changes shape, so a consumer can pin a
 // version instead of discovering a field appeared by surprise.
-const STATUS_SCHEMA_VERSION = "1.1";
+const STATUS_SCHEMA_VERSION = "1.2";
 
 async function resolveRoute(route) {
   const started = Date.now();
@@ -424,9 +424,26 @@ function buildSnapshot(results, production, productionKey, routes = []) {
   const unhealthy = commissioned.filter(r => r.state !== "operational" && r.state !== "rate-limited");
   const unreachable = commissioned.filter(r => r.state === "unreachable");
   const rateLimited = commissioned.filter(r => r.state === "rate-limited");
+  // `overall` is the production-commissioning answer: it only moves when a
+  // commissioned runtime is unhealthy. `probeStatus` is the reachability
+  // answer for every probed runtime, so an all-verified estate is not hidden
+  // behind "unverified" just because no production service is commissioned.
   const overall = commissioned.length === 0 ? "unverified" :
     unhealthy.length === 0 ? "operational" :
     unreachable.length === commissioned.length ? "major-outage" : "partial-outage";
+  const probeNeedsAttention = results.filter(r => r.state !== "operational");
+  const probeStatus = results.length === 0 ? "unverified" :
+    probeNeedsAttention.length === 0 ? "operational" :
+    probeNeedsAttention.every(r => r.state === "unreachable") ? "major-outage" :
+    probeNeedsAttention.some(r => r.state === "unreachable") ? "partial-outage" : "degraded";
+  const probeSummary = {
+    total: results.length,
+    verified: results.filter(r => r.state === "operational").length,
+    needsAttention: probeNeedsAttention.length,
+    degraded: results.filter(r => r.state === "degraded").length,
+    rateLimited: results.filter(r => r.state === "rate-limited").length,
+    unreachable: results.filter(r => r.state === "unreachable").length,
+  };
   const total = results.length;
   const limits = probeLimits();
   const snapshot = {
@@ -458,6 +475,10 @@ function buildSnapshot(results, production, productionKey, routes = []) {
     // than polling blindly.
     cacheTtlMs: PROBE_CACHE_MS,
     overall,
+    // Probe-scoped view of the same sweep. A verified but uncommissioned
+    // runtime is reachable and healthy; it is not a production commitment.
+    probeStatus,
+    probeSummary,
     production: {
       commissioned: commissioned.length,
       operational: commissioned.filter(r => r.state === "operational").length,

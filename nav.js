@@ -275,14 +275,26 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var overall = d && d.overall ? d.overall : "unknown";
+        // The pill reports the probe's reachability answer. Production
+        // commissioning is a separate decision; keep it in the tooltip so the
+        // header does not read "unconfirmed" while every probe is green.
+        var probeStatus = d && d.probeStatus ? d.probeStatus : overall;
         var label =
-          overall === "operational" ? "All systems operational"
-          : overall === "partial-outage" ? "Partial outage"
-          : overall === "major-outage" ? "Major outage"
-          : overall === "unverified" ? "Readiness unconfirmed"
+          probeStatus === "operational" ? "Probed runtimes verified"
+          : probeStatus === "degraded" ? "Probed runtimes degraded"
+          : probeStatus === "partial-outage" ? "Partial outage"
+          : probeStatus === "major-outage" ? "Major outage"
+          : probeStatus === "unverified" ? "Readiness unconfirmed"
           : "Unknown";
         if (text) text.textContent = label;
-        if (dot) dot.className = "cx-dot cx-" + overall;
+        if (dot) dot.className = "cx-dot cx-" + probeStatus;
+        var pill = document.getElementById("cx-status-pill");
+        if (pill) {
+          var commissioned = d && d.production ? d.production.commissioned : null;
+          pill.title = probeStatus === "operational" && commissioned === 0
+            ? "Probed runtimes verified; production commissioning not declared"
+            : label;
+        }
       })
       .catch(function () {
         if (text) text.textContent = "Status unknown";
