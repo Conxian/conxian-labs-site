@@ -29,3 +29,14 @@
 ## Security
 
 - [Security contact policy](https://www.conxian-labs.com/.well-known/security.txt): Coordinated vulnerability disclosure.
+
+## Regulatory status
+
+Conxian Labs provides non-custodial software infrastructure. We do not hold, control, or transfer
+client funds or private keys; we do not exchange crypto assets for fiat as principal; and we do not
+provide custody, money transmission, fiat settlement, KYC, or Travel Rule services. Any fiat
+on-ramp, KYC/AML, or Travel Rule obligation is performed by a licensed third-party provider engaged
+by the licensee. Conxian Labs is not a Crypto Asset Service Provider (CASP), Virtual Asset Service
+Provider (VASP), bank, or money transmitter.
+
+- [Agent card](https://www.conxian-labs.com/.well-known/agent-card.json): Machine-readable capability and regulatory status.

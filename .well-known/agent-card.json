@@ -1,0 +1,56 @@
+{
+  "name": "Conxian Labs",
+  "description": "Bitcoin-native, non-custodial infrastructure: an enclave SDK, a wallet, a gateway and verification nodes. Software only; no custody, exchange or fiat settlement.",
+  "url": "https://www.conxian-labs.com",
+  "version": "2026.12.06",
+  "protocolVersion": "0.3.0",
+  "preferredTransport": "HTTP+JSON",
+  "provider": {
+    "organization": "Conxian Labs",
+    "url": "https://www.conxian-labs.com"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "status",
+      "name": "Estate status",
+      "description": "Reachability and commissioning state of the public Conxian surfaces.",
+      "tags": ["status", "observability"],
+      "examples": ["Is gateway.conxian.org reachable?", "Which surfaces are unprobed?"]
+    },
+    {
+      "id": "pricing",
+      "name": "Managed gateway pricing",
+      "description": "Packaging guidance for the optional managed gateway tier.",
+      "tags": ["pricing", "managed"],
+      "examples": ["What does the managed tier cost?"]
+    },
+    {
+      "id": "security",
+      "name": "Security disclosure",
+      "description": "Coordinated vulnerability disclosure policy and contact.",
+      "tags": ["security", "disclosure"],
+      "examples": ["How do I report a vulnerability?"]
+    }
+  ],
+  "documentationUrl": "https://www.conxian-labs.com/llms.txt",
+  "regulatory": {
+    "status": "non-custodial-software-vendor",
+    "custody": "none",
+    "fiatSettlement": "delegated-to-licensed-third-party",
+    "kyc": "delegated-to-licensed-third-party",
+    "travelRule": "delegated-to-licensed-third-party",
+    "licences": [],
+    "statement": "Conxian Labs provides non-custodial software infrastructure. We do not hold, control, or transfer client funds or private keys; we do not exchange crypto assets for fiat as principal; and we do not provide custody, money transmission, fiat settlement, KYC, or Travel Rule services. Any fiat on-ramp, KYC/AML, or Travel Rule obligation is performed by a licensed third-party provider engaged by the licensee. Conxian Labs is not a Crypto Asset Service Provider (CASP), Virtual Asset Service Provider (VASP), bank, or money transmitter.",
+    "jurisdiction": "South Africa",
+    "entityRegistration": "2026/884014/07",
+    "reviewedBy": "pending-counsel-review",
+    "asOf": "2026-12-06"
+  }
+}
