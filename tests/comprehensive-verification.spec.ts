@@ -89,7 +89,7 @@ test.describe('Conxian Labs Comprehensive Site Verification', () => {
         await expect(page.locator('#access-form')).toBeVisible();
 
         await page.goto(`${BASE_URL}/console/index.html`);
-        await expect(page.getByRole('heading', { name: /Provision and manage/i })).toBeVisible();
+        await expect(page.getByRole('heading', { name: /Provision, manage, and scale/i })).toBeVisible();
         await expect(page.locator('main').getByRole('link', { name: 'Request access' }).first()).toHaveAttribute('href', '/get-started#request-access');
         await expect(page.locator('main')).toContainText('cancel');
         // Card is the only live rail. The tier cards are reference-only and the
