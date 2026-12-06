@@ -5,6 +5,9 @@ const path = require("path");
 const fs = require("fs");
 const dns = require("node:dns").promises;
 
+// Loaded once at startup so the request handler does no file-system access.
+const agentCard = require("./.well-known/agent-card.json");
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -114,7 +117,7 @@ app.get("/.well-known/security.txt", (req, res) => {
 });
 
 app.get("/.well-known/agent-card.json", (req, res) => {
-  res.type("application/json").sendFile(path.join(__dirname, ".well-known", "agent-card.json"), { dotfiles: "allow" });
+  res.json(agentCard);
 });
 
 // The repository root also holds server code, tests, CI configuration and
