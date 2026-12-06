@@ -9,6 +9,10 @@
 3. `README.md` — deployment posture and the `conxian.org` / `conxian-labs.com`
    domain boundary.
 4. The page inventory below, then the tests that cover the surface you touch.
+5. `onboarding.js` is the single implementation of the Lightning invoice →
+   verify → lookup flow used by `/console`, `/get-started` and `/pricing`.
+   Change it there, not in the page scripts; `tests/self-serve.test.cjs` fails
+   if a page re-implements the flow.
 
 Do not infer a page's state from a green homepage: run `npm run test:api` and the
 targeted Playwright specs.

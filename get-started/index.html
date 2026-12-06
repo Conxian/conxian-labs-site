@@ -192,14 +192,10 @@
   </main>
   <footer id="cx-footer"></footer>
   <script src="../nav.js"></script>
+  <script src="../onboarding.js"></script>
   <script>
     (function () {
-      function setState(el, state, text) {
-        if (!el) return;
-        el.className = "cx-form-status" + (state === "ok" ? " cx-status-ok" : state === "warn" ? " cx-status-warn" : state === "error" ? " cx-status-err" : "");
-        el.textContent = text;
-      }
-
+      var O = window.Onboarding;
       var serveForm = document.getElementById("serve-form");
       if (serveForm) {
         var planSel = document.getElementById("ss-plan");
@@ -216,62 +212,35 @@
 
         serveForm.addEventListener("submit", function (e) {
           e.preventDefault();
-          var addr = (email.value || "").trim();
-          if (!addr || addr.indexOf("@") < 0) { setState(status, "error", "Enter a valid email address."); return; }
-          setState(status, "", "Creating a Lightning invoice…");
-          fetch("/api/onboarding/subscribe", {
-            method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify({ tier: "managed", plan: planSel.value, email: addr })
-          }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
-            .then(function (res) {
-              if (res.ok && res.body.paymentRequest) {
-                active = { plan: res.body.plan, invoiceId: res.body.invoiceId, email: addr };
-                invoiceBox.hidden = false;
-                // Render the BOLT11 invoice locally as a data: URI so the payment
-                // request never leaves the browser (no third-party QR service)
-                // and the CSP stays img-src 'self' data:.
-                try {
-                  var code = qrcode(0, "M");
-                  code.addData(res.body.paymentRequest);
-                  code.make();
-                  qr.src = code.createDataURL(4, 8);
-                } catch (err) {
-                  qr.removeAttribute("src");
-                }
-                bolt11.value = res.body.paymentRequest;
-                meta.textContent = res.body.amountSats + " sats · " + res.body.term +
-                  " · expires " + new Date(res.body.expiresAt * 1000).toLocaleTimeString();
-                var invIdEl = document.getElementById("ss-invoice-id");
-                if (invIdEl) invIdEl.textContent = res.body.invoiceId;
-                keyBox.hidden = true;
-                setState(status, "ok", "Invoice ready — pay it from any Lightning wallet.");
-                setState(claimStatus, "", "");
-                return;
-              }
-              setState(status, "error", res.body.next || res.body.error || "Managed access is not available right now.");
-            })
-            .catch(function () { setState(status, "error", "Could not reach onboarding. Please try again later."); });
+          var addr = O.validEmail(email && email.value);
+          if (!addr) { O.setState(status, "error", "Enter a valid email address."); return; }
+          O.setState(status, "", "Creating a Lightning invoice…");
+          O.subscribe({ plan: planSel.value, email: addr }).then(function (res) {
+            if (res.ok && res.body.paymentRequest) {
+              active = { plan: res.body.plan, invoiceId: res.body.invoiceId, email: addr };
+              O.renderInvoice({
+                invoiceBox: invoiceBox, qr: qr, bolt11: bolt11, meta: meta,
+                invoiceIdEl: document.getElementById("ss-invoice-id"),
+                paymentRequest: res.body.paymentRequest, amountSats: res.body.amountSats,
+                term: res.body.term, expiresAt: res.body.expiresAt, invoiceId: res.body.invoiceId
+              });
+              if (keyBox) keyBox.hidden = true;
+              O.setState(status, "ok", "Invoice ready — pay it from any Lightning wallet.");
+              O.setState(claimStatus, "", "");
+              return;
+            }
+            O.setState(status, "error", res.body.next || res.body.error || "Managed access is not available right now.");
+          }).catch(function () {
+            O.setState(status, "error", "Could not reach onboarding. Please try again later.");
+          });
         });
 
         if (claimBtn) claimBtn.addEventListener("click", function () {
-          if (!active) return;
-          setState(claimStatus, "", "Checking settlement…");
-          fetch("/api/onboarding/verify", {
-            method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify(active)
-          }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
-            .then(function (res) {
-              if (res.ok && res.body.apiKey) {
-                document.getElementById("ss-apikey").value = res.body.apiKey;
-                var ep = document.getElementById("ss-endpoint");
-                if (ep) ep.textContent = res.body.endpoint || "";
-                keyBox.hidden = false;
-                setState(claimStatus, "ok", "Key issued — store it now, it is shown once.");
-                return;
-              }
-              setState(claimStatus, "warn", res.body.next || res.body.error || "The payment is not settled yet.");
-            })
-            .catch(function () { setState(claimStatus, "error", "Could not reach the billing rail. Try again shortly."); });
+          O.claim({
+            active: active, claimStatus: claimStatus, keyBox: keyBox,
+            apiKeyInput: document.getElementById("ss-apikey"),
+            endpointEl: document.getElementById("ss-endpoint")
+          });
         });
       }
 
@@ -282,19 +251,18 @@
         lookupForm.addEventListener("submit", function (e) {
           e.preventDefault();
           var id = (lkInput.value || "").trim();
-          if (!id) { setState(lkStatus, "error", "Paste your invoice id."); return; }
-          setState(lkStatus, "", "Checking…");
-          fetch("/api/onboarding/status?invoiceId=" + encodeURIComponent(id))
-            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
-            .then(function (res) {
-              if (res.ok && res.body.entitlement === "active") {
-                setState(lkStatus, "ok", "Active — " + res.body.balanceSats + " sats credit. Endpoint: " + res.body.endpoint);
-                return;
-              }
-              if (res.ok) { setState(lkStatus, "warn", res.body.next || "No settled credit yet."); return; }
-              setState(lkStatus, "error", res.body.next || res.body.error || "Could not look up that invoice.");
-            })
-            .catch(function () { setState(lkStatus, "error", "Could not reach the billing rail."); });
+          if (!id) { O.setState(lkStatus, "error", "Paste your invoice id."); return; }
+          O.setState(lkStatus, "", "Checking…");
+          O.lookup(id).then(function (res) {
+            if (res.ok && res.body.entitlement === "active") {
+              O.setState(lkStatus, "ok", "Active — " + res.body.balanceSats + " sats credit. Endpoint: " + res.body.endpoint);
+              return;
+            }
+            if (res.ok) { O.setState(lkStatus, "warn", res.body.next || "No settled credit yet."); return; }
+            O.setState(lkStatus, "error", res.body.next || res.body.error || "Could not look up that invoice.");
+          }).catch(function () {
+            O.setState(lkStatus, "error", "Could not reach the billing rail.");
+          });
         });
       }
     })();

@@ -111,18 +111,22 @@ test("status fails closed when the gateway is unreachable", async () => {
 });
 
 test("no page depends on an external QR/image host (CSP img-src 'self' data:)", () => {
+  const shared = fs.readFileSync(path.join(root, "onboarding.js"), "utf8");
   for (const page of ["pricing/index.html", "get-started/index.html", "console/index.html"]) {
     const html = fs.readFileSync(path.join(root, page), "utf8");
     assert.ok(!/qrserver|chart\.googleapis|api\.qr/.test(html), `${page} must not call an external image host`);
     assert.ok(html.includes("qrcode.min.js"), `${page} must load the self-hosted QR renderer`);
-    assert.ok(html.includes("createDataURL"), `${page} must render the invoice QR locally as a data: URI`);
+    assert.ok(html.includes("onboarding.js"), `${page} must load the shared onboarding client`);
   }
+  assert.ok(shared.includes("createDataURL"), "the shared client must render the invoice QR locally as a data: URI");
 });
 
 test("get-started exposes the self-serve provision flow", () => {
   const html = fs.readFileSync(path.join(root, "get-started", "index.html"), "utf8");
-  assert.ok(html.includes("/api/onboarding/subscribe"), "get-started must offer self-serve subscribe");
-  assert.ok(html.includes("/api/onboarding/verify"), "get-started must offer the claim step");
+  const shared = fs.readFileSync(path.join(root, "onboarding.js"), "utf8");
+  assert.ok(html.includes("onboarding.js"), "get-started must load the shared onboarding client");
+  assert.ok(shared.includes("/api/onboarding/subscribe"), "the shared client must offer self-serve subscribe");
+  assert.ok(shared.includes("/api/onboarding/verify"), "the shared client must offer the claim step");
   assert.ok(html.includes('id="request-access"'), "get-started must keep the request-access anchor");
   assert.ok(html.includes('id="access-form"'), "get-started must keep the access-request form");
 });
@@ -139,9 +143,24 @@ test("the request-access fallback copy stays customer-safe", () => {
 
 test("console exposes the self-serve provision flow and the status lookup", () => {
   const html = fs.readFileSync(path.join(root, "console", "index.html"), "utf8");
-  assert.ok(html.includes("/api/onboarding/subscribe"), "console must offer self-serve subscribe");
-  assert.ok(html.includes("/api/onboarding/verify"), "console must offer the claim step");
-  assert.ok(html.includes("/api/onboarding/status"), "console must offer the status lookup");
+  const shared = fs.readFileSync(path.join(root, "onboarding.js"), "utf8");
+  assert.ok(html.includes("onboarding.js"), "console must load the shared onboarding client");
+  for (const endpoint of ["/api/onboarding/subscribe", "/api/onboarding/verify", "/api/onboarding/status"]) {
+    assert.ok(shared.includes(endpoint), `the shared client must offer ${endpoint}`);
+  }
+});
+
+test("the onboarding flow has a single implementation", () => {
+  const shared = fs.readFileSync(path.join(root, "onboarding.js"), "utf8");
+  for (const page of ["pricing/index.html", "get-started/index.html", "console/index.html"]) {
+    const html = fs.readFileSync(path.join(root, page), "utf8");
+    assert.ok(!html.includes("createDataURL"), `${page} must not re-implement invoice QR rendering`);
+    assert.ok(!html.includes('fetch("/api/onboarding/subscribe"'), `${page} must not re-implement subscribe`);
+    assert.ok(!html.includes('fetch("/api/onboarding/verify"'), `${page} must not re-implement verify`);
+  }
+  for (const endpoint of ["/api/onboarding/subscribe", "/api/onboarding/verify", "/api/onboarding/status"]) {
+    assert.ok(shared.includes(endpoint), `the shared client must own ${endpoint}`);
+  }
 });
 
 test("console renders the invoice QR locally with a fallback when rendering fails", () => {
