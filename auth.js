@@ -190,12 +190,11 @@ async function callbackHandler(req, res, next) {
       return res.status(404).json({ error: "This sign-in provider is not configured", code: "sso_not_configured" });
     }
     const transientToken = readCookie(req, TRANSIENT_COOKIE);
-    if (!transientToken) {
-      return res.status(400).send("Sign-in session expired. Return to the account page and try again.");
-    }
-    const transient = verify(transientToken);
-    if (transient.kind !== "oidc" || transient.provider !== provider.id) {
-      return res.status(400).send("Sign-in session does not match this provider.");
+    const transient = typeof transientToken === "string" && transientToken.length > 0
+      ? verify(transientToken)
+      : null;
+    if (!transient || transient.kind !== "oidc" || transient.provider !== provider.id) {
+      return res.status(400).send("Sign-in session expired or does not match this provider. Return to the account page and try again.");
     }
     const client = await clientFor(provider);
     const tokens = await client.callback(redirectUri(provider), client.callbackParams(req), {

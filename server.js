@@ -124,14 +124,25 @@ app.get("/.well-known/agent-card.json", (req, res) => {
   res.json(agentCard);
 });
 
+// The onboarding and auth endpoints do outbound work (subscription/intake,
+// provider token exchange), so cap the per-IP request rate to bound abuse and
+// accidental hammering.
+const onboardingLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many requests", code: "rate_limited" },
+});
+
 // Customer identity. Providers stay disabled until the operator supplies a
 // session secret and complete OAuth client pairs; the account page then shows
 // the configured buttons. No user table is written.
 app.get("/auth/providers", auth.providersHandler);
 app.get("/auth/logout", auth.logoutHandler);
 app.get("/api/account", auth.accountHandler);
-app.get("/auth/:provider", auth.startHandler);
-app.get("/auth/:provider/callback", auth.callbackHandler);
+app.get("/auth/:provider", onboardingLimiter, auth.startHandler);
+app.get("/auth/:provider/callback", onboardingLimiter, auth.callbackHandler);
 
 // The repository root also holds server code, tests, CI configuration and
 // internal operations documents (AGENTS.md, progress.md, DOMAIN_CUTOVER.md).
@@ -906,16 +917,6 @@ app.get("/api/pricing/managed", async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   await ensureOfferEvidence();
   res.json(managedTierView());
-});
-
-// The onboarding endpoints do outbound work (subscription/intake), so cap the
-// per-IP request rate to bound abuse and accidental hammering.
-const onboardingLimiter = rateLimit({
-  windowMs: 60_000,
-  limit: 20,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message: { error: "Too many requests", code: "rate_limited" },
 });
 
 app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
