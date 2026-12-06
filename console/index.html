@@ -15,91 +15,133 @@
   <script src="../surfaces.js"></script>
   <script src="../search.js"></script>
   <style>
-    .cx-console-hero { max-width: 66rem; }
-    .cx-console-title { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; margin-bottom: 1rem; }
-    .cx-console-hero-note { margin-top: 1rem; }
-    .cx-console-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+    .cx-console-hero-band {
+      padding: 4.5rem 0 3rem;
+      border-bottom: 1px solid var(--cx-line);
+      background:
+        radial-gradient(1100px 420px at 12% -10%, rgba(194, 94, 0, 0.10), transparent 62%),
+        linear-gradient(180deg, var(--cx-bg), var(--cx-surface-low));
+    }
+    .cx-console-hero { max-width: 62rem; }
+    .cx-console-kicker {
+      font-family: var(--cx-mono); font-size: 0.68rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--cx-accent); font-weight: 700;
+    }
+    .cx-console-title {
+      font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.05; letter-spacing: -0.04em;
+      margin: 0.7rem 0 1rem; max-width: 20ch;
+    }
+    .cx-console-lead { max-width: 46rem; font-size: 1rem; line-height: 1.8; color: var(--cx-dim); margin: 0; }
+    .cx-console-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+    .cx-console-rail-note { margin-top: 1rem; max-width: 46rem; }
+    .cx-console-capabilities { padding: 3rem 0 1rem; }
+    .cx-console-cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .cx-console-cap {
+      display: flex; flex-direction: column; gap: 0.6rem; padding: 1.4rem;
+      border: 1px solid var(--cx-line); border-radius: 10px; background: var(--cx-surface);
+    }
+    .cx-console-cap-num {
+      font-family: var(--cx-mono); font-size: 0.64rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--cx-accent); font-weight: 700;
+    }
+    .cx-console-cap h3 { margin: 0; font-size: 0.98rem; line-height: 1.35; }
+    .cx-console-cap p { margin: 0; color: var(--cx-dim); font-size: 0.82rem; line-height: 1.65; }
+    .cx-console-h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.15; letter-spacing: -0.02em; }
+    .cx-console-studio {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      margin-top: 1.5rem; border: 1px solid var(--cx-line); border-radius: 12px;
+      overflow: hidden; background: var(--cx-surface);
+    }
+    .cx-console-studio__config { display: flex; flex-direction: column; gap: 1rem; padding: 1.75rem; }
+    .cx-console-studio__invoice {
+      display: flex; flex-direction: column; gap: 1rem; padding: 1.75rem;
+      background: var(--cx-surface-low); border-left: 1px solid var(--cx-line);
+    }
+    .cx-console-step {
+      font-family: var(--cx-mono); font-size: 0.64rem; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--cx-accent); font-weight: 700;
+    }
     .cx-pilot-banner {
-      display: flex; align-items: flex-start; gap: 0.8rem;
-      padding: 0.95rem 1.1rem; margin: 1.25rem 0 1rem;
-      background: var(--cx-surface-low); border: 1px solid var(--cx-line);
+      display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.95rem 1.1rem;
+      background: var(--cx-surface); border: 1px solid var(--cx-line);
       border-left: 3px solid var(--cx-accent); border-radius: var(--cx-radius);
     }
     .cx-pilot-banner strong { color: var(--cx-ink); }
-    .cx-pilot-banner p { margin: 0; color: var(--cx-dim); font-size: 0.82rem; line-height: 1.55; }
+    .cx-pilot-banner p { margin: 0; color: var(--cx-dim); font-size: 0.8rem; line-height: 1.55; }
     .cx-pilot-mark {
       flex: 0 0 auto; width: 1.4rem; height: 1.4rem; border-radius: 999px;
       display: grid; place-items: center; background: var(--cx-accent-soft);
       color: var(--cx-accent); font-size: 0.75rem; font-weight: 700;
     }
-    .cx-console-grid {
-      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 0; align-items: stretch; margin-top: 1.5rem;
-      background: var(--cx-surface); border: 1px solid var(--cx-line);
-      border-radius: 10px; overflow: hidden;
-    }
-    .cx-studio-pane { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.5rem; }
-    .cx-studio-pane--invoice { background: var(--cx-surface-low); border-left: 1px solid var(--cx-line); }
-    .cx-console-step {
-      font-family: var(--cx-mono); font-size: 0.68rem; font-weight: 700;
-      letter-spacing: 0.12em; text-transform: uppercase; color: var(--cx-accent);
-    }
-    .cx-studio-pane .cx-access-form { max-width: none; margin-top: 0; }
-    .cx-studio-pane .cx-invoice { max-width: none; margin-top: 0; }
-    .cx-console-plans { display: grid; gap: 0.6rem; border: 0; padding: 0; margin: 0; }
+    .cx-console-studio .cx-pilot-banner { margin: 0; }
+    .cx-console-studio .cx-form-status { font-size: 0.78rem; }
+    .cx-console-plans { display: grid; gap: 0.55rem; border: 0; padding: 0; margin: 0; }
     .cx-console-legend {
-      font-family: var(--cx-mono); font-size: 0.7rem; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--cx-dim); margin-bottom: 0.4rem; padding: 0;
+      padding: 0; margin: 0 0 0.35rem; font-family: var(--cx-mono); font-size: 0.66rem;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--cx-dim);
     }
     .cx-plan {
-      display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.95rem 1rem;
-      border: 1px solid var(--cx-line); border-radius: var(--cx-radius);
-      background: var(--cx-surface); cursor: pointer;
+      display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 0.95rem;
+      border: 1px solid var(--cx-line); border-radius: 8px; background: var(--cx-surface);
+      cursor: pointer; transition: border-color 0.12s ease, background 0.12s ease;
     }
     .cx-plan:hover { border-color: var(--cx-accent); }
-    .cx-plan input { margin-top: 0.25rem; accent-color: var(--cx-accent); }
-    .cx-plan-body { display: flex; flex-direction: column; gap: 0.15rem; flex: 1; }
-    .cx-plan-name { font-weight: 700; font-size: 0.92rem; }
-    .cx-plan-note { font-size: 0.78rem; color: var(--cx-dim); }
-    .cx-plan-price { font-family: var(--cx-mono); font-size: 0.74rem; margin-top: 0.15rem; }
-    .cx-plan--selected { border-color: var(--cx-accent); background: var(--cx-surface-low); }
-    .cx-plan--reference { opacity: 0.82; cursor: default; }
-    .cx-plan--disabled { opacity: 0.7; cursor: not-allowed; }
+    .cx-plan input { margin: 0.2rem 0 0; accent-color: var(--cx-accent); flex: 0 0 auto; }
+    .cx-plan-body { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; flex: 1; }
+    .cx-plan-name { font-size: 0.88rem; font-weight: 700; color: var(--cx-ink); }
+    .cx-plan-note { font-size: 0.76rem; line-height: 1.45; color: var(--cx-dim); }
+    .cx-plan-price { font-family: var(--cx-mono); font-size: 0.7rem; color: var(--cx-ink); margin-top: 0.15rem; }
+    .cx-plan--selected { border-color: var(--cx-accent); background: var(--cx-accent-soft); }
+    .cx-plan--reference { opacity: 0.86; cursor: default; }
+    .cx-plan--disabled { opacity: 0.62; cursor: not-allowed; }
     .cx-plan-tag {
-      display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.45rem;
-      border-radius: 999px; background: var(--cx-accent-soft); color: var(--cx-accent);
-      font-family: var(--cx-mono); font-size: 0.58rem; font-weight: 700;
-      letter-spacing: 0.08em; text-transform: uppercase; vertical-align: middle;
+      display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.42rem;
+      border-radius: 999px; background: var(--cx-accent); color: var(--cx-on-accent);
+      font-family: var(--cx-mono); font-size: 0.55rem; letter-spacing: 0.08em;
+      text-transform: uppercase; vertical-align: middle;
     }
     .cx-plan-tag--muted { background: var(--cx-dim-soft); color: var(--cx-dim); }
-    .cx-console-amount { font-family: var(--cx-mono); font-size: 0.78rem; color: var(--cx-dim); margin: 0; }
-    .cx-console-qr { display: flex; align-items: flex-start; }
-    .cx-console-qr img { max-width: 220px; height: auto; }
     .cx-card-summary {
-      display: flex; flex-direction: column; gap: 0.55rem; padding: 1rem;
-      border: 1px solid var(--cx-line); border-radius: var(--cx-radius);
-      background: var(--cx-surface);
+      display: flex; flex-direction: column; gap: 0.45rem; padding: 0.85rem 0.95rem;
+      border: 1px solid var(--cx-line); border-radius: 8px; background: var(--cx-surface);
     }
-    .cx-card-summary__row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-    .cx-card-summary__label { font-size: 0.78rem; color: var(--cx-dim); }
-    .cx-card-summary__value { font-family: var(--cx-mono); font-size: 0.78rem; color: var(--cx-ink); text-align: right; }
-    .cx-studio-list { margin: 0; padding-left: 1.1rem; color: var(--cx-dim); font-size: 0.8rem; line-height: 1.8; }
+    .cx-card-summary__row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; }
+    .cx-card-summary__label { font-size: 0.72rem; color: var(--cx-dim); }
+    .cx-card-summary__value { font-family: var(--cx-mono); font-size: 0.7rem; color: var(--cx-ink); text-align: right; }
+    .cx-studio-list { margin: 0; padding-left: 1.1rem; color: var(--cx-dim); font-size: 0.78rem; line-height: 1.8; }
     .cx-studio-list li::marker { color: var(--cx-accent); }
-    .cx-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .cx-console-lookup {
-      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 1.5rem; align-items: start; margin-top: 1.5rem;
-      padding: 1.5rem; background: var(--cx-surface); border: 1px solid var(--cx-line);
-      border-radius: 10px;
+    .cx-console-studio .cx-field input { width: 100%; box-sizing: border-box; }
+    .cx-console-studio .cx-btn-row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .cx-console-studio .cx-btn { align-self: auto; }
+    .cx-console-invoice-card {
+      display: flex; flex-direction: column; gap: 0.8rem; padding: 1rem;
+      border: 1px solid var(--cx-line); border-radius: 10px; background: var(--cx-surface);
     }
-    .cx-console-lookup .cx-access-form { max-width: none; margin-top: 0; }
-    .cx-console-lookup .cx-invoice { max-width: none; margin-top: 0; }
-    .cx-console-lookup-head { display: flex; flex-direction: column; gap: 0.4rem; }
-    .cx-console-lookup-head h2 { margin: 0; }
-    .cx-console-lookup-head p { margin: 0; color: var(--cx-dim); font-size: 0.85rem; line-height: 1.6; }
+    .cx-console-amount { font-family: var(--cx-mono); font-size: 0.78rem; color: var(--cx-dim); margin: 0; }
+    .cx-console-qr { display: flex; justify-content: center; }
+    .cx-console-qr img { width: 180px; height: 180px; max-width: 100%; }
+    .cx-console-studio .cx-invoice { max-width: none; margin: 0; padding: 0; border: 0; background: transparent; }
+    .cx-console-studio .cx-key { padding-top: 0.2rem; }
+    .cx-console-code { display: flex; gap: 0.5rem; align-items: center; }
+    .cx-console-code input { flex: 1; min-width: 0; }
+    .cx-console-lookup {
+      display: grid; gap: 1rem; padding: 1.5rem; border: 1px solid var(--cx-line);
+      border-radius: 10px; background: var(--cx-surface);
+    }
+    .cx-console-lookup__head { display: flex; align-items: flex-start; gap: 0.75rem; }
+    .cx-console-lookup__mark {
+      flex: 0 0 auto; width: 1.6rem; height: 1.6rem; display: grid; place-items: center;
+      border-radius: 999px; background: var(--cx-accent-soft); color: var(--cx-accent); font-weight: 700;
+    }
+    .cx-console-lookup__head h2 { margin: 0; font-size: 1.1rem; }
+    .cx-console-lookup__head p { margin: 0.2rem 0 0; color: var(--cx-dim); font-size: 0.8rem; line-height: 1.6; }
+    .cx-console-lookup__form { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; }
+    .cx-console-lookup__form .cx-field { flex: 1 1 16rem; }
+    .cx-console-lookup__form .cx-btn { align-self: flex-end; }
     @media (max-width: 900px) {
-      .cx-console-grid, .cx-console-lookup { grid-template-columns: 1fr; }
-      .cx-studio-pane--invoice { border-left: 0; border-top: 1px solid var(--cx-line); }
+      .cx-console-cap-grid, .cx-console-studio { grid-template-columns: 1fr; }
+      .cx-console-studio__invoice { border-left: 0; border-top: 1px solid var(--cx-line); }
+      .cx-console-title { max-width: none; }
     }
   </style>
   <meta name="twitter:card" content="summary_large_image">
@@ -120,69 +162,67 @@
 <body>
   <header id="cx-nav"></header>
   <main id="cx-main">
-    <section class="cx-band">
+    <section class="cx-console-hero-band">
       <div class="cx-wrap cx-console-hero">
-        <span class="cx-kicker">Console</span>
-        <h1 class="cx-h2 cx-console-title">Provision and manage your gateway.</h1>
-        <p class="cx-lead">Self-serve managed gateway infrastructure. Pay by card on Paystack’s hosted checkout when the managed tier is available, claim your API key when payment settles, and look up a subscription by invoice ID. Lightning is a pilot and appears only when the gateway has a connected, funded backend.</p>
+        <span class="cx-console-kicker">Console</span>
+        <h1 class="cx-console-title">Provision, manage, and scale your gateway.</h1>
+        <p class="cx-console-lead">Self-serve managed gateway infrastructure. Pay by card on Paystack’s hosted checkout, claim your API key when payment settles, and look up a subscription by invoice ID. Lightning is a pilot and appears only when the gateway has a connected, funded backend.</p>
         <div class="cx-console-actions">
-          <a class="cx-btn cx-btn--primary" href="#console-serve">Start card checkout</a>
+          <a class="cx-btn cx-btn--primary" href="#console-serve">Provision gateway</a>
           <a class="cx-btn cx-btn--ghost" href="#console-lookup">Look up subscription</a>
           <a class="cx-btn cx-btn--ghost" href="/get-started/signup">Start free sandbox</a>
           <a class="cx-btn cx-btn--ghost" href="/account">Sign in</a>
         </div>
-        <p class="cx-form-note cx-console-hero-note">Card checkout is the live rail when the managed tier is available; the status below is authoritative. Lightning is a pilot and depends on a funded backend. No card details are entered on this page.</p>
+        <p class="cx-form-note cx-console-rail-note">Card checkout is the live rail when the managed tier is available; the status below is authoritative. No card details are entered on this page.</p>
       </div>
     </section>
 
-    <section class="cx-band cx-band--low">
+    <section class="cx-band cx-band--low cx-console-capabilities">
       <div class="cx-wrap">
-        <span class="cx-kicker">What you can do</span>
-        <h2 class="cx-h2">Everything you need to operate.</h2>
-        <div class="cx-grid cx-grid--3">
-          <div class="cx-card">
-            <span class="cx-card-num">01 / PROVISION</span>
-            <h3>Create a managed gateway</h3>
+        <span class="cx-console-kicker">What you can do</span>
+        <h2 class="cx-console-h2" style="margin-top:0.5rem">Everything you need to operate.</h2>
+        <div class="cx-console-cap-grid">
+          <article class="cx-console-cap">
+            <span class="cx-console-cap-num">01 / Provision</span>
+            <h3>Instant endpoint setup</h3>
             <p>Pick a reference tier and provision a managed gateway endpoint. Your key is issued once payment settles.</p>
-          </div>
-          <div class="cx-card">
-            <span class="cx-card-num">02 / MANAGE</span>
-            <h3>Keys, usage, and billing</h3>
+          </article>
+          <article class="cx-console-cap">
+            <span class="cx-console-cap-num">02 / Manage</span>
+            <h3>Keys and metered usage</h3>
             <p>Claim your managed key, inspect your endpoint, and see what your subscription covers. Usage and billing reporting are still being rolled out.</p>
-          </div>
-          <div class="cx-card">
-            <span class="cx-card-num">03 / CONTROL</span>
+          </article>
+          <article class="cx-console-cap">
+            <span class="cx-console-cap-num">03 / Control</span>
             <h3>Change or cancel</h3>
             <p>Cancel at any time. Cancellation stops billing at the end of the period. Upgrade and downgrade need a customer-to-provider binding and are not live yet.</p>
-          </div>
+          </article>
         </div>
       </div>
     </section>
 
     <section class="cx-band" id="console-serve">
       <div class="cx-wrap">
-        <span class="cx-kicker">Self-serve</span>
-        <h2 class="cx-h2">Self-serve managed gateway checkout.</h2>
-        <p class="cx-lead">Card checkout is live. The gateway owns the price and issues your managed API key after the payment settles; the site never handles the payment. Lightning is offered only when its backend is connected.</p>
-
-        <div class="cx-pilot-banner" role="note">
-          <span class="cx-pilot-mark" aria-hidden="true">i</span>
-          <p><strong>Early access pilot.</strong> Production attestation is still pending. Settlement is proposal-only; the gateway never moves funds. Card checkout is the live rail when available; Lightning is a pilot and is currently unavailable until a funded backend is connected.</p>
-        </div>
-
-        <p class="cx-form-status" id="tier-status" role="status" aria-live="polite">Checking managed-tier availability…</p>
-
-        <div class="cx-console-grid">
-          <div class="cx-studio-pane">
+        <div class="cx-console-studio">
+          <div class="cx-console-studio__config">
             <div class="cx-console-step">Step 1 · Configure &amp; pay</div>
-            <form class="cx-access-form" id="serve-form" novalidate>
+            <h2 class="cx-console-h2">Self-serve provisioning studio</h2>
+
+            <div class="cx-pilot-banner" role="note">
+              <span class="cx-pilot-mark" aria-hidden="true">i</span>
+              <p><strong>Early access pilot.</strong> Production attestation is still pending. Settlement is proposal-only; the gateway never moves funds. Card checkout is the live rail when available; Lightning is a pilot and is currently unavailable until a funded backend is connected.</p>
+            </div>
+
+            <p class="cx-form-status" id="tier-status" role="status" aria-live="polite">Checking managed-tier availability…</p>
+
+            <form class="cx-access-form" id="serve-form" novalidate style="max-width:none;margin-top:0">
               <fieldset class="cx-console-plans" id="plan-fieldset" aria-describedby="plan-scope-note">
                 <legend class="cx-console-legend">Reference tiers</legend>
                 <label class="cx-plan cx-plan--reference" data-plan="indie">
                   <input type="radio" name="plan" value="indie" disabled>
                   <span class="cx-plan-body">
                     <span class="cx-plan-name">Indie <span class="cx-plan-tag cx-plan-tag--muted">Reference</span></span>
-                    <span class="cx-plan-note">Entry paid tier · 1 managed endpoint · 250k req / mo</span>
+                    <span class="cx-plan-note">1 managed endpoint · 250k req / mo · Instant key issuance</span>
                     <span class="cx-plan-price">37,700 sats / mo</span>
                   </span>
                 </label>
@@ -190,7 +230,7 @@
                   <input type="radio" name="plan" value="business" checked disabled>
                   <span class="cx-plan-body">
                     <span class="cx-plan-name">Business <span class="cx-plan-tag">Popular</span></span>
-                    <span class="cx-plan-note">Managed production tier · 5 endpoints · 2.5M req / mo</span>
+                    <span class="cx-plan-note">5 managed endpoints · 2.5M req / mo · Multi-key rotation</span>
                     <span class="cx-plan-price">128,000 sats / mo</span>
                   </span>
                 </label>
@@ -204,6 +244,12 @@
                 </label>
                 <p class="cx-form-note" id="plan-scope-note">Card checkout is priced by the configured plan; the exact amount is shown on Paystack before you pay. These tiers are the Lightning pilot reference.</p>
               </fieldset>
+
+              <div class="cx-field">
+                <label for="ss-email">Email for receipts and key recovery</label>
+                <input id="ss-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@company.com">
+                <p class="cx-form-note">No account or password required. For card checkout, recover the key later with the payment reference and receipt email. For Lightning, save the invoice ID to look up the subscription later.</p>
+              </div>
 
               <fieldset class="cx-console-plans">
                 <legend class="cx-console-legend">Payment method</legend>
@@ -238,12 +284,6 @@
                 </div>
               </div>
 
-              <div class="cx-field">
-                <label for="ss-email">Email for payment receipts</label>
-                <input id="ss-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@company.com">
-                <p class="cx-form-note">No account or password required. For card checkout, recover the key later with the payment reference and receipt email. For Lightning, save the invoice ID to look up the subscription later.</p>
-              </div>
-
               <div class="cx-btn-row">
                 <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Continue to card checkout</button>
                 <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request access</a>
@@ -253,11 +293,13 @@
             </form>
           </div>
 
-          <div class="cx-studio-pane cx-studio-pane--invoice">
+          <div class="cx-console-studio__invoice">
             <div class="cx-console-step">Step 2 · Invoice &amp; key issuance</div>
+
             <div class="cx-invoice" id="ss-placeholder">
               <p class="cx-form-note">Your invoice, invoice ID, and API key appear here only after the gateway returns a real invoice. Card checkout continues on Paystack; nothing is fabricated on this page.</p>
             </div>
+
             <div class="cx-card-summary">
               <span class="cx-console-legend">After payment</span>
               <ul class="cx-studio-list">
@@ -267,33 +309,36 @@
                 <li>Key rotation on the account page</li>
               </ul>
             </div>
+
             <div class="cx-invoice" id="ss-invoice" hidden>
-              <p class="cx-console-amount" id="ss-amount">128,000 sats / mo</p>
-              <div class="cx-console-qr"><img id="ss-qr" alt="Lightning invoice QR code" width="220" height="220" hidden></div>
-              <p class="cx-form-note" id="ss-qr-note" hidden>The invoice QR could not be rendered — paste the invoice text below into any Lightning wallet.</p>
-              <p class="cx-form-status" id="ss-invoice-meta"></p>
-              <div class="cx-field">
-                <label for="ss-bolt11">Lightning invoice</label>
-                <input id="ss-bolt11" type="text" readonly>
-              </div>
-              <div class="cx-btn-row">
-                <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-bolt11">Copy invoice</button>
-              </div>
-              <p class="cx-form-note">Invoice ID — save this to look up your subscription later: <code id="ss-invoice-id"></code></p>
-              <div class="cx-btn-row">
-                <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-invoice-id">Copy invoice ID</button>
-                <button class="cx-btn cx-btn--dark" type="button" id="ss-claim">Verify payment &amp; issue key</button>
-              </div>
-              <p class="cx-form-status" id="ss-claim-status" role="status" aria-live="polite"></p>
-              <div class="cx-key" id="ss-key" hidden>
+              <div class="cx-console-invoice-card">
+                <p class="cx-console-amount" id="ss-amount">Amount confirmed on Paystack</p>
+                <div class="cx-console-qr"><img id="ss-qr" alt="Lightning invoice QR code" width="220" height="220" hidden></div>
+                <p class="cx-form-note" id="ss-qr-note" hidden>The invoice QR could not be rendered — paste the invoice text below into any Lightning wallet.</p>
+                <p class="cx-form-status" id="ss-invoice-meta"></p>
                 <div class="cx-field">
-                  <label for="ss-apikey">Managed API key — shown once, store it now</label>
-                  <input id="ss-apikey" type="text" readonly>
+                  <label for="ss-bolt11">Lightning invoice</label>
+                  <div class="cx-console-code">
+                    <input id="ss-bolt11" type="text" readonly>
+                    <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-bolt11">Copy</button>
+                  </div>
                 </div>
+                <p class="cx-form-note">Invoice ID — save this to look up your subscription later: <code id="ss-invoice-id"></code></p>
                 <div class="cx-btn-row">
-                  <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-apikey">Copy key</button>
+                  <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-invoice-id">Copy invoice ID</button>
+                  <button class="cx-btn cx-btn--dark" type="button" id="ss-claim">Verify payment &amp; issue key</button>
                 </div>
-                <p class="cx-form-note">Endpoint: <code id="ss-endpoint"></code></p>
+                <p class="cx-form-status" id="ss-claim-status" role="status" aria-live="polite"></p>
+                <div class="cx-key" id="ss-key" hidden>
+                  <div class="cx-field">
+                    <label for="ss-apikey">Managed API key — shown once, store it now</label>
+                    <div class="cx-console-code">
+                      <input id="ss-apikey" type="text" readonly>
+                      <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-apikey">Copy</button>
+                    </div>
+                  </div>
+                  <p class="cx-form-note">Endpoint: <code id="ss-endpoint"></code></p>
+                </div>
               </div>
             </div>
             <p class="cx-form-note">The key is issued only after the gateway confirms settlement; it is shown once.</p>
@@ -305,29 +350,28 @@
     <section class="cx-band cx-band--low" id="console-lookup">
       <div class="cx-wrap">
         <div class="cx-console-lookup">
-          <div class="cx-console-lookup-head">
-            <span class="cx-kicker">Manage</span>
-            <h2 class="cx-h2">Already provisioned?</h2>
-            <p>Paste the invoice ID from checkout to see whether the payment settled and which endpoint is active. Key rotation is live on <a href="/account">the account page</a>. Upgrade, downgrade, and billing cancellation still need a customer-to-provider binding; the console does not render fake controls for them.</p>
-          </div>
-          <div>
-            <form class="cx-access-form" id="lookup-form" novalidate>
-              <div class="cx-field">
-                <label for="lk-invoice">Invoice ID</label>
-                <input id="lk-invoice" name="invoiceId" type="text" placeholder="inv_..." autocomplete="off">
-              </div>
-              <div class="cx-btn-row">
-                <button class="cx-btn cx-btn--primary" type="submit" id="lk-submit">Check status</button>
-                <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request access</a>
-              </div>
-              <p class="cx-form-status" id="lk-status" role="status" aria-live="polite"></p>
-            </form>
-            <div class="cx-invoice" id="lk-result" hidden>
-              <p class="cx-form-status" id="lk-summary"></p>
-              <p class="cx-form-note">Endpoint: <code id="lk-endpoint"></code></p>
-              <p class="cx-form-note">Balance: <code id="lk-balance"></code></p>
+          <div class="cx-console-lookup__head">
+            <span class="cx-console-lookup__mark" aria-hidden="true">?</span>
+            <div>
+              <h2>Already provisioned?</h2>
+              <p>Paste the invoice ID from checkout to see whether the payment settled and which endpoint is active. Key rotation is live on <a href="/account">the account page</a>.</p>
             </div>
           </div>
+          <form class="cx-console-lookup__form" id="lookup-form" novalidate>
+            <div class="cx-field">
+              <label for="lk-invoice">Invoice ID</label>
+              <input id="lk-invoice" name="invoiceId" type="text" placeholder="inv_..." autocomplete="off">
+            </div>
+            <button class="cx-btn cx-btn--primary" type="submit" id="lk-submit">Check status</button>
+            <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request access</a>
+          </form>
+          <p class="cx-form-status" id="lk-status" role="status" aria-live="polite"></p>
+          <div class="cx-invoice" id="lk-result" hidden>
+            <p class="cx-form-status" id="lk-summary"></p>
+            <p class="cx-form-note">Endpoint: <code id="lk-endpoint"></code></p>
+            <p class="cx-form-note">Balance: <code id="lk-balance"></code></p>
+          </div>
+          <p class="cx-form-note">Plan changes and cancellation are not live yet. Request access and the team will scope the change; the console does not render fake controls.</p>
         </div>
       </div>
     </section>
