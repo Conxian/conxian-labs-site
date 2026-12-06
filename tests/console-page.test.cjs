@@ -13,12 +13,7 @@ const shared = fs.readFileSync(path.join(root, "onboarding.js"), "utf8");
 
 test("console checkout is wired to the real onboarding endpoints", () => {
     assert.ok(html.includes("onboarding.js"), "console must load the shared onboarding client");
-    for (const endpoint of [
-        "/api/pricing/managed",
-        "/api/onboarding/card",
-    ]) {
-        assert.ok(html.includes(endpoint), `console must call ${endpoint}`);
-    }
+    assert.ok(html.includes("/api/pricing/managed"), "console must read managed-tier availability");
     for (const endpoint of [
         "/api/onboarding/subscribe",
         "/api/onboarding/verify",
@@ -26,6 +21,7 @@ test("console checkout is wired to the real onboarding endpoints", () => {
     ]) {
         assert.ok(shared.includes(endpoint), `the shared onboarding client must call ${endpoint}`);
     }
+    assert.ok(!/onboarding\/card/i.test(shared), "the shared client must not surface the unadopted card rail");
 });
 
 test("console never fabricates a key, invoice, or card form", () => {
@@ -34,6 +30,16 @@ test("console never fabricates a key, invoice, or card form", () => {
     assert.ok(!/4242/.test(html), "console must not show a fake card number");
     assert.ok(!/\bCVC\b/i.test(html), "console must not collect card CVC in-page");
     assert.ok(!/lnbc[0-9a-z]+1p/i.test(html), "console must not hardcode a BOLT11 invoice");
+    assert.ok(!/onboarding\/card|Pay by card/i.test(html), "console must not surface the unadopted card rail");
+});
+
+test("the self-serve pages share the onboarding client", () => {
+    for (const page of ["console/index.html", "get-started/index.html", "pricing/index.html"]) {
+        const pageHtml = fs.readFileSync(path.join(root, page), "utf8");
+        assert.ok(pageHtml.includes("onboarding.js"), `${page} must load the shared onboarding client`);
+        assert.ok(!/function setState\s*\(/.test(pageHtml), `${page} must not duplicate the onboarding client`);
+    }
+    assert.ok(fs.existsSync(path.join(root, "onboarding.js")), "onboarding.js must exist");
 });
 
 test("console uses the repo design system and no third-party CDNs", () => {
