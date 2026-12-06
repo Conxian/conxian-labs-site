@@ -628,12 +628,12 @@ app.get("/api/site-map", (req, res) => {
 
 // Managed pricing stays a design reference until this deployment can both take
 // payment and deliver the service. Per ADR-009 the gateway is the single
-// monetization surface and the Lightning subscription rail is the sanctioned
-// crypto-native path (no card-network Merchant of Record: their acceptable-use
-// policies forbid this product). The tier is available only when the gateway's
-// billing base URL is configured AND the delivery endpoint is configured;
-// otherwise it remains unavailable. Values are read at request time so a
-// redeploy that changes the configuration takes effect.
+// monetization surface; Lightning is the live rail. Internal only: card checkout
+// via Paystack is registered and awaiting verification, and a Strike business
+// wallet is pending; do not advertise either on public pages. The tier is
+// available only when the gateway's billing base URL is configured AND the
+// delivery endpoint is configured; otherwise it remains unavailable. Values are
+// read at request time so a redeploy that changes the configuration takes effect.
 function configuredUrl(name) {
   const value = process.env[name];
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;

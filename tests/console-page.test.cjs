@@ -21,7 +21,7 @@ test("console checkout is wired to the real onboarding endpoints", () => {
     ]) {
         assert.ok(shared.includes(endpoint), `the shared onboarding client must call ${endpoint}`);
     }
-    assert.ok(!/onboarding\/card/i.test(shared), "the shared client must not surface the unadopted card rail");
+    assert.ok(!/onboarding\/card/i.test(shared), "the shared client must not call the card rail");
 });
 
 test("console never fabricates a key, invoice, or card form", () => {
@@ -30,7 +30,8 @@ test("console never fabricates a key, invoice, or card form", () => {
     assert.ok(!/4242/.test(html), "console must not show a fake card number");
     assert.ok(!/\bCVC\b/i.test(html), "console must not collect card CVC in-page");
     assert.ok(!/lnbc[0-9a-z]+1p/i.test(html), "console must not hardcode a BOLT11 invoice");
-    assert.ok(!/onboarding\/card|Pay by card/i.test(html), "console must not surface the unadopted card rail");
+    assert.ok(!/onboarding\/card|Pay by card/i.test(html), "console must not surface a live card rail");
+    assert.ok(!/Paystack|Strike|awaiting verification/i.test(html), "console must only advertise the live Lightning rail");
 });
 
 test("the self-serve pages share the onboarding client", () => {
