@@ -73,7 +73,7 @@
         <section class="section" id="plans" aria-labelledby="plans-title">
             <h2 id="plans-title">Plans</h2>
             <p class="section-intro">Start free and scale to managed or dedicated infrastructure. The monthly amounts below are design references from the service catalogue, not a live rate card: managed tiers are only purchasable once checkout and provisioning are configured, and metered usage is billed on top of the base. Where a managed tier is not yet purchasable, it is marked unavailable rather than accepting payment.</p>
-            <p class="section-note">Two labels appear on purpose. The USD figure below is the site's managed-tier design reference from the service catalogue; the gateway's Lightning pilot quotes the same service in sats when its backend is connected (<code>starter</code>, <code>indie</code>, <code>business</code>, <code>enterprise</code>) and the <a href="/console">console</a> shows the current plan list. Neither is a live rate card until the rail is configured — see <a href="/research#managed-tier-enablement">the activation gate</a>.</p>
+            <p class="section-note">The $200 figure is the managed base fee, not the Indie/Business subscription price. The gateway's Lightning pilot quotes the subscription ladder in sats when its backend is connected (<code>starter</code>, <code>indie</code>, <code>business</code>, <code>enterprise</code>) and the <a href="/console">console</a> shows the current plan list. Card checkout prices the configured plan; USD costs and BTC volatility are reviewed in the pricing policy. See <a href="/research#managed-tier-enablement">the activation gate</a>.</p>
             <div class="cx-pricing">
                 <div class="cx-tier">
                     <span class="cx-tier-name">Community</span>
@@ -87,8 +87,8 @@
                     <a class="cx-btn cx-btn--ghost cx-tier-cta" href="/get-started">Request access</a>
                 </div>
                 <div class="cx-tier cx-tier--featured">
-                    <span class="cx-badge">Reference</span>
-                    <span class="cx-tier-name">Managed gateway</span>
+                    <span class="cx-badge">Base fee</span>
+                    <span class="cx-tier-name">Managed gateway base</span>
                     <span class="cx-tier-price">$200<span>/mo + usage</span></span>
                     <ul>
                         <li>Managed gateway endpoint</li>
@@ -97,7 +97,7 @@
                         <li>Console, API keys &amp; usage</li>
                     </ul>
                     <a class="cx-btn cx-btn--primary cx-tier-cta" href="/console">Provision in console</a>
-                    <p class="cx-tier-note" style="font-size:0.72rem;color:var(--cx-dim);margin-top:0.6rem">Activates once hosted checkout and provisioning are configured.</p>
+                    <p class="cx-tier-note" style="font-size:0.72rem;color:var(--cx-dim);margin-top:0.6rem">Base fee. The subscription ladder (Indie, Business, Enterprise) is quoted in sats in the console; the gateway sets the invoice amount.</p>
                 </div>
                 <div class="cx-tier">
                     <span class="cx-tier-name">Business</span>

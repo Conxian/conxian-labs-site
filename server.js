@@ -1005,7 +1005,12 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
 function siteBaseUrl(req) {
   const configured = process.env.SITE_BASE_URL && process.env.SITE_BASE_URL.trim();
   if (configured) return configured.replace(/\/+$/, "");
-  return `${req.protocol}://${req.get("host")}`;
+  const host = req.get("host");
+  // Behind DigitalOcean the TLS hop is terminated at the edge, so Express sees
+  // http. The gateway only accepts https callback origins; local development
+  // keeps whatever scheme the request used.
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host || "");
+  return `${local ? req.protocol : "https"}://${host}`;
 }
 
 // Card rail: relay a self-serve checkout to the gateway's Paystack card
@@ -1142,6 +1147,62 @@ app.post("/api/onboarding/card/claim", onboardingLimiter, async (req, res) => {
     });
   } catch (error) {
     return res.status(502).json({ error: "The key claim service could not be reached", code: "claim_unreachable" });
+  }
+});
+
+// Recover a card key from the receipt. The receipt carries the Paystack
+// reference; the customer supplies the email that received it. The gateway
+// verifies both against the provider, then rotates the tenant's managed key.
+// This does not depend on the browser session that started the checkout.
+app.post("/api/onboarding/card/recover", onboardingLimiter, async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const reference = boundedField((req.body || {}).reference, 128);
+  const email = boundedField((req.body || {}).email, 254);
+  if (!/^[A-Za-z0-9_-]{4,128}$/.test(reference) || !email.includes("@")) {
+    return res.status(400).json({ error: "A valid reference and receipt email are required", code: "invalid_recovery" });
+  }
+  const base = billingBase();
+  if (base === null) {
+    return unavailable(res, { error: "Card recovery is not available", code: "recovery_unavailable" });
+  }
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch(`${base}/api/v1/billing/paystack/recover`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reference, email }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (response.status === 402) {
+      return res.status(402).json({ error: "That payment has not settled yet", code: "not_settled" });
+    }
+    if (response.status === 403) {
+      return res.status(403).json({ error: "The receipt email does not match that payment", code: "recovery_email_mismatch" });
+    }
+    if (response.status === 400 || response.status === 404) {
+      return res.status(404).json({ error: "No settled payment matches that reference and email", code: "recovery_not_found" });
+    }
+    if (!response.ok) {
+      return res.status(502).json({ error: "The key recovery could not be completed", code: "recovery_failed" });
+    }
+    const recovered = await response.json();
+    if (!recovered.api_key) {
+      return res.status(502).json({ error: "The gateway did not return a key", code: "recovery_failed" });
+    }
+    return res.status(200).json({
+      tenantId: recovered.tenant_id || null,
+      endpoint: recovered.endpoint_url || null,
+      apiKey: recovered.api_key,
+      next: "Store this key now — it is shown once. It replaces the previous key.",
+    });
+  } catch (error) {
+    return res.status(502).json({ error: "The key recovery service could not be reached", code: "recovery_unreachable" });
   }
 });
 

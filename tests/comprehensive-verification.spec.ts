@@ -94,6 +94,12 @@ test.describe('Conxian Labs Comprehensive Site Verification', () => {
         await expect(page.locator('main')).toContainText('cancel');
         // No customer-facing link may point at the internal BOS operator surface.
         await expect(page.locator('main a[href*="bos.conxian-labs.com"]')).toHaveCount(0);
+
+        // A lost return tab can recover the card key from the receipt.
+        await page.goto(`${BASE_URL}/console/card-return/index.html?reference=cxcard_abc123`);
+        await expect(page.locator('#claim-fallback')).toBeVisible();
+        await expect(page.locator('#recover-reference')).toHaveValue('cxcard_abc123');
+        await expect(page.locator('#recover-email')).toBeVisible();
     });
 
     test('docs page should state conxian_market and active ecosystem components', async ({ page }) => {

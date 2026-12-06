@@ -45,13 +45,24 @@
 
         <div class="cx-card" id="claim-fallback" hidden style="margin-top:1.5rem">
           <span class="cx-card-num">NEXT STEP</span>
-          <h2 class="cx-h2">The key could not be claimed here.</h2>
-          <p>Keep your reference and contact <a href="mailto:labs@conxian-labs.com">labs@conxian-labs.com</a> with the reference. If you signed in with the email used at checkout, the account page can also look it up. Do not send card details by email.</p>
+          <h2 class="cx-h2">Recover the key with your receipt.</h2>
+          <p>Use the reference and email from your payment receipt to recover the key. The key is rotated and shown once, so the previous key stops working. Do not send card details by email.</p>
           <p class="cx-form-note">Reference: <code id="claim-reference"></code></p>
-          <div class="cx-btn-row">
-            <a class="cx-btn cx-btn--primary" href="/account">Sign in</a>
-            <a class="cx-btn cx-btn--ghost" href="/console#console-lookup">Console lookup</a>
-          </div>
+          <form class="cx-access-form" id="recover-form" novalidate>
+            <div class="cx-field">
+              <label for="recover-reference">Payment reference</label>
+              <input id="recover-reference" name="reference" type="text" autocomplete="off" readonly>
+            </div>
+            <div class="cx-field">
+              <label for="recover-email">Receipt email</label>
+              <input id="recover-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" required>
+            </div>
+            <div class="cx-btn-row">
+              <button class="cx-btn cx-btn--primary" type="submit" id="recover-submit">Recover key</button>
+              <a class="cx-btn cx-btn--ghost" href="/console#console-lookup">Console lookup</a>
+            </div>
+            <p class="cx-form-status" id="recover-status" role="status" aria-live="polite"></p>
+          </form>
         </div>
       </div>
     </section>
@@ -67,7 +78,24 @@
       var status = document.getElementById("claim-status");
       var fallback = document.getElementById("claim-fallback");
       var referenceEl = document.getElementById("claim-reference");
-      if (referenceEl) referenceEl.textContent = reference || (stored && stored.reference) || "not supplied";
+      var recoverReference = document.getElementById("recover-reference");
+      var recoverForm = document.getElementById("recover-form");
+      var recoverStatus = document.getElementById("recover-status");
+      var recoverSubmit = document.getElementById("recover-submit");
+      var resolved = reference || (stored && stored.reference) || "";
+      if (referenceEl) referenceEl.textContent = resolved || "not supplied";
+      if (recoverReference) recoverReference.value = resolved;
+
+      function showKey(d, message) {
+        status.textContent = message;
+        status.className = "cx-form-status cx-status-ok";
+        document.getElementById("claim-key").value = d.apiKey;
+        document.getElementById("claim-endpoint").value = d.endpoint || "";
+        document.getElementById("claim-tenant").value = d.tenantId || "";
+        document.getElementById("claim-result").hidden = false;
+        if (fallback) fallback.hidden = true;
+        try { window.sessionStorage.removeItem("cx_card_checkout"); } catch (err) {}
+      }
 
       function fail(message) {
         status.textContent = message;
@@ -76,33 +104,66 @@
       }
 
       if (!reference || !stored || !stored.claimToken) {
-        fail("This browser does not have the one-time claim token. Sign in with the email used at checkout, or contact support with the reference.");
-        return;
+        fail("This browser does not have the one-time claim token. Recover with the receipt email and reference, or use the console lookup.");
+      } else {
+        fetch("/api/onboarding/card/claim", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ reference: reference, claimToken: stored.claimToken }),
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, body: d }; }); })
+          .then(function (res) {
+            var d = res.body || {};
+            if (!res.ok || !d.apiKey) {
+              fail(d.error || "The gateway did not return a key. Recover with the receipt email and reference.");
+              return;
+            }
+            showKey(d, "Payment verified — key issued.");
+          })
+          .catch(function () {
+            fail("Could not reach the claim service. Try again shortly.");
+          });
       }
 
-      fetch("/api/onboarding/card/claim", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ reference: reference, claimToken: stored.claimToken }),
-      })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, body: d }; }); })
-        .then(function (res) {
-          var d = res.body || {};
-          if (!res.ok || !d.apiKey) {
-            fail(d.error || "The gateway did not return a key. Sign in or contact support with the reference.");
+      if (recoverForm) {
+        recoverForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var email = document.getElementById("recover-email").value.trim();
+          if (!resolved) {
+            recoverStatus.textContent = "The payment reference is missing from the return URL.";
+            recoverStatus.className = "cx-form-status cx-status-err";
             return;
           }
-          status.textContent = "Payment verified — key issued.";
-          status.className = "cx-form-status cx-status-ok";
-          document.getElementById("claim-key").value = d.apiKey;
-          document.getElementById("claim-endpoint").value = d.endpoint || "";
-          document.getElementById("claim-tenant").value = d.tenantId || "";
-          document.getElementById("claim-result").hidden = false;
-          try { window.sessionStorage.removeItem("cx_card_checkout"); } catch (err) {}
-        })
-        .catch(function () {
-          fail("Could not reach the claim service. Try again shortly.");
+          if (!email || email.indexOf("@") === -1) {
+            recoverStatus.textContent = "Enter the email that received the receipt.";
+            recoverStatus.className = "cx-form-status cx-status-err";
+            return;
+          }
+          recoverSubmit.disabled = true;
+          recoverStatus.textContent = "Checking the receipt with the payment provider…";
+          recoverStatus.className = "cx-form-status";
+          fetch("/api/onboarding/card/recover", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ reference: resolved, email: email }),
+          })
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
+            .then(function (res) {
+              var d = res.body || {};
+              if (!res.ok || !d.apiKey) {
+                recoverStatus.textContent = d.error || "No settled payment matches that reference and email.";
+                recoverStatus.className = "cx-form-status cx-status-err";
+                return;
+              }
+              showKey(d, "Payment verified — previous key replaced.");
+            })
+            .catch(function () {
+              recoverStatus.textContent = "Could not reach the recovery service. Try again shortly.";
+              recoverStatus.className = "cx-form-status cx-status-err";
+            })
+            .finally(function () { recoverSubmit.disabled = false; });
         });
+      }
 
       document.getElementById("claim-copy").addEventListener("click", function () {
         var field = document.getElementById("claim-key");
