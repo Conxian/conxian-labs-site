@@ -73,7 +73,7 @@
         <section class="section" id="plans" aria-labelledby="plans-title">
             <h2 id="plans-title">Plans</h2>
             <p class="section-intro">Start free and scale to managed or dedicated infrastructure. The monthly amounts below are design references from the service catalogue, not a live rate card: managed tiers are only purchasable once checkout and provisioning are configured, and metered usage is billed on top of the base. Where a managed tier is not yet purchasable, it is marked unavailable rather than accepting payment.</p>
-            <p class="section-note">The $200 figure is the managed base fee, not the Indie/Business subscription price. The gateway's Lightning rail quotes the subscription ladder in sats (<code>starter</code>, <code>indie</code>, <code>business</code>, <code>enterprise</code>) and the <a href="/console">console</a> shows the current plan list. The gateway sets the invoice amount; USD costs and BTC volatility are reviewed in the pricing policy. See <a href="/research#managed-tier-enablement">the activation gate</a>.</p>
+            <p class="section-note">The $200 figure is the managed base fee, not the Indie/Business subscription price. The gateway's Lightning pilot quotes the subscription ladder in sats when its backend is connected (<code>starter</code>, <code>indie</code>, <code>business</code>, <code>enterprise</code>) and the <a href="/console">console</a> shows the current plan list. Card checkout prices the configured plan; USD costs and BTC volatility are reviewed in the pricing policy. See <a href="/research#managed-tier-enablement">the activation gate</a>.</p>
             <div class="cx-pricing">
                 <div class="cx-tier">
                     <span class="cx-tier-name">Community</span>
@@ -151,7 +151,7 @@
                 <article class="payment-card">
                     <span class="status-pill status-metered">Live</span>
                     <h3>Lightning and hosted card subscription</h3>
-                    <p>Lightning and a hosted card checkout are the live rails for managed gateway subscriptions where configured. The gateway creates and verifies the invoice or Paystack transaction; the site never holds the payment, and card details are entered only on Paystack’s page.</p>
+                    <p>A hosted card checkout is the live rail for managed gateway subscriptions. A Lightning invoice rail is available when the gateway has a connected, funded Lightning backend; until then the console defaults to card and says so. The gateway verifies the Paystack transaction or invoice; the site never holds the payment, and card details are entered only on Paystack’s page.</p>
                 </article>
             </div>
         </section>
@@ -308,7 +308,7 @@
                                     <option value="enterprise">Enterprise</option>
                                 </select>
                                 <input id="managed-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" required>
-                                <button class="btn btn-primary" type="submit">Continue</button>
+                                <button class="btn btn-primary" type="submit">Continue to card checkout</button>
                             </div>
                             <p class="managed-purchase-status" data-managed-status role="status" aria-live="polite"></p>
                             <div class="managed-invoice" data-managed-invoice hidden>
@@ -612,7 +612,7 @@
                 </details>
                 <details class="faq-item">
                     <summary>What payment rail is live?</summary>
-                    <p>Lightning is the live rail for managed subscriptions and route-level settlement. The gateway issues and confirms the invoice; the site only relays it, so payment never passes through the site.</p>
+                    <p>Card checkout is the live rail for managed subscriptions. Lightning is a pilot for managed subscriptions and route-level settlement; it works only when the gateway has a connected, funded backend. The gateway confirms the Paystack transaction or invoice; the site only relays it, so payment never passes through the site.</p>
                 </details>
                 <details class="faq-item">
                     <summary>What support is included?</summary>
@@ -691,27 +691,23 @@
                     return;
                 }
                 var plan = planSelect ? planSelect.value : 'indie';
-                O.setDataState(status, '', 'Creating a Lightning invoice…');
-                O.subscribe({ plan: plan, email: email }).then(function (res) {
-                    if (res.ok && res.body.paymentRequest) {
-                        O.setDataState(status, 'ok', 'Invoice ready — pay it from any Lightning wallet.');
-                        activeInvoice = { plan: res.body.plan, invoiceId: res.body.invoiceId, email: email };
-                        O.renderInvoice({
-                            invoiceBox: invoiceBox,
-                            qr: invoiceBox && invoiceBox.querySelector('[data-invoice-qr]'),
-                            bolt11: invoiceBox && invoiceBox.querySelector('[data-invoice-bolt11]'),
-                            meta: invoiceBox && invoiceBox.querySelector('[data-invoice-meta]'),
-                            paymentRequest: res.body.paymentRequest, amountSats: res.body.amountSats,
-                            term: res.body.term, expiresAt: res.body.expiresAt, invoiceId: res.body.invoiceId
-                        });
-                        if (claimStatus) O.setDataState(claimStatus, '', '');
-                        if (keyBox) keyBox.hidden = true;
+                O.setDataState(status, '', 'Starting the hosted card checkout…');
+                O.startCard({ email: email, tenantId: 'web-' + Date.now().toString(36) }).then(function (res) {
+                    if (res.ok && res.body.authorizationUrl) {
+                        try {
+                            window.sessionStorage.setItem('cx_card_checkout', JSON.stringify({
+                                tenantId: res.body.tenantId,
+                                reference: res.body.reference,
+                                claimToken: res.body.claimToken || ''
+                            }));
+                        } catch (err) {}
+                        window.location.assign(res.body.authorizationUrl);
                         return;
                     }
-                    O.setDataState(status, 'error', res.body.next || res.body.error || 'Managed access is not available right now.');
-                    if (window.Logger) window.Logger.info('MANAGED_ONBOARDING', 'Managed tier unavailable', { status: res.status, code: res.body.code });
+                    O.setDataState(status, 'error', res.body.next || res.body.error || 'Card checkout is not available right now.');
+                    if (window.Logger) window.Logger.info('MANAGED_ONBOARDING', 'Card tier unavailable', { status: res.status, code: res.body.code });
                 }).catch(function () {
-                    O.setDataState(status, 'error', 'Could not reach onboarding. Please try again later.');
+                    O.setDataState(status, 'error', 'Could not reach the card rail. Please try again later.');
                 });
             });
         })();

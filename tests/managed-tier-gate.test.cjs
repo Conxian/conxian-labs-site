@@ -95,7 +95,8 @@ test("both settings configured makes the tier live on the Lightning rail", async
   assert.equal(body.availability, "available");
   // No static checkout URL: the invoice is created per request.
   assert.equal(body.checkoutUrl, null);
-  assert.equal(body.paymentRail, "lightning");
+  assert.equal(body.paymentRail, "card");
+  assert.deepEqual(body.paymentRails, ["card", "lightning-pilot"]);
   assert.equal(body.endpoint, "https://gateway.conxian.org/v1/managed");
   assert.deepEqual(body.plans, ["starter", "indie", "business", "enterprise"]);
   assert.deepEqual(body.qualificationRequired, ["payment", "entitlement"]);
