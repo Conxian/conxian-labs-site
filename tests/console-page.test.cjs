@@ -21,7 +21,7 @@ test("console checkout is wired to the real onboarding endpoints", () => {
     ]) {
         assert.ok(shared.includes(endpoint), `the shared onboarding client must call ${endpoint}`);
     }
-    assert.ok(!/onboarding\/card/i.test(shared), "the shared client must not call the card rail");
+    assert.ok(/onboarding\/card/i.test(shared), "the shared client must call the card rail");
 });
 
 test("console never fabricates a key, invoice, or raw card form", () => {
