@@ -97,6 +97,17 @@ function verify(token) {
   });
 }
 
+// An absent or malformed transient cookie is an unauthenticated caller, not a
+// reason to skip verification. Always run the signature check and turn any
+// failure into the same null result.
+function verifyTransient(token) {
+  try {
+    return verify(token);
+  } catch {
+    return null;
+  }
+}
+
 function readCookie(req, name) {
   const header = req.headers.cookie || "";
   for (const part of header.split(";")) {
@@ -189,10 +200,7 @@ async function callbackHandler(req, res, next) {
     if (!provider) {
       return res.status(404).json({ error: "This sign-in provider is not configured", code: "sso_not_configured" });
     }
-    const transientToken = readCookie(req, TRANSIENT_COOKIE);
-    const transient = typeof transientToken === "string" && transientToken.length > 0
-      ? verify(transientToken)
-      : null;
+    const transient = verifyTransient(readCookie(req, TRANSIENT_COOKIE));
     if (!transient || transient.kind !== "oidc" || transient.provider !== provider.id) {
       return res.status(400).send("Sign-in session expired or does not match this provider. Return to the account page and try again.");
     }
