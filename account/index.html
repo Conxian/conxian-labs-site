@@ -68,7 +68,7 @@
             <h2 class="cx-h2">Welcome back.</h2>
             <p class="cx-account-email" id="account-email"></p>
             <p class="cx-form-note" id="account-provider"></p>
-            <a class="cx-btn cx-btn--ghost" href="/auth/logout">Sign out</a>
+            <button class="cx-btn cx-btn--ghost" type="button" id="account-logout">Sign out</button>
             <hr style="border:0;border-top:1px solid var(--cx-line);margin:1.25rem 0">
             <h3>Subscription lookup</h3>
             <p class="cx-form-note">Paste the invoice ID from checkout to read the gateway’s live state. Key rotation and plan changes are gated by the gateway’s tenant key.</p>
@@ -116,6 +116,9 @@
           ssoButtons.appendChild(link);
         });
       }
+
+      var logout = document.getElementById("account-logout");
+      if (logout) logout.addEventListener("click", function () { window.location.href = "/auth/logout"; });
 
       fetch("/auth/providers").then(function (r) { return r.json(); }).then(function (d) {
         renderProviders(d && d.providers);

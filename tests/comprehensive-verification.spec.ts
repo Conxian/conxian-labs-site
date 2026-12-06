@@ -290,13 +290,15 @@ test.describe('Conxian Labs Comprehensive Site Verification', () => {
                 const mapRes = await fetch(`http://localhost:${port}/api/site-map`);
                 expect(mapRes.status).toBe(200);
                 const mapJson = await mapRes.json();
-                expect(mapJson.total).toBe(20);
+                expect(mapJson.total).toBe(22);
                 expect(mapJson.routes.some(r => r.route === "/commercial/pilot")).toBe(true);
                 expect(mapJson.routes.some(r => r.route === "/bos")).toBe(true);
                 expect(mapJson.routes.some(r => r.route === "/status")).toBe(true);
                 expect(mapJson.routes.some(r => r.route === "/get-started")).toBe(true);
                 expect(mapJson.routes.some(r => r.route === "/get-started/signup")).toBe(true);
                 expect(mapJson.routes.some(r => r.route === "/console")).toBe(true);
+                expect(mapJson.routes.some(r => r.route === "/account")).toBe(true);
+                expect(mapJson.routes.some(r => r.route === "/console/card-return")).toBe(true);
                 expect(mapJson.routes.some(r => r.route === "/changelog")).toBe(true);
 
                 s.close(resolve);
