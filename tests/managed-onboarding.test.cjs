@@ -235,6 +235,68 @@ test("a configured deployment relays a Paystack card checkout without claiming e
   }
 });
 
+test("card recovery relays the receipt reference and email without holding the key", async () => {
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  const postRecover = body => fetch(`${base}/api/onboarding/card/recover`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  const realFetch = global.fetch;
+  let seenBody = null;
+  global.fetch = async (url, opts) => {
+    if (String(url).includes("/api/v1/billing/paystack/recover")) {
+      seenBody = JSON.parse(opts.body);
+      return { ok: true, status: 200, json: async () => ({
+        tenant_id: "web-123", api_key: "cxn_agent_live_once", endpoint_url: "https://api.conxian-labs.com/api/v1/agent?tenant=web-123",
+      }) };
+    }
+    return realFetch(url, opts);
+  };
+  try {
+    const response = await postRecover({ reference: "cxcard_abc123", email: "buyer@example.invalid" });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const body = await response.json();
+    assert.equal(body.tenantId, "web-123");
+    assert.equal(body.apiKey, "cxn_agent_live_once");
+    assert.equal(seenBody.reference, "cxcard_abc123");
+    assert.equal(seenBody.email, "buyer@example.invalid");
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+test("card recovery maps an unverified receipt to a non-key answer", async () => {
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  const realFetch = global.fetch;
+  global.fetch = async (url, opts) => {
+    if (String(url).includes("/api/v1/billing/paystack/recover")) {
+      return { ok: false, status: 403, json: async () => ({ error: "mismatch" }) };
+    }
+    return realFetch(url, opts);
+  };
+  try {
+    const response = await fetch(`${base}/api/onboarding/card/recover`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reference: "cxcard_abc123", email: "buyer@example.invalid" }),
+    });
+    assert.equal(response.status, 403);
+    const body = await response.json();
+    assert.equal(body.code, "recovery_email_mismatch");
+    assert.equal(body.apiKey, undefined);
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+test("card recovery rejects a malformed reference before any provider call", async () => {
+  const response = await fetch(`${base}/api/onboarding/card/recover`, {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ reference: "x", email: "buyer@example.invalid" }),
+  });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).code, "invalid_recovery");
+});
+
 test("card checkout rejects an invalid email before any provider call", async () => {
   const response = await fetch(`${base}/api/onboarding/card`, {
     method: "POST", headers: { "content-type": "application/json" },
