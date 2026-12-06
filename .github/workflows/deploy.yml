@@ -51,16 +51,22 @@ jobs:
               ACTIVE) echo "deployment active"; exit 0 ;;
               ERROR) echo "deployment ended: ${phase}"; exit 1 ;;
               CANCELED|SUPERSEDED)
+                # App Platform cancels a pending deployment when a newer one is
+                # triggered (e.g. an out-of-band manual deploy). That is not a
+                # failure of this commit: production is governed by the newer
+                # deployment. Only pass when a newer deployment is active; a
+                # cancellation with no newer deployment is still a failure.
                 latest=$(curl -fsS \
                   -H "Authorization: Bearer ${DO_API_TOKEN}" \
                   "https://api.digitalocean.com/v2/apps/${DO_APP_ID}/deployments?per_page=1")
-                latest_id=$(printf '%s' "${latest}" | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
-                latest_phase=$(printf '%s' "${latest}" | grep -o '"phase":"[^"]*"' | head -1 | cut -d'"' -f4)
+                read -r latest_id latest_phase <<<"$(printf '%s' "${latest}" \
+                  | python3 -c 'import json,sys; d=json.load(sys.stdin)["deployments"][0]; print(d["id"], d["phase"])')"
+                echo "latest deployment ${latest_id} phase: ${latest_phase}"
                 if [ "${latest_id}" != "${DEPLOYMENT_ID}" ] && [ "${latest_phase}" = "ACTIVE" ]; then
-                  echo "deployment ${DEPLOYMENT_ID} ${phase}; newer deployment ${latest_id} is ACTIVE"
+                  echo "::notice::deployment ${DEPLOYMENT_ID} was ${phase} by newer active deployment ${latest_id}; production is governed by the newer deployment."
                   exit 0
                 fi
-                echo "deployment ended: ${phase}"; exit 1
+                echo "deployment ended: ${phase} with no newer active deployment"; exit 1
                 ;;
             esac
             sleep 10

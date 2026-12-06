@@ -23,10 +23,20 @@ jobs:
     steps:
       - name: Arm auto-merge on open Dependabot PRs targeting dev
         env:
-          GH_TOKEN: ${{ secrets.ORG_RECONCILE_PAT }}
+          RECONCILE_PAT: ${{ secrets.ORG_RECONCILE_PAT }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # Arming auto-merge only needs pull-requests: write, which the job
+          # token already has. Prefer the reconcile PAT when it is valid, but
+          # never fail the run because an org-level secret expired
+          # (conxian-labs-site#388).
+          if [ -n "${RECONCILE_PAT:-}" ] && GH_TOKEN="${RECONCILE_PAT}" gh auth status >/dev/null 2>&1; then
+            export GH_TOKEN="${RECONCILE_PAT}"
+          else
+            echo "::notice::ORG_RECONCILE_PAT is absent or invalid; using the job token to arm auto-merge."
+          fi
           gh pr list --repo "$REPO" --state open --author "app/dependabot" \
             --base dev --limit 100 --json number,labels \
             -q '.[] | select(any(.labels[]?; .name == "automerge")) | .number' | while read -r pr; do

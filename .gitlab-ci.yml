@@ -1,4 +1,6 @@
-# GitLab CI is the primary free build lane; GitHub Actions is billing-locked.
+# GitLab CI is an additional free build lane that runs the API suite. GitHub
+# Actions is the authoritative CI and is no longer billing-locked (verified
+# 2026-12-03); this lane is redundancy, not a substitute.
 stages: [test]
 default:
   interruptible: true

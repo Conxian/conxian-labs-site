@@ -177,11 +177,29 @@ jobs:
           fi
           echo "::notice::No merge conflict promoting ${SOURCE} -> ${TARGET}."
 
+      - name: Validate the promotion token
+        if: steps.details.outputs.skip != 'true'
+        id: token
+        env:
+          RECONCILE_PAT: ${{ secrets.ORG_RECONCILE_PAT }}
+        run: |
+          set -euo pipefail
+          # A promotion PR must trigger workflow runs, so it needs a token other
+          # than the job token. Validate the org secret once and report a clear,
+          # actionable message instead of a raw 401 deep in a later step
+          # (conxian-labs-site#388).
+          if [ -n "${RECONCILE_PAT:-}" ] && GH_TOKEN="${RECONCILE_PAT}" gh auth status >/dev/null 2>&1; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ORG_RECONCILE_PAT is absent or invalid. The immutable candidate ref will still be published; automatic PR creation and merge are skipped until the org secret is rotated (conxian-labs-site#388)."
+          fi
+
       - name: Detect exact existing candidate PR
         if: steps.details.outputs.skip != 'true'
         id: existing
         env:
-          GH_TOKEN: ${{ secrets.ORG_RECONCILE_PAT }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET: ${{ steps.branches.outputs.target }}
           PROMO_BRANCH: ${{ steps.details.outputs.promo_branch }}
         run: |
@@ -326,8 +344,13 @@ jobs:
           GH_TOKEN: ${{ secrets.ORG_RECONCILE_PAT }}
           TARGET: ${{ steps.branches.outputs.target }}
           PROMO_BRANCH: ${{ steps.details.outputs.promo_branch }}
+          SOURCE_SHA: ${{ steps.details.outputs.source_sha }}
         run: |
           set -euo pipefail
+          if [ "${{ steps.token.outputs.ok }}" != "true" ]; then
+            echo "::error::Cannot open the promotion PR: ORG_RECONCILE_PAT is absent or invalid (401). The immutable candidate ref ${PROMO_BRANCH} is published at ${SOURCE_SHA}. Rotate the org secret and re-run, or open a manual promotion PR from ${PROMO_BRANCH} to ${TARGET} using pr_body.md without rewriting the ref. See conxian-labs-site#388."
+            exit 1
+          fi
           if ! gh pr create \
             --repo "${{ github.repository }}" \
             --base "$TARGET" \
@@ -339,7 +362,7 @@ jobs:
           fi
 
       - name: Drive promotion PR to merge (auto-merge once checks green)
-        if: steps.details.outputs.skip != 'true'
+        if: steps.details.outputs.skip != 'true' && steps.token.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ secrets.ORG_RECONCILE_PAT }}
           SOURCE: ${{ steps.branches.outputs.source }}
