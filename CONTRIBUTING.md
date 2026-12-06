@@ -24,6 +24,13 @@ This repository contains the dynamic Node.js/Express web service and public poli
 4. Ensure the change does not introduce secrets, private keys, or privileged operational details.
 
 
+## Agent contributors
+
+Agent workspaces are ephemeral. Push every commit to `origin` and open or update
+a pull request in the same turn; do not leave local-only work. Start from the
+latest `origin/dev`, rebase before pushing, and re-sync after merges. Use
+`PERSONAL_ACCESS_TOKEN` if the integration token or session expires.
+
 ## Promotion and release controls
 
 - Feature, fix, documentation, and maintenance PRs target `dev`.
