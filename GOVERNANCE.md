@@ -27,8 +27,18 @@ If GitHub branch protection is configured to require CODEOWNER review, GitHub wi
 - Public-safe documentation may live in Git.
 - Strategic, legal, operational, and administrative material that is internal-only must remain in approved private systems and should not be committed to this repository.
 
+## Service management
+
+This repository applies the organization's ITIL (Version 5) aligned working
+framework in [`docs/operations/ITIL5_WORKING_FRAMEWORK.md`](./docs/operations/ITIL5_WORKING_FRAMEWORK.md).
+The canonical model, incident policy, SOP register and service registry live in
+the access-gated business repository. Public artifacts here are sanitized; security
+incidents use the private route in [`SECURITY.md`](./SECURITY.md).
+
 ## Policies
 
 - Contributing guidelines: [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 - Security policy: [`SECURITY.md`](./SECURITY.md)
+- Service catalogue: [`docs/operations/SERVICE_CATALOGUE.md`](./docs/operations/SERVICE_CATALOGUE.md)
+- Deploy and rollback runbook: [`docs/operations/SITE_DEPLOY_ROLLBACK_RUNBOOK.md`](./docs/operations/SITE_DEPLOY_ROLLBACK_RUNBOOK.md)
 - License: [`LICENSE`](./LICENSE) (MIT)
