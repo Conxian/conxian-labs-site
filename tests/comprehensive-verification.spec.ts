@@ -63,7 +63,7 @@ test.describe('Conxian Labs Comprehensive Site Verification', () => {
             ['Enclave SDK', '/sdk#integration-scope'],
             ['Conxius Wallet', '/enterprise#capabilities'],
             ['Nexus node', '/research#domains'],
-            ['Market engine', '/commercial#market'],
+            ['Market SDK', '/commercial#market'],
             ['Core library', '/docs#core'],
         ] as const;
 

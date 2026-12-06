@@ -140,6 +140,13 @@ p {
     margin-bottom: 32px;
 }
 
+.section-note {
+    margin: -20px 0 32px;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
 .detail-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -766,3 +773,25 @@ a, p, code, li, span, h1, h2, h3, h4 {
 }
 .managed-purchase-status[data-state="ok"] { color: var(--accent-dim); }
 .managed-purchase-status[data-state="error"] { color: #B00020; }
+
+/* Copy-paste request samples on the documentation surface. */
+.cx-codeblock {
+    margin: 0 0 16px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    color: var(--text-main);
+    background: var(--surface-low);
+    border: 1px solid var(--ghost-border);
+    border-radius: var(--radius);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.cx-codeblock code {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    white-space: inherit;
+}

@@ -82,6 +82,36 @@ test.describe('Primary navigation dropdowns', () => {
         }
     });
 
+    test('no destination is repeated across the primary menus', async ({ page }) => {
+        // Products, Solutions and Company previously repeated the same target
+        // (e.g. /sdk#integration-scope in Products and Developers, /commercial in
+        // Solutions and Company). A visitor should not see the same destination
+        // under two labels.
+        const hrefs = await page.locator('#cx-nav .cx-menu-item').evaluateAll(
+            els => els.map(el => (el as HTMLAnchorElement).getAttribute('href')),
+        );
+        const seen = new Set<string>();
+        const duplicates = hrefs.filter(href => {
+            if (!href) return false;
+            if (seen.has(href)) return true;
+            seen.add(href);
+            return false;
+        });
+        expect(duplicates, `repeated destinations: ${duplicates.join(', ')}`).toEqual([]);
+    });
+
+    test('footer columns do not repeat a destination', async ({ page }) => {
+        const cols = page.locator('#cx-footer .cx-foot-col');
+        const count = await cols.count();
+        expect(count).toBeGreaterThan(0);
+        for (let i = 0; i < count; i++) {
+            const hrefs = await cols.nth(i).locator('a').evaluateAll(
+                els => els.map(el => (el as HTMLAnchorElement).getAttribute('href')),
+            );
+            expect(new Set(hrefs).size, `footer column ${i} repeats a destination`).toBe(hrefs.length);
+        }
+    });
+
     test('the trailing menu anchors its panel to the right to stay on screen', async ({ page }) => {
         const last = page.locator('.cx-links > .cx-menu').last();
         const panel = last.locator('.cx-menu-panel');

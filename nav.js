@@ -50,17 +50,19 @@
 
   var DEVELOPERS = [
     ["/docs", "Documentation", "Architecture and integration guides"],
-    ["/sdk#integration-scope", "Enclave SDK", "Install and integrate"],
+    ["https://github.com/Conxian/conxian-labs-site/releases", "Releases", "Changelog and version history"],
     ["/get-started", "Quickstart", "Request access and provision"],
     ["/status", "Status", "Live service reachability"],
     ["https://github.com/Conxian", "GitHub", "Source and issues"],
   ];
 
+  // Solutions carries the use-case entry points. Company intentionally omits
+  // Commercial and Operators because those are already Solutions destinations;
+  // repeating an identical target under two menus made the IA look larger than
+  // it is.
   var COMPANY = [
     ["/about", "About", "Who builds and operates the stack"],
-    ["/commercial", "Commercial", "Buyer and executive brief"],
     ["/partners", "Partners", "Ecosystem collaborations"],
-    ["/operators", "Operators", "Node and infrastructure providers"],
     ["/research", "Research", "Cryptographic research surfaces"],
     ["/bos", "BOS", "Public-safe operating model"],
     ["/security", "Security", "Posture and disclosure"],
@@ -113,7 +115,7 @@
       '<div class="cx-mobile" id="cx-mobile" hidden>' +
       '<a href="' + PRODUCT_LINKS.gateway + '">Gateway</a><a href="' + PRODUCT_LINKS.sdk + '">Enclave SDK</a><a href="' + PRODUCT_LINKS.wallet + '">Wallet</a>' +
       '<a href="' + PRODUCT_LINKS.core + '">Core</a><a href="' + PRODUCT_LINKS.nexus + '">Nexus</a><a href="' + PRODUCT_LINKS.market + '">Market</a>' +
-      '<a href="/pricing">Pricing</a><a href="/status">Status</a>' +
+      '<a href="/docs">Documentation</a><a href="/pricing">Pricing</a><a href="/status">Status</a>' +
       '<a href="' + CONSOLE_PAGE + '">Console</a>' +
       '<a class="cx-mobile-cta" href="' + ACCESS_PAGE + '">Request access</a></div>';
 
@@ -284,9 +286,18 @@
       '<p class="cx-foot-legal">© 2026 CONXIAN LABS · Enterprise No. K2026884014</p>' +
       "</div>" +
       '<div class="cx-foot-cols">' +
-      col("Products", [["/docs", "Gateway"], ["/sdk", "Enclave SDK"], ["/enterprise", "Wallet"], ["/research", "Nexus"], ["/commercial", "Market"]]) +
-              col("Developers", [["/docs", "Documentation"], ["/status", "Status"], ["https://github.com/Conxian", "GitHub"], ["/console", "Console"]]) +
-      col("Company", [["/about", "About"], ["/pricing", "Pricing"], ["/partners", "Partners"], ["/operators", "Operators"], ["/research", "Research"]]) +
+      // Product destinations are derived from PRODUCT_LINKS so the footer cannot
+      // drift from the header. Market keeps /commercial because the buyer brief
+      // is the canonical surface (the #market anchor is a subsection).
+      col("Products", [
+        [PRODUCT_LINKS.gateway, "Gateway"],
+        [PRODUCT_LINKS.sdk, "Enclave SDK"],
+        [PRODUCT_LINKS.wallet, "Wallet"],
+        [PRODUCT_LINKS.nexus, "Nexus"],
+        ["/commercial", "Market"],
+      ]) +
+      col("Developers", [["/docs", "Documentation"], ["/get-started", "Quickstart"], ["/status", "Status"], ["/console", "Console"], ["https://github.com/Conxian", "GitHub"]]) +
+      col("Company", [["/about", "About"], ["/pricing", "Pricing"], ["/partners", "Partners"], ["/operators", "Operators"], ["/bos", "BOS"]]) +
       col("Legal", [["/privacy", "Privacy"], ["/terms", "Terms"], ["/security", "Security"]]) +
       "</div></div>";
   }

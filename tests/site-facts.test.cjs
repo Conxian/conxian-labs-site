@@ -241,3 +241,43 @@ test("public payment copy advertises only the live rail", () => {
         assert.ok(!/Paystack|Strike|awaiting verification/i.test(html), `${file} must not advertise a pending rail`);
     }
 });
+
+test("no public page or search entry calls Market an engine", () => {
+    // Market is a settlement and fee-model SDK under development, not a live
+    // runtime. The homepage card said "Market engine" while the catalogue and
+    // commercial brief said otherwise; the label must stay a library/SDK name.
+    const offenders = markup().filter(({ html }) => /Market engine/i.test(html));
+    assert.deepEqual(offenders.map(o => o.file), [], "Market must not be labelled an engine on a public page");
+    assert.ok(!/Market engine/i.test(read("search.js")), "the search index must not label Market an engine");
+});
+
+test("no public page presents a 503 as a business-state answer", () => {
+    // DigitalOcean App Platform rewrites an upstream 503 into its own HTML 504
+    // page, so "unavailable" answers are HTTP 200 with availability:"unavailable".
+    // The research page still documented the retired 503 contract.
+    const offenders = markup().filter(({ html }) => /HTTP 503/.test(html));
+    assert.deepEqual(offenders.map(o => o.file), [], "a business-state answer must not be documented as 503");
+    const research = read("research/index.html");
+    assert.match(research, /HTTP 200/, "research must document the 200 unavailable answer");
+    assert.match(research, /subscription_unavailable/, "research must keep the machine-readable code");
+});
+
+test("self-serve plan ids match the server's managed plan catalogue", () => {
+    // The gateway rejects a plan it does not list. The pages must not offer one
+    // the server cannot relay, and the server must stay the single source.
+    const server = read("server.js");
+    const block = server.match(/const MANAGED_PLANS = \{([\s\S]*?)\};/);
+    assert.ok(block, "server.js must declare MANAGED_PLANS");
+    const planIds = new Set([...block[1].matchAll(/(\w+):\s*\d+/g)].map(m => m[1]));
+    assert.deepEqual([...planIds].sort(), ["business", "enterprise", "indie", "starter"]);
+    for (const file of ["get-started/index.html", "console/index.html", "pricing/index.html"]) {
+        const html = read(file);
+        const values = new Set(
+            [...html.matchAll(/<option value="([a-z]+)"|<input[^>]*type="radio"[^>]*value="([a-z]+)"/g)]
+                .map(m => m[1] || m[2])
+        );
+        for (const value of values) {
+            assert.ok(planIds.has(value), `${file} offers plan "${value}" that the gateway does not list`);
+        }
+    }
+});

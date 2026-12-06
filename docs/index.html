@@ -48,6 +48,48 @@
             </div>
         </section>
 
+        <section class="section" id="quickstart">
+            <h2>Send your first request</h2>
+            <p class="section-intro">The public site APIs are unauthenticated and safe to probe. Each call below returns the same measured state the site renders, so you can verify a claim before you build on it. These are read-only discovery endpoints; the managed gateway surface is separate and requires a key.</p>
+            <div class="detail-grid">
+                <article class="detail-card">
+                    <h3>1. Read the estate status</h3>
+                    <pre class="cx-codeblock"><code>curl -s https://www.conxian-labs.com/api/status | jq</code></pre>
+                    <p>Returns the probed runtimes, the unprobed catalogue, and the measured DNS state of every advertised host.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>2. Check the service catalogue</h3>
+                    <pre class="cx-codeblock"><code>curl -s https://www.conxian-labs.com/api/services | jq</code></pre>
+                    <p>Shows each surface's lifecycle and whether it is a probed runtime or a catalogued library.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>3. Read managed-tier availability</h3>
+                    <pre class="cx-codeblock"><code>curl -s https://www.conxian-labs.com/api/pricing/managed | jq</code></pre>
+                    <p>Reports the packaging state. An unavailable tier is a <code>200</code> business answer, not an error.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" id="api-reference">
+            <h2>Public API reference</h2>
+            <p class="section-intro">Five read-only endpoints expose the site's own measured state. They are the machine-readable counterpart to the pages, and they never claim more than the probe returned.</p>
+            <div class="pricing-table-scroll">
+                <table class="pricing-table">
+                    <caption>Unauthenticated read endpoints on www.conxian-labs.com</caption>
+                    <thead>
+                        <tr><th scope="col">Endpoint</th><th scope="col">Returns</th><th scope="col">Use it for</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>GET /api/health</code></td><td>Liveness and dependency verification</td><td>Host health. It reports <code>unverified</code> until dependencies are confirmed.</td></tr>
+                        <tr><td><code>GET /api/status</code></td><td>Probed runtimes, catalogue, and measured routes</td><td>Reachability without an SLA claim.</td></tr>
+                        <tr><td><code>GET /api/services</code></td><td>Service catalogue and lifecycle</td><td>Separating commissioned runtimes from catalogued libraries.</td></tr>
+                        <tr><td><code>GET /api/site-map</code></td><td>Every public route</td><td>Discovery of the public surface.</td></tr>
+                        <tr><td><code>GET /api/pricing/managed</code></td><td>Managed-tier packaging state</td><td>Checking availability before checkout.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <section class="section">
             <h2 id="gateway">Architecture & Integration Specifications</h2>
             <div class="detail-grid">
@@ -87,6 +129,7 @@
             <div class="inline-list">
                 <li><a href="/research">Research Papers:</a> Deep dive into the cryptographic theories and settlement-protocol research direction.</li>
                 <li><a href="https://github.com/Conxian">GitHub Examples:</a> Fork-ready sample applications and integration harnesses.</li>
+                <li><a href="https://github.com/Conxian/conxian-labs-site/releases">Releases &amp; Changelog:</a> Version history for this public site.</li>
                 <li><a href="/commercial">Commercial Brief:</a> Understand the core public surfaces, current boundaries, and buyer entry paths.</li>
                 <li><a href="/commercial/pilot">Scoped Pilot:</a> Review inputs, success criteria, evidence checkpoints, and exit paths.</li>
                 <li><a href="/pricing">Packaging Guidance:</a> Understand the boundary between open-source and scoped services.</li>

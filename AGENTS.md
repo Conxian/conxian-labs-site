@@ -65,11 +65,11 @@ targeted Playwright specs.
 ## Architecture
 - **Server:** Express.js (Node.js) — dynamic web service with static file serving
 - **Templates:** HTML5/CSS3/Vanilla JS — server-side routing, client-side interactivity
-- **Homepage** (`index.html`): Purged Tailwind CSS (13.9KB, no CDN)
-- **Sub-pages** (17 pages under route directories): shared `package-page.css`
+- **Homepage** (`index.html`): Purged Tailwind CSS (6.8KB, no CDN)
+- **Sub-pages** (18 pages under route directories): shared `package-page.css`
 - **Standalone pages** (`404.html`): own design with shared tokens from `css/common.css`
 - **Shared logging:** `logger.js` (IIFE singleton)
-- **Fonts:** Self-hosted JetBrains Mono in `fonts/` (676K, 6 weights) — no Google Fonts CDN
+- **Fonts:** Self-hosted JetBrains Mono in `fonts/` (660K, 6 weights) — no Google Fonts CDN
 - **Shared CSS:** `css/common.css` — design tokens, body reset, logo, utility classes
 - **Icons:** `icons.js` — inline SVG replacements (no Material Symbols CDN). Any icon used in markup MUST be defined here or it renders as literal text. `tests/icon-map.test.cjs` enforces this.
 - **Navigation** (`nav.js`): renders the header, footer, and mobile menu at runtime on every page. Desktop dropdowns use hover intent — a ~60ms open delay, a ~220ms close grace, and a CSS bridge (`.cx-menu-panel::before`) spanning the trigger-to-panel gap, so the menu stays open while the pointer travels into it. A hover-opened menu is pinned by a click (the click does not toggle it shut); a second click closes it. `ArrowDown`/`ArrowUp`/`Escape`/`Tab` are handled. `tests/nav-dropdown.spec.ts` covers all of this.
@@ -100,7 +100,7 @@ Every page loads `css/site.css`; add a new colour there, never inline.
 - **Border radius:** 4px (sharp institutional)
 - **Logos:** black background, grayscale + brightness filter
 
-## Page Inventory (18 routes)
+## Page Inventory (19 routes)
 Every page renders the shared header (`#cx-nav`) and footer (`#cx-footer`) via
 `nav.js`; the "Nav?" column marks whether the page also appears in the primary
 desktop menus.
@@ -124,6 +124,7 @@ desktop menus.
 | `/bos` | `bos/index.html` | ✅ |
 | `/status` | `status/index.html` | ✅ (via Developers) |
 | `/get-started` | `get-started/index.html` | ✅ (via Developers) |
+| `/get-started/signup` | `get-started/signup/index.html` | — (linked from Get Started) |
 | `/console` | `console/index.html` | ✅ (direct link) |
 | `/404.html` | `404.html` | — |
 
