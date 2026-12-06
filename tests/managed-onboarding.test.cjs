@@ -170,7 +170,8 @@ test("a fully configured deployment relays a Lightning invoice without claiming 
   const pricing = await (await fetch(`${base}/api/pricing/managed`)).json();
   assert.equal(pricing.productionSupported, true);
   assert.equal(pricing.availability, "available");
-  assert.equal(pricing.paymentRail, "lightning");
+  assert.equal(pricing.paymentRail, "card");
+  assert.deepEqual(pricing.paymentRails, ["card", "lightning-pilot"]);
   assert.equal(pricing.checkoutUrl, null);
 
   const realFetch = global.fetch;

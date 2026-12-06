@@ -854,11 +854,11 @@ function managedTierView() {
     // stays coming-soon.
     features: sellable ? ["managed-gateway-endpoint", "settlement-ops", "rwa-verification"] : [],
     comingSoon: ["metered-relay"],
-    // The checkout is the gateway's Lightning invoice rail, not a hosted MoR
-    // URL. No static checkout URL is advertised; the invoice is created per
-    // request and is single-use.
+    // Card checkout is hosted by Paystack and starts per request. The Lightning
+    // invoice rail is a pilot that only works with a connected, funded backend.
     checkoutUrl: null,
-    paymentRail: sellable ? "lightning" : null,
+    paymentRail: sellable ? "card" : null,
+    paymentRails: sellable ? ["card", "lightning-pilot"] : [],
     plans: sellable ? Object.keys(MANAGED_PLANS) : [],
     x402PaymentPointer: null,
     qualificationRequired: sellable ? ["payment", "entitlement"] : ["payment", "entitlement", "runtime-provisioning"],

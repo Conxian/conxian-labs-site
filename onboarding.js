@@ -69,6 +69,10 @@
     return postJson("/api/onboarding/subscribe", { tier: "managed", plan: opts.plan, email: opts.email });
   }
 
+  function startCard(opts) {
+    return postJson("/api/onboarding/card", { tier: "managed", email: opts.email, tenant_id: opts.tenantId });
+  }
+
   function verify(active) {
     return postJson("/api/onboarding/verify", active);
   }
@@ -119,6 +123,7 @@
     getJson: getJson,
     renderInvoice: renderInvoice,
     subscribe: subscribe,
+    startCard: startCard,
     verify: verify,
     lookup: lookup,
     claim: claim,
