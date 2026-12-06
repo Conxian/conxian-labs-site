@@ -44,9 +44,22 @@ test("the retired 'Conclave SDK' name is not used as a public product label", ()
 });
 
 test("the homepage repository count matches the live public org repo count", () => {
-    // 11 public repos in the Conxian org (GET /orgs/Conxian/repos?type=public, 2026-11-30).
-    // The org total is 14: 11 public + 3 private, of which conxian.github.io is archived.
-    assert.match(read("index.html"), /cx-trust-num">11<\/span><span class="cx-trust-label">Public repositories/);
+    // 12 public repos in the Conxian org (GET /orgs/Conxian/repos?type=public, 2026-12-03).
+    // The org total is 15: 12 public + 3 private. This count drifted once already:
+    // it read 11 while the org had 12, because governance-provider was added after
+    // the previous measurement. Re-measure the endpoint before changing this pin.
+    assert.match(read("index.html"), /cx-trust-num">12<\/span><span class="cx-trust-label">Public repositories/);
+});
+
+test("README does not present Render as the production host or Market as an engine", () => {
+    // The README still named Render as the authoritative production host and
+    // described market/bos as "Engine"s after AGENTS.md had recorded Render as
+    // retired and the page copy had dropped the engine framing.
+    const readme = read("README.md");
+    assert.ok(!/Authoritative production host\*\*:\s*Render/i.test(readme), "Render is retired; DigitalOcean App Platform is the host");
+    assert.ok(!/Liquidity Engine/.test(readme), "README must not call Market a liquidity engine");
+    assert.ok(!/Execution Engine/.test(readme), "README must not call BOS an execution engine");
+    assert.ok(!/Live BaaP service pillar directory/.test(readme), "the catalogue reports unverified, not live");
 });
 
 test("render.yaml documents the Lightning rail, not a retired Merchant-of-Record key", () => {
@@ -157,6 +170,25 @@ test("no page prints the retired 80/10/10 yield split", () => {
     assert.ok(read("pricing/index.html").includes("ADR-007"), "pricing must state the current fee model");
 });
 
+test("no machine-readable surface calls Market a live settlement engine", () => {
+    // The markup and README checks below missed the API: /api/services shipped
+    // "Conxian Market Settlement Engine" / "Nakamoto-Ready Liquidity Engine"
+    // long after the page copy was corrected, because the ban only scanned
+    // index.html and README.md. Any surface an agent can read is in scope.
+    const server = read("server.js");
+    assert.ok(!/Market Settlement Engine/.test(server), "server.js must not label Market a settlement engine");
+    assert.ok(!/Liquidity Engine/.test(server), "server.js must not label Market a liquidity engine");
+    assert.match(server, /Market Settlement & Fee-Model SDK/, "the catalogue must use the canonical Market name");
+});
+
+test("no endpoint asserts an active status for an uncommissioned runtime", () => {
+    // /api/services reported status:"active" for bos/gateway/nexus while
+    // /api/status reported the same three as uncommissioned. Commissioning is
+    // the single source of truth and must not be restated as a literal.
+    const server = read("server.js");
+    assert.ok(!/status:\s*"active"/.test(server), "no endpoint may hardcode status:\"active\"");
+});
+
 test("the search index does not call Market a live settlement engine", () => {
     // The commercial brief states Market settlement/execution is "not yet live";
     // the search entry must not contradict that with an "engine" claim.
@@ -192,3 +224,20 @@ test("anchoring uses the two-family stacks-burn/bitcoin-l1 model, not a single L
     assert.ok(!/Bitcoin L1 Native/i.test(html), "research must not reduce anchoring to a single 'Bitcoin L1 Native' family");
 });
 
+
+test("public boundary copy states non-custodial software provider, not CASP/VASP", () => {
+    const llms = read("llms.txt");
+    assert.match(llms, /non-custodial software infrastructure provider/i);
+    assert.match(llms, /does not custody funds/i);
+    assert.match(llms, /CASP|VASP/);
+    const terms = read("terms/index.html");
+    assert.match(terms, /not a licensed crypto asset service provider/i);
+    assert.match(terms, /does not custody fiat or crypto assets/i);
+});
+
+test("public payment copy advertises only the live rail", () => {
+    for (const file of ["console/index.html", "pricing/index.html", "research/index.html"]) {
+        const html = read(file);
+        assert.ok(!/Paystack|Strike|awaiting verification/i.test(html), `${file} must not advertise a pending rail`);
+    }
+});

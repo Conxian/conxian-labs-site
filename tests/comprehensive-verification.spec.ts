@@ -262,7 +262,10 @@ test.describe('Conxian Labs Comprehensive Site Verification', () => {
                 const healthRes = await fetch(`http://localhost:${port}/api/health`);
                 expect(healthRes.status).toBe(200);
                 const healthJson = await healthRes.json();
-                expect(healthJson.status).toBe("healthy");
+                // status is derived from dependency verification: it must not
+                // read healthy while dependencies are unverified (#358).
+                expect(healthJson.status).toBe("unverified");
+                expect(healthJson.liveness).toBe("alive");
                 expect(healthJson.service).toBe("conxian-labs-site");
                 // The provider is reported only when the host states it. Asserting
                 // "Render" here pinned a false claim: this process runs on

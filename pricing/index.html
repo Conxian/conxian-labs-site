@@ -133,9 +133,9 @@
                     <p>Institutional message and settlement domains, private deployments, admin surfaces, compliance or support terms, and any availability commitment are scoped by contract or invoice.</p>
                 </article>
                 <article class="payment-card">
-                    <span class="status-pill status-optional">Optional convenience</span>
-                    <h3>Stripe is not the native rail</h3>
-                    <p>Stripe may be offered as an optional convenience for approved top-ups or subscriptions when a specific engagement supports it. It is not the core native rail for route-level protocol settlement and is not a general availability claim.</p>
+                    <span class="status-pill status-metered">Live</span>
+                    <h3>Lightning subscription</h3>
+                    <p>Lightning is the live rail for managed gateway subscriptions. The gateway creates and verifies the invoice; the site relays it and never holds the payment.</p>
                 </article>
             </div>
         </section>
@@ -274,9 +274,9 @@
                             <span class="package-code">Managed subscription + x402 usage</span>
                         </div>
                         <h4>Managed tier</h4>
-                        <p>Instant high-throughput endpoint provisioning with pre-configured TEE attestation verification, multi-tenant API keys, and rate limiting.</p>
+                        <p>High-throughput endpoint provisioning with pre-configured TEE attestation verification, multi-tenant API keys, and rate limiting.</p>
                         <ul class="feature-list">
-                            <li>Instant endpoint provisioning</li>
+                            <li>Endpoint provisioning</li>
                             <li>TEE/Nitro attestation verification</li>
                             <li>Managed API keys + per-tenant rate limiting</li>
                         </ul>
@@ -595,8 +595,8 @@
                     <p>Yes, enterprise scope can be priced and invoiced under a written contract. The contract should define the deployment, routes, support, security or compliance scope, and any availability commitment rather than relying on a generic public rate.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>Is Stripe the payment rail?</summary>
-                    <p>Stripe is only an optional convenience for approved top-ups or subscriptions when a specific engagement supports it. It is not the core native rail for route-level protocol settlement, and current availability is not implied.</p>
+                    <summary>What payment rail is live?</summary>
+                    <p>Lightning is the live rail for managed subscriptions and route-level settlement. The gateway creates and verifies the invoice; the site relays it and never holds the payment.</p>
                 </details>
                 <details class="faq-item">
                     <summary>What support is included?</summary>
@@ -642,111 +642,61 @@
     </main>
 
     <footer id="cx-footer"></footer>
+    <script src="../onboarding.js"></script>
     <script>
         Logger.info("PAGE_LOAD", "Route accessed", { path: window.location.pathname });
 
         (function () {
-            const form = document.querySelector('[data-managed-purchase]');
+            var O = window.Onboarding;
+            var form = document.querySelector('[data-managed-purchase]');
             if (!form) return;
-            const status = form.querySelector('[data-managed-status]');
-            const input = form.querySelector('input[name="email"]');
-            const planSelect = form.querySelector('select[name="plan"]');
-            const invoiceBox = document.querySelector('[data-managed-invoice]');
-            const claimBtn = document.querySelector('[data-managed-claim]');
-            const claimStatus = document.querySelector('[data-claim-status]');
-            const keyBox = document.querySelector('[data-managed-key]');
-            let activeInvoice = null;
+            var status = form.querySelector('[data-managed-status]');
+            var input = form.querySelector('input[name="email"]');
+            var planSelect = form.querySelector('select[name="plan"]');
+            var invoiceBox = document.querySelector('[data-managed-invoice]');
+            var claimBtn = document.querySelector('[data-managed-claim]');
+            var claimStatus = document.querySelector('[data-claim-status]');
+            var keyBox = document.querySelector('[data-managed-key]');
+            var activeInvoice = null;
 
-            function showInvoice(body) {
-                if (!invoiceBox) return;
-                invoiceBox.hidden = false;
-                activeInvoice = { plan: body.plan, invoiceId: body.invoiceId, email: (input.value || '').trim() };
-                const qr = invoiceBox.querySelector('[data-invoice-qr]');
-                const bolt11 = invoiceBox.querySelector('[data-invoice-bolt11]');
-                const meta = invoiceBox.querySelector('[data-invoice-meta]');
-                if (qr) {
-                    // Render the BOLT11 invoice locally as a data: URI so the
-                    // payment request never leaves the browser (no third-party
-                    // QR service) and the CSP stays img-src 'self' data:.
-                    try {
-                        const code = qrcode(0, 'M');
-                        code.addData(body.paymentRequest);
-                        code.make();
-                        qr.src = code.createDataURL(4, 8);
-                    } catch (err) {
-                        qr.removeAttribute('src');
-                        Logger.warn('PRICING', 'invoice QR render failed', { error: String(err) });
-                    }
-                }
-                if (bolt11) bolt11.value = body.paymentRequest;
-                if (meta) {
-                    meta.textContent = body.amountSats + ' sats · ' + body.term +
-                        ' · expires ' + new Date(body.expiresAt * 1000).toLocaleTimeString();
-                }
-                if (claimStatus) claimStatus.textContent = '';
-                if (keyBox) keyBox.hidden = true;
-            }
+            if (claimBtn) claimBtn.addEventListener('click', function () {
+                O.claim({
+                    active: activeInvoice, claimStatus: claimStatus, keyBox: keyBox,
+                    apiKeyInput: document.querySelector('[data-claim-apikey]'),
+                    setStatus: O.setDataState
+                });
+            });
 
-            async function claim() {
-                if (!activeInvoice) return;
-                claimStatus.dataset.state = '';
-                claimStatus.textContent = 'Checking settlement…';
-                try {
-                    const res = await fetch('/api/onboarding/verify', {
-                        method: 'POST',
-                        headers: { 'content-type': 'application/json' },
-                        body: JSON.stringify(activeInvoice)
-                    });
-                    const body = await res.json();
-                    if (res.ok && body.apiKey) {
-                        claimStatus.dataset.state = 'ok';
-                        claimStatus.textContent = 'Key issued — store it now, it is shown once.';
-                        const keyInput = document.querySelector('[data-claim-apikey]');
-                        if (keyInput) keyInput.value = body.apiKey;
-                        if (keyBox) keyBox.hidden = false;
-                        return;
-                    }
-                    claimStatus.dataset.state = 'error';
-                    claimStatus.textContent = body.next || body.error || 'The payment is not settled yet.';
-                } catch (err) {
-                    claimStatus.dataset.state = 'error';
-                    claimStatus.textContent = 'Could not reach the billing rail. Try again shortly.';
-                }
-            }
-
-            if (claimBtn) claimBtn.addEventListener('click', claim);
-
-            form.addEventListener('submit', async (event) => {
+            form.addEventListener('submit', function (event) {
                 event.preventDefault();
-                const email = (input.value || '').trim();
-                if (!email || !email.includes('@')) {
-                    status.dataset.state = 'error';
-                    status.textContent = 'Enter a valid email address to continue.';
+                var email = O.validEmail(input && input.value);
+                if (!email) {
+                    O.setDataState(status, 'error', 'Enter a valid email address to continue.');
                     return;
                 }
-                const plan = planSelect ? planSelect.value : 'indie';
-                status.dataset.state = '';
-                status.textContent = 'Creating a Lightning invoice…';
-                try {
-                    const res = await fetch('/api/onboarding/subscribe', {
-                        method: 'POST',
-                        headers: { 'content-type': 'application/json' },
-                        body: JSON.stringify({ tier: 'managed', plan, email })
-                    });
-                    const body = await res.json();
-                    if (res.ok && body.paymentRequest) {
-                        status.dataset.state = 'ok';
-                        status.textContent = 'Invoice ready — pay it from any Lightning wallet.';
-                        showInvoice(body);
+                var plan = planSelect ? planSelect.value : 'indie';
+                O.setDataState(status, '', 'Creating a Lightning invoice…');
+                O.subscribe({ plan: plan, email: email }).then(function (res) {
+                    if (res.ok && res.body.paymentRequest) {
+                        O.setDataState(status, 'ok', 'Invoice ready — pay it from any Lightning wallet.');
+                        activeInvoice = { plan: res.body.plan, invoiceId: res.body.invoiceId, email: email };
+                        O.renderInvoice({
+                            invoiceBox: invoiceBox,
+                            qr: invoiceBox && invoiceBox.querySelector('[data-invoice-qr]'),
+                            bolt11: invoiceBox && invoiceBox.querySelector('[data-invoice-bolt11]'),
+                            meta: invoiceBox && invoiceBox.querySelector('[data-invoice-meta]'),
+                            paymentRequest: res.body.paymentRequest, amountSats: res.body.amountSats,
+                            term: res.body.term, expiresAt: res.body.expiresAt, invoiceId: res.body.invoiceId
+                        });
+                        if (claimStatus) O.setDataState(claimStatus, '', '');
+                        if (keyBox) keyBox.hidden = true;
                         return;
                     }
-                    status.dataset.state = 'error';
-                    status.textContent = body.next || body.error || 'Managed access is not available right now.';
-                    if (window.Logger) window.Logger.info('MANAGED_ONBOARDING', 'Managed tier unavailable', { status: res.status, code: body.code });
-                } catch (err) {
-                    status.dataset.state = 'error';
-                    status.textContent = 'Could not reach onboarding. Please try again later.';
-                }
+                    O.setDataState(status, 'error', res.body.next || res.body.error || 'Managed access is not available right now.');
+                    if (window.Logger) window.Logger.info('MANAGED_ONBOARDING', 'Managed tier unavailable', { status: res.status, code: res.body.code });
+                }).catch(function () {
+                    O.setDataState(status, 'error', 'Could not reach onboarding. Please try again later.');
+                });
             });
         })();
     </script>

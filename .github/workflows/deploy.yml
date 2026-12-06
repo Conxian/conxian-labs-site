@@ -61,7 +61,12 @@ jobs:
           body=$(curl -fsS --max-time 20 https://www.conxian-labs.com/api/health) || {
             echo "live /api/health did not answer"; exit 1; }
           echo "$body"
-          echo "$body" | grep -q '"status":"healthy"' || { echo "status is not healthy"; exit 1; }
+          echo "$body" | grep -q '"liveness":"alive"' || { echo "web process is not alive"; exit 1; }
+          # A deploy proves the process came up, not that its dependencies are
+          # reachable. Assert it does not claim readiness it cannot verify
+          # (conxian-labs-site#358).
+          if echo "$body" | grep -q '"status":"healthy"'; then
+            echo "health claims healthy while dependencies are unverified"; exit 1; fi
           if echo "$body" | grep -q '"provider":"Render"'; then
             echo "the site reports Render while running on App Platform"; exit 1; fi
           echo "live surface answered and does not misreport its host"

@@ -1,20 +1,22 @@
 @import url('fonts/fonts.css');
 @import url('css/common.css');
 
+/* Palette literals live in css/site.css (`--cx-*`); these are the page-scoped
+ * names this stylesheet was written against, aliased rather than duplicated. */
 :root {
-    --bg: #FDFBF7;
-    --accent: #C25E00;
-    --accent-dim: #944600;
-    --primary: #2E403B;
-    --surface: #FFFFFF;
-    --surface-low: #F6F3F2;
-    --surface-mid: #F0EDEC;
-    --surface-highest: #E5E2E1;
-    --text-main: #121212;
-    --text-dim: #555555;
-    --grid-line: rgba(194, 94, 0, 0.03);
-    --ghost-border: rgba(221, 193, 178, 0.15);
-    --radius: 4px;
+    --bg: var(--cx-bg);
+    --accent: var(--cx-accent);
+    --accent-dim: var(--cx-accent-dim);
+    --primary: var(--cx-primary);
+    --surface: var(--cx-surface);
+    --surface-low: var(--cx-surface-low);
+    --surface-mid: var(--cx-surface-mid);
+    --surface-highest: var(--cx-surface-highest);
+    --text-main: var(--cx-ink);
+    --text-dim: var(--cx-dim);
+    --grid-line: var(--cx-grid-line);
+    --ghost-border: var(--cx-ghost-border);
+    --radius: var(--cx-radius);
 }
 
 * {
@@ -33,49 +35,6 @@ body {
         linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
     background-size: 40px 40px;
     -webkit-font-smoothing: antialiased;
-}
-
-.search-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-right: 1rem;
-    position: relative;
-}
-
-.search-bar input {
-    background: var(--surface-low);
-    border: 1px solid var(--ghost-border);
-    border-radius: 999px;
-    padding: 0.5rem 1.2rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--text-main);
-    width: 200px;
-    outline: none;
-    transition: all 0.2s ease;
-}
-
-.search-bar input:focus {
-    border-color: var(--accent);
-    background: var(--surface);
-    width: 240px;
-}
-
-.search-results {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--surface);
-    border: 1px solid var(--ghost-border);
-    border-radius: 4px;
-    margin-top: 0.5rem;
-    max-height: 320px;
-    overflow-y: auto;
-    z-index: 100;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
 }
 
 a:focus-visible,

@@ -21,6 +21,20 @@ test("/llms.txt is served as text/plain and is non-empty", async () => {
   const body = await res.text();
   assert.ok(body.includes("# Conxian Labs"));
   assert.ok(body.includes("https://www.conxian-labs.com/api/status"));
+  assert.ok(body.includes("## Regulatory status"), "llms.txt must state the regulatory boundary");
+  assert.ok(body.includes("agent-card.json"), "llms.txt must point agents at the agent card");
+});
+
+test("/.well-known/agent-card.json is valid JSON with a non-custodial boundary", async () => {
+  const res = await fetch(base + "/.well-known/agent-card.json");
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /application\/json/);
+  const card = await res.json();
+  assert.equal(card.name, "Conxian Labs");
+  assert.ok(Array.isArray(card.skills) && card.skills.length >= 1);
+  assert.equal(card.regulatory.status, "non-custodial-software-vendor");
+  assert.equal(card.regulatory.custody, "none");
+  assert.match(card.regulatory.statement, /not a Crypto Asset Service Provider/);
 });
 
 test("/.well-known/security.txt is served as text/plain with a Contact field", async () => {

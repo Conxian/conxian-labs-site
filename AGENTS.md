@@ -1,5 +1,35 @@
 # Conxian Labs Site — Development Context
 
+## Read first (before changing anything)
+
+1. This file and the repo skills in `.agents/skills/` (`conxian-design-system`,
+   `conxian-nav-and-search`, `conxian-status-truth`, `conxian-evidence-claims`).
+2. `CONTRIBUTING.md` — Ivory Foundation, JetBrains Mono, WCAG AAA, and the
+   feature → `dev` → `staged` → `main` promotion rules.
+3. `README.md` — deployment posture and the `conxian.org` / `conxian-labs.com`
+   domain boundary.
+4. `docs/operations/ITIL5_WORKING_FRAMEWORK.md` — service scope, change types,
+   incident/problem/service-request routes, and the evidence boundary. Use the
+   ITIL issue templates and record change type, risk, rollback and verification
+   in the PR.
+5. The page inventory below, then the tests that cover the surface you touch.
+6. `onboarding.js` is the single implementation of the Lightning invoice →
+   verify → lookup flow used by `/console`, `/get-started` and `/pricing`.
+   Change it there, not in the page scripts; `tests/self-serve.test.cjs` fails
+   if a page re-implements the flow.
+
+Do not infer a page's state from a green homepage: run `npm run test:api` and the
+targeted Playwright specs.
+
+## Operating model (ITIL5)
+
+- Use `.github/ISSUE_TEMPLATE/{incident,problem,change,service_request,improvement,risk}.yml`
+  for the matching work type.
+- Every PR records change type, service impact, risk, rollback and verification.
+- The canonical model and restricted records live in the access-gated business
+  repository. Do not paste restricted material into a public issue; security
+  issues use `SECURITY.md`.
+
 ## Build & Test
 - **Install:** `npm install`
 - **Dev server:** `npm start` (Express on port 3000)
@@ -36,7 +66,7 @@
 - **Server:** Express.js (Node.js) — dynamic web service with static file serving
 - **Templates:** HTML5/CSS3/Vanilla JS — server-side routing, client-side interactivity
 - **Homepage** (`index.html`): Purged Tailwind CSS (13.9KB, no CDN)
-- **Sub-pages** (12 pages under route directories): shared `package-page.css`
+- **Sub-pages** (17 pages under route directories): shared `package-page.css`
 - **Standalone pages** (`404.html`): own design with shared tokens from `css/common.css`
 - **Shared logging:** `logger.js` (IIFE singleton)
 - **Fonts:** Self-hosted JetBrains Mono in `fonts/` (676K, 6 weights) — no Google Fonts CDN
@@ -46,10 +76,21 @@
 - **Search** (`search.js`): hand-maintained client-side index. Every `url` must resolve to a real file and every `#anchor` to a real `id`; `tests/search-index.test.cjs` enforces both.
 - **Status probes** (`server.js` → `/api/status`): probed services may cold-start, so each is probed up to `PROBE_ATTEMPTS` (3) times within `PROBE_TOTAL_BUDGET_MS` (60s). Only transport failures/timeouts are retried; an HTTP error status is an honest answer. `unreachable` means every attempt failed. HTTP **429** is classified `rate-limited`, not `unreachable`: the edge answered, so DNS/TLS/edge are proven alive, but identity cannot be confirmed while throttled, so it is never `verified` and never raises `major-outage`. Reported as `rateLimited`. The snapshot also reports `cacheTtlMs` (`PROBE_CACHE_MS`, 30s) so the status page times its refresh to the real cache boundary. Do not poll `/api/status` faster than the 30s cache; tight loops throttle the origin and produce a self-inflicted 429 sweep. Override via `STATUS_PROBE_ATTEMPTS`, `STATUS_PROBE_ATTEMPT_TIMEOUT_MS`, `STATUS_PROBE_BACKOFF_MS`, `STATUS_PROBE_TOTAL_BUDGET_MS`. Do not "fix" cold starts by adding a keep-alive: always-on instances cost money on every host this estate uses, and the retry budget already covers a cold start.
 - **Dynamic API:** `GET /api/health`, `GET /api/site-map`, `GET /api/status`, `GET /api/services`, `GET /api/pricing/managed`
+- **`/api/status` payload (`schemaVersion` 1.1):** the three probed runtimes, plus `catalogue[]` for every surface that has no runtime to probe (`probed: false` and a stated `reason` — market, sdk, corelibs, platform, site), plus `routes[]` for every advertised host with a **measured** DNS resolution (`resolves`, `address`, `error`), plus `ageMs` so a cached reading is not mistaken for a fresh one. Only commissioned runtimes drive `overall`; the catalogue and routes never do.
+- **`/api/services` must agree with `/api/status`.** Both derive lifecycle from the single `STATUS_PRODUCTION_SERVICES` rule. It previously hardcoded the three runtimes as active while `/api/status` called them uncommissioned; `tests/status-estate.test.cjs` fails if they drift apart again. The catalogue never names Market an "engine" and never reports Render as the host — `tests/site-facts.test.cjs` scans `server.js` for both.
 - **Deploy:** DigitalOcean App Platform app `conxian-labs`, service `labs`, Node.js (`node server.js`); deploys via API, not on push
 - **Repo skills** (`.agents/skills/`): repo-scoped guidance for agents — `conxian-design-system`, `conxian-nav-and-search`, `conxian-status-truth`, `conxian-evidence-claims`
 
 ## Design System ("Ivory Foundation")
+
+**Token ownership (single source of truth):** the palette literals live once, in
+`css/site.css` under `:root` (`--cx-*`). `css/common.css` and `package-page.css`
+alias their legacy short names (`--bg`, `--accent`, `--text-main`, …) to those
+values rather than restating hex codes, and the homepage-only
+`css/sovereign-synergy.css` uses `--cx-home-*` for its warm variants so a page
+theme never redefines a canonical token. Custom properties resolve at
+computed-value time, so the aliases hold regardless of stylesheet load order.
+Every page loads `css/site.css`; add a new colour there, never inline.
 - **Background:** `#FDFBF7` (Ivory)
 - **Surface:** `#FFFFFF` (White panels)
 - **Primary accent:** `#C25E00` (Earthy Orange)
@@ -88,18 +129,19 @@ desktop menus.
 
 ## Ecosystem Facts (verified against the org, do not drift)
 
-- **Public org repos (10, non-archived):** `lib-conxian-core`, `conxian-nexus`, `conxian-gateway`, `conxian_market` (**underscore**, not a hyphen), `conxius-wallet`, `conxius-platform`, `conxius-enclave-sdk`, `conxian-labs-site`, `conxian-org-site`, `.github`. (`conxian-business` is **private** — it backs the BOS control plane and must not be linked from a public page.)
+- **Public org repos (12, non-archived; measured 2026-12-03 via `GET /orgs/Conxian/repos?type=public`):** `lib-conxian-core`, `conxian-nexus`, `conxian-gateway`, `conxian_market` (**underscore**, not a hyphen), `conxius-wallet`, `conxius-platform`, `conxius-enclave-sdk`, `conxian-labs-site`, `conxian-org-site`, `conxian.github.io`, `governance-provider`, `.github`. Org total 15 = 12 public + 3 private. (`conxian-business` is **private** — it backs the BOS control plane and must not be linked from a public page.) `governance-provider` has **no LICENSE file** yet and is a placeholder pending issue #1167, so do not describe it as licensed or as a shipped surface.
 - **Do not link `conxian-market`, `conxian_ui`, `conxius-docs`, or `conxian-infrastructure`** — those paths 404. `conxian_ui` / `conxius-docs` / `conxian-infrastructure` are retired or renamed.
 - **Licenses (repo `LICENSE` is authoritative):** nexus **AGPL-3.0**; `conxian-org-site` **Apache-2.0**; core, gateway, wallet, enclave-sdk, platform, market, site, `.github` = MIT. The stack is **not** uniformly MIT. `tests/site-facts.test.cjs` pins the Nexus license so it cannot silently revert to the retired BUSL-1.1 label.
 - **Product name:** the canonical label is **Conxius Enclave SDK**; "Conclave SDK" is retired and must not appear as a public label.
 - **Status probes are runtime-scoped:** only **BOS, Gateway, Nexus** are commissioned runtimes in `/api/status`. Market/SDK/Corelibs/Platform are catalogued libraries, not probed services — do not claim they are probed.
-- **Managed checkout rail:** ADR-009 makes the gateway the single monetization surface; the sanctioned rail is Lightning subscription, **not** a card Merchant of Record. The gate is `MANAGED_BILLING_BASE_URL` (absence ⇒ managed tier unavailable). `MERCHANT_CHECKOUT_URL` is retired.
+- **Managed checkout rail:** ADR-009 makes the gateway the single monetization surface; Lightning subscription is the live rail. Internal only: card checkout via Paystack is registered and awaiting verification, and a Strike business wallet is pending. Do not advertise either on public pages; only the live rail is published. The gate is `MANAGED_BILLING_BASE_URL` (absence ⇒ managed tier unavailable). `MERCHANT_CHECKOUT_URL` is retired.
+- **Crypto-only / zero-fiat-custody boundary:** Conxian Labs is a non-custodial software infrastructure provider, not a CASP/VASP. Do not add fiat handling, PII storage, or custodial key control to `conxian-nexus`, `conxian-gateway`, `conxius-enclave-sdk`, or `conxius-wallet`. Fiat conversion/settlement is an external licensed PSP/CASP adapter. Public pages, `llms.txt`, and terms must state this boundary and advertise only live rails.
 
 ## Known Issues
-- **CI is org-locked (account billing):** every Actions job across the org is created but runs **0 steps** and fails in 2–3s with *"The job was not started because your account is locked due to a billing issue."* The lock is **billing arrears**: a card is on file, but the account is blocked until the outstanding balance is settled (owner-stated). Net usage is well under budget, so this is a lock, not a spend cap. Making a repo public does **not** clear it (tested). **Owner action:** settle the outstanding balance (Organization → Billing & plans). Until then no required check can go green and `staged→main` cannot produce genuine CI evidence.
+- **CI billing lock: CLEARED (verified 2026-12-03).** The org-wide *"job was not started because your account is locked due to a billing issue"* condition described here is no longer present: `conxian-labs-site` runs complete normally (`CI`, `Deploy (post-merge)`, `Code Quality: Push on main` all `completed/success` at 2026-12-03T18:32Z). Required checks can therefore go green and `staged→main` can produce genuine CI evidence again. Kept as dated history because the billing state is an owner-side condition that could recur.
 - **Promotion gate is enforced:** `main` requires `Enforce branch promotion rules` (ruleset `23017156`); issue #233 is closed. The gate is fail-closed from first install — the CI lock above, not a missing gate, is what blocks a genuine `staged→main` acceptance.
 - **No automated CSS pipeline** — Tailwind build requires manual `npm run build:css` when classes change
-- **Custom domain ownership split** — `www.conxian-labs.com` (proxied CNAME) and the apex (proxied CNAME, redirects to `www`) both resolve to `conxian-labs-site.onrender.com`; `control.conxian-labs.com` is now a Cloudflare 301 redirect to `bos.conxian-labs.com` (Vercel removed 2026-11-03).
+- **Custom domain ownership split** — `www.conxian-labs.com` (proxied CNAME) and the apex (proxied CNAME, redirects to `www`) both resolve to `conxian-labs-yiu6o.ondigitalocean.app` (DigitalOcean App Platform; the earlier `conxian-labs-site.onrender.com` target is retired); `control.conxian-labs.com` is now a Cloudflare 301 redirect to `bos.conxian-labs.com` (Vercel removed 2026-11-03).
 
 ## CI/CD
 - `.github/workflows/ci.yml` — build-and-test + security-scan (gitleaks) on push/PR to main, staged, and dev; also runs the branch-promotion policy unit tests.
