@@ -1,5 +1,30 @@
 # Conxian Labs Site — Development Context
 
+## Non-negotiable remote workflow
+
+This workspace is ephemeral. Local commits, files and memory do not survive the
+session; GitHub is the only durable record. Every change must be pushed to
+`origin` and covered by a pull request in the same turn.
+
+1. **Start from the remote.** `git fetch origin`, then branch from the latest
+   `origin/dev`. Never start from a stale local branch.
+2. **Push every commit immediately.** After committing, `git push` the branch to
+   `origin`. Do not leave local-only work.
+3. **Open or update the PR now.** A branch without a PR is unfinished work.
+   Feature/fix/docs PRs target `dev` and include the
+   `<!-- PROMOTION:FEATURE->DEV -->` marker. The required check is
+   `Enforce branch promotion rules`.
+4. **Re-sync before pushing.** The owner merges PRs concurrently. Fetch
+   `origin/dev` and rebase or merge it into your branch before pushing again.
+5. **Re-sync after the owner merges.** Fetch `origin/dev` and fast-forward local
+   `dev` before starting the next task.
+6. **If the integration token or session expires,** use
+   `PERSONAL_ACCESS_TOKEN` for git push and REST calls. Do not stop at a local
+   commit.
+7. **Report only what you observed.** Link the PR, the exact head SHA, and the
+   checks you actually saw. Never claim a merge, deploy or test you did not
+   observe.
+
 ## Read first (before changing anything)
 
 1. This file and the repo skills in `.agents/skills/` (`conxian-design-system`,
