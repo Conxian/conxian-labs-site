@@ -63,6 +63,36 @@
             <p class="cx-form-note">Prefer invoice-only access? Use the <a href="/console#console-lookup">console lookup</a>. No account is required to pay or to read the invoice state.</p>
           </div>
 
+          <div class="cx-account-panel">
+            <span class="cx-card-num">MANAGE WITH A KEY</span>
+            <h2 class="cx-h2">Check or rotate a managed key.</h2>
+            <p>Use the key issued at checkout. The key is sent only to the gateway; this site does not store it. Rotating retires the old key immediately.</p>
+            <form class="cx-access-form" id="key-form" novalidate>
+              <div class="cx-field">
+                <label for="key-input">Managed API key</label>
+                <input id="key-input" name="apiKey" type="password" placeholder="cxn_agent_..." autocomplete="off" spellcheck="false">
+              </div>
+              <div class="cx-btn-row">
+                <button class="cx-btn cx-btn--primary" type="submit">Check key</button>
+                <button class="cx-btn cx-btn--ghost" type="button" id="rotate-key">Rotate key</button>
+              </div>
+              <p class="cx-form-status" id="key-status" role="status" aria-live="polite"></p>
+              <div class="cx-invoice" id="key-result" hidden>
+                <p class="cx-form-note">Tenant: <code id="key-tenant"></code></p>
+                <p class="cx-form-note">Tier: <code id="key-tier"></code></p>
+                <p class="cx-form-note">Balance: <code id="key-balance"></code> sats</p>
+                <p class="cx-form-note">Endpoint: <code id="key-endpoint"></code></p>
+                <div class="cx-field" id="new-key-field" hidden>
+                  <label for="new-key">New key (shown once)</label>
+                  <div class="cx-btn-row">
+                    <input id="new-key" type="text" readonly>
+                    <button class="cx-btn cx-btn--ghost" type="button" id="copy-new-key">Copy</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+
           <div class="cx-account-panel" id="account-signed-in" hidden>
             <span class="cx-card-num">SIGNED IN</span>
             <h2 class="cx-h2">Welcome back.</h2>
@@ -119,6 +149,56 @@
 
       var logout = document.getElementById("account-logout");
       if (logout) logout.addEventListener("click", function () { window.location.href = "/auth/logout"; });
+
+      var keyForm = document.getElementById("key-form");
+      var keyInput = document.getElementById("key-input");
+      var keyStatus = document.getElementById("key-status");
+      var keyResult = document.getElementById("key-result");
+      var newKeyField = document.getElementById("new-key-field");
+      var newKey = document.getElementById("new-key");
+
+      function keyRequest(path) {
+        if (!O) return;
+        var key = (keyInput.value || "").trim();
+        if (!/^cxn_agent_[0-9a-f]{32}$/.test(key)) {
+          O.setState(keyStatus, "error", "Paste a managed key issued at checkout.");
+          return;
+        }
+        O.setState(keyStatus, "", "Checking with the gateway…");
+        fetch(path, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ apiKey: key }),
+        }).then(function (r) {
+          return r.json().then(function (body) { return { ok: r.ok, body: body }; });
+        }).then(function (res) {
+          if (!res.ok) { O.setState(keyStatus, "error", res.body.error || "The gateway did not accept that key."); return; }
+          keyResult.hidden = false;
+          document.getElementById("key-tenant").textContent = res.body.tenant_id || "";
+          document.getElementById("key-tier").textContent = res.body.tier || "";
+          document.getElementById("key-balance").textContent = String(res.body.balance_sats || 0);
+          document.getElementById("key-endpoint").textContent = res.body.endpoint_url || "";
+          if (res.body.api_key) {
+            newKey.value = res.body.api_key;
+            keyInput.value = res.body.api_key;
+            newKeyField.hidden = false;
+            O.setState(keyStatus, "ok", "Key rotated. Save the new key; the old one no longer works.");
+          } else {
+            O.setState(keyStatus, "ok", "Key is active.");
+          }
+        }).catch(function () {
+          O.setState(keyStatus, "error", "Could not reach the gateway.");
+        });
+      }
+
+      if (keyForm) keyForm.addEventListener("submit", function (e) { e.preventDefault(); keyRequest("/api/account/key-status"); });
+      var rotateKey = document.getElementById("rotate-key");
+      if (rotateKey) rotateKey.addEventListener("click", function () { keyRequest("/api/account/key-rotate"); });
+      var copyNewKey = document.getElementById("copy-new-key");
+      if (copyNewKey) copyNewKey.addEventListener("click", function () {
+        if (!newKey.value) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(newKey.value).catch(function () {});
+      });
 
       fetch("/auth/providers").then(function (r) { return r.json(); }).then(function (d) {
         renderProviders(d && d.providers);

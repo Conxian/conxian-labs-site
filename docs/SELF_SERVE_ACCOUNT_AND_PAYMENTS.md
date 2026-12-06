@@ -11,7 +11,7 @@ does not collect. It is written against the code in `server.js`, `auth.js`,
 | Free sandbox | `/get-started/signup` | Relays a sandbox sign-up to the gateway. Returns a working key; no card. |
 | Console | `/console` | Creates a Lightning invoice, verifies settlement, and returns the managed key once. Also offers a hosted Paystack card checkout. |
 | Card return | `/console/card-return` | Exchanges the one-time claim token for a managed key after Paystack confirms the transaction. |
-| Account | `/account` | Optional Google/Microsoft OIDC sign-in for teams that run multiple endpoints. |
+| Account | `/account` | Optional Google/Microsoft OIDC sign-in, plus API-key check and rotation for any managed tenant. |
 
 The console and card return page are no-account surfaces. An invoice ID or a
 one-time card claim token is the bearer credential for that purchase. The
@@ -75,9 +75,12 @@ is never served as a public file.
 
 ## Not implemented yet
 
-- Full subscription self-service (rotate, upgrade, downgrade, cancel) needs an
-  authenticated customer-to-tenant binding. The console currently shows status
-  and balance from the gateway; it does not render fake rotate/cancel buttons.
+- Key rotation is live on `/account`: the managed key itself is the credential,
+  and the site relays to the gateway's `GET /api/v1/agent/account` and
+  `POST /api/v1/agent/keys/rotate`. Rotation retires the old key immediately.
+- Upgrade, downgrade, and billing cancellation still need a customer-to-provider
+  binding (Paystack subscription code/email token). The console does not render
+  fake controls for them.
 - Card payments are available only when the gateway has
   `PAYSTACK_SECRET_KEY` plus either `PAYSTACK_PLAN_CODE` or
   `PAYSTACK_AMOUNT_MINOR`, and a durable `MOR_WEBHOOK_DATABASE_URL`. The gateway

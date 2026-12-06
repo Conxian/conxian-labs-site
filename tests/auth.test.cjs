@@ -79,3 +79,23 @@ test("a complete provider pair is advertised; an incomplete pair stays dark", as
     delete process.env.MICROSOFT_CLIENT_ID;
   }
 });
+
+test("managed-key relays reject a malformed key before any provider call", async () => {
+  const response = await fetch(`${base}/api/account/key-status`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ apiKey: "not-a-key" }),
+  });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).code, "invalid_key");
+});
+
+test("managed-key relays stay honest when the rail is not configured", async () => {
+  const response = await fetch(`${base}/api/account/key-rotate`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ apiKey: "cxn_agent_" + "a".repeat(32) }),
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).availability, "unavailable");
+});

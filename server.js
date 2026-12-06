@@ -1220,6 +1220,54 @@ app.post("/api/onboarding/verify", onboardingLimiter, async (req, res) => {
   }
 });
 
+// Managed-key self-service: the key is the credential, so these relays never
+// accept a tenant id from the browser and never store the key. They only forward
+// it to the gateway, whose managed-auth middleware is the authority.
+const MANAGED_KEY_RE = /^cxn_agent_[0-9a-f]{32}$/;
+
+async function relayManagedKey(req, res, path, method) {
+  res.setHeader("Cache-Control", "no-store");
+  const apiKey = typeof (req.body || {}).apiKey === "string" ? req.body.apiKey.trim() : "";
+  if (!MANAGED_KEY_RE.test(apiKey)) {
+    return res.status(400).json({ error: "A valid managed key is required", code: "invalid_key" });
+  }
+  const base = billingBase();
+  if (!base) {
+    return unavailable(res, { error: "Managed key self-service is not available", code: "account_unavailable" });
+  }
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch(`${base}${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (response.status === 401 || response.status === 403) {
+      return res.status(401).json({ error: "That key is not active", code: "invalid_key" });
+    }
+    if (!response.ok) {
+      return res.status(502).json({ error: "The gateway did not answer", code: "account_unreachable" });
+    }
+    return res.status(200).json(await response.json());
+  } catch (error) {
+    return res.status(502).json({ error: "The gateway did not answer", code: "account_unreachable" });
+  }
+}
+
+app.post("/api/account/key-status", onboardingLimiter, (req, res) =>
+  relayManagedKey(req, res, "/api/v1/agent/account", "GET"),
+);
+
+app.post("/api/account/key-rotate", onboardingLimiter, (req, res) =>
+  relayManagedKey(req, res, "/api/v1/agent/keys/rotate", "POST"),
+);
+
 // Look up the live state of a managed subscription by the invoice id the buyer
 // already holds. Same-origin relay to the gateway: the site holds no state and
 // decides nothing, it only reports what the gateway says. Fail-closed — a buyer
