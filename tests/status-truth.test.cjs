@@ -82,6 +82,36 @@ test("uncommissioned aliases cannot trigger false production major outage", asyn
   assert.ok(body.services.every(s => s.lifecycle === "uncommissioned"));
   assert.ok(body.services.every(s => s.alias === true));
 });
+test("probeStatus reports verified runtimes even when none are commissioned", async () => {
+  reset();
+  process.env.STATUS_PRODUCTION_SERVICES = "";
+  const identities = ["conxian-business", "conxian-gateway", "conxian-nexus"];
+  responses = Object.fromEntries(hosts.map((url, i) => [url, mock(200, identities[i])]));
+  const body = await (await realFetch(base + "/api/status")).json();
+  // Production commissioning is still undeclared, but the probe itself is
+  // green. The page must be able to say both things without contradiction.
+  assert.equal(body.overall, "unverified");
+  assert.equal(body.probeStatus, "operational");
+  assert.deepEqual(body.probeSummary, {
+    total: 3,
+    verified: 3,
+    needsAttention: 0,
+    degraded: 0,
+    rateLimited: 0,
+    unreachable: 0,
+  });
+});
+test("probeStatus distinguishes a throttle from an unreachable runtime", async () => {
+  reset();
+  process.env.STATUS_PRODUCTION_SERVICES = "";
+  responses[hosts[0]] = mock(429, null);
+  responses[hosts[1]] = mock(200, "conxian-gateway");
+  responses[hosts[2]] = mock(200, "conxian-nexus");
+  const body = await (await realFetch(base + "/api/status")).json();
+  assert.equal(body.probeStatus, "degraded");
+  assert.equal(body.probeSummary.rateLimited, 1);
+  assert.equal(body.probeSummary.unreachable, 0);
+});
 test("HTTP 200 from wrong runtime is unverified, not green", async () => {
   reset();
   process.env.STATUS_PRODUCTION_SERVICES = "gateway";

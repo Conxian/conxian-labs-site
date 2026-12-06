@@ -235,6 +235,7 @@ body {
 }
 .cx-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cx-dim); }
 .cx-dot.cx-operational { background: var(--cx-ok); }
+.cx-dot.cx-degraded { background: var(--cx-warn); }
 .cx-dot.cx-partial-outage { background: var(--cx-warn); }
 .cx-dot.cx-major-outage { background: var(--cx-bad); }
 .cx-signin {
