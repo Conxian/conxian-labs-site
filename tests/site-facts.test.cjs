@@ -224,3 +224,20 @@ test("anchoring uses the two-family stacks-burn/bitcoin-l1 model, not a single L
     assert.ok(!/Bitcoin L1 Native/i.test(html), "research must not reduce anchoring to a single 'Bitcoin L1 Native' family");
 });
 
+
+test("public boundary copy states non-custodial software provider, not CASP/VASP", () => {
+    const llms = read("llms.txt");
+    assert.match(llms, /non-custodial software infrastructure provider/i);
+    assert.match(llms, /does not custody funds/i);
+    assert.match(llms, /CASP|VASP/);
+    const terms = read("terms/index.html");
+    assert.match(terms, /not a licensed crypto asset service provider/i);
+    assert.match(terms, /does not custody fiat or crypto assets/i);
+});
+
+test("public payment copy advertises only the live rail", () => {
+    for (const file of ["console/index.html", "pricing/index.html", "research/index.html"]) {
+        const html = read(file);
+        assert.ok(!/Paystack|Strike|awaiting verification/i.test(html), `${file} must not advertise a pending rail`);
+    }
+});

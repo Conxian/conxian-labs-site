@@ -47,8 +47,8 @@ test.describe('Pricing and packaging page', () => {
         expect(mainText).toMatch(/generally available hosted endpoint/i);
         expect(mainText).toMatch(/account ledger.*credit balance.*quota/i);
         expect(mainText).toMatch(/non-custodial/i);
-        expect(mainText).toMatch(/Stripe.*optional convenience/i);
-        expect(mainText).toMatch(/not the core native rail/i);
+        expect(mainText).toMatch(/Lightning is the live rail/i);
+        expect(mainText).not.toMatch(/Stripe|Paystack|Strike|awaiting verification/i);
 
         const pricingSections = page.locator('#payment-paths, #product-packaging, #gateway-access, #plan-matrix, #faq');
         const pricingText = (await pricingSections.allInnerTexts()).join('\n');
@@ -100,7 +100,7 @@ test.describe('Pricing and packaging page', () => {
             'every endpoint paid',
             'per-call pricing, credits, invoices, or a hybrid',
             'enterprise customers be invoiced',
-            'Stripe the payment rail',
+            'payment rail is live',
             'support is included',
             'white-label',
             'upgrades work',

@@ -2,6 +2,10 @@
 
 > Conxian Labs builds Bitcoin-native infrastructure: an open-source enclave SDK, a non-custodial wallet, a gateway, and verification nodes, with a live status surface and packaging guidance for optional managed services.
 
+## Boundary
+
+Conxian Labs is a non-custodial software infrastructure provider. It does not custody funds, hold private keys, or act as a crypto asset service provider (CASP) or virtual asset service provider (VASP). Fiat conversion and settlement, where offered, are performed by external licensed payment providers; Conxian Labs does not handle fiat. Public pages advertise only live rails.
+
 ## Core pages
 
 - [Home](https://www.conxian-labs.com/): Product overview and entry point.

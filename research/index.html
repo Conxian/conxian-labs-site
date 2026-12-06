@@ -230,7 +230,7 @@
                 <h3>The activation gate</h3>
                 <p>The managed tier is derived from the runtime configuration at request time, not from a static claim. The gate is the payment rail: <code>MANAGED_BILLING_BASE_URL</code> must be a valid public HTTPS URL. The delivery endpoint defaults to that same host (the delivery host normally <em>is</em> the gateway host); <code>MANAGED_GATEWAY_ENDPOINT</code> is an optional override when the delivery host differs.</p>
                 <ul class="inline-list" style="margin-top: 1rem;">
-                    <li><strong>Payment rail (<code>MANAGED_BILLING_BASE_URL</code>):</strong> the gateway's billing base. Per ADR-009 the gateway is the single monetization surface and the Lightning subscription rail is the sanctioned crypto-native checkout — no card-network Merchant of Record serves this product (their acceptable-use policies forbid it). Its absence means no payment path exists, so the tier is not for sale.</li>
+                    <li><strong>Payment rail (<code>MANAGED_BILLING_BASE_URL</code>):</strong> the gateway's billing base. Per ADR-009 the gateway is the single monetization surface and the Lightning subscription rail is the live crypto-native checkout. Its absence means no payment path exists, so the tier is not for sale.</li>
                     <li><strong>Delivery endpoint (<code>MANAGED_GATEWAY_ENDPOINT</code>, optional):</strong> overrides the delivery host when it differs from the billing base. Unset means the billing base is used.</li>
                 </ul>
                 <p style="margin-top: 1rem;">When the rail is configured, <code>GET /api/pricing/managed</code> reports <code>pricingStatus: "live"</code> and <code>availability: "available"</code>. Otherwise it reports <code>reference-only</code> / <code>unavailable</code>, and a subscription attempt returns <strong>HTTP 503 <code>subscription_unavailable</code></strong> with a null checkout URL and null x402 demand. The structured data mirrors this: the pricing page emits a schema.org <code>PreOrder</code> offer and no <code>BuyAction</code> until the tier is genuinely purchasable.</p>
@@ -281,7 +281,7 @@
                 <p>The runtime gate requires a <strong>validated billing URL</strong> (and, if set, a validated delivery override). The billing base must parse as a public HTTPS URL without embedded credentials or reserved placeholder hosts; otherwise the tier remains <code>reference-only</code> and unavailable.</p>
                 <p style="margin-top: 1rem;">Those settings should only be set once the evidence behind them exists — that is what makes the switch safe to flip, not what the switch checks:</p>
                 <ul class="inline-list" style="margin-top: 1rem;">
-                    <li><strong>Verified payment rail:</strong> a configured invoice backend (Lightning) that can create and verify a real invoice, not a placeholder URL. A card-network Merchant of Record is not an option for this product (acceptable-use policies forbid it).</li>
+                    <li><strong>Verified payment rail:</strong> a configured invoice backend (Lightning) that can create and verify a real invoice, not a placeholder URL.</li>
                     <li><strong>A nonzero resolved payment demand</strong> where one applies — the advertised price must be one the operator can actually charge.</li>
                     <li><strong>Authenticated webhook and entitlement verification:</strong> payment events must be authenticated and mapped to a real entitlement, not trusted on the honour system.</li>
                     <li><strong>Idempotent key lifecycle and provisioning:</strong> a settled payment must mint exactly one entitlement and one key, safely under retries.</li>
@@ -301,11 +301,11 @@
                 </article>
                 <article class="detail-card">
                     <h3>2. Checkout</h3>
-                    <p>The gateway creates a real Lightning invoice and returns its BOLT11 string. The site relays it and reports <code>pending-payment</code>; it never claims a completed purchase. (A provider-hosted Merchant-of-Record checkout is implemented in source but not adopted — no card-network MoR serves this product.)</p>
+                    <p>The gateway creates a real Lightning invoice and returns its BOLT11 string. The site relays it and reports <code>pending-payment</code>; it never claims a completed purchase.</p>
                 </article>
                 <article class="detail-card">
                     <h3>3. Settlement</h3>
-                    <p>Payment settles at the provider. For the crypto-native rail, a Lightning invoice is created and polled to a settled state; for the MoR rail, the provider sends a signed webhook.</p>
+                    <p>Payment settles at the provider. A Lightning invoice is created and polled to a settled state.</p>
                 </article>
                 <article class="detail-card">
                     <h3>4. Webhook &amp; verification</h3>
@@ -329,12 +329,11 @@
                 <p>Status reflects source presence, not runtime acceptance. A component can be implemented and still fail-closed in production until its configuration and evidence exist.</p>
                 <ul class="inline-list" style="margin-top: 1rem;">
                     <li><strong>Site pricing gate</strong> — implemented. The tier is derived from configuration at request time; unconfigured means unavailable.</li>
-                    <li><strong>Merchant-of-Record webhook</strong> — implemented. Signature verification, event mapping, and durable key store are in source; the route mounts only when provider, secret, and database are all present.</li>
+                    <li><strong>Payment webhook</strong> — implemented. Signature verification, event mapping, and durable key store are in source; the route mounts only when provider, secret, and database are all present.</li>
                     <li><strong>Self-serve onboarding</strong> — implemented. An idempotent, multi-step provisioning lane (entitlement → endpoint → key → activation) with a receipt; mounts only when a durable store and token are present.</li>
                     <li><strong>Lightning subscription billing</strong> — implemented and live, config-gated. Quote, subscribe, and verify are served by the gateway; invoice creation requires a configured invoice backend and is fail-closed without it.</li>
                     <li><strong>Site claim relay</strong> — implemented. <code>POST /api/onboarding/verify</code> relays a paid invoice to the gateway's verify step; the site never decides settlement and never holds a key.</li>
                     <li><strong>x402 pay-per-call</strong> — implemented on protected paths, config-gated. A live wallet backend must be wired before real settlement; until then the adapter reports unavailable rather than faking a payment.</li>
-                    <li><strong>Provider-hosted checkout (Merchant of Record)</strong> — implemented in source but not adopted. No card-network MoR serves this product, so the Lightning rail is the checkout.</li>
                 </ul>
                 <p class="note">Reachability is not entitlement, and a mounted route is not a completed sale. This map describes the implemented chain and the configuration it waits on — not a claim that any tier is currently taking payment.</p>
             </div>
