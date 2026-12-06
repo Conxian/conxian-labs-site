@@ -5,7 +5,7 @@
   <script src="../qrcode.min.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Get started with Conxian: compare managed gateway plans, request a console account, and run the open-source SDK locally. Self-serve Lightning checkout opens when the billing rail is enabled.">
+  <meta name="description" content="Get started with Conxian: compare managed gateway plans, request a console account, and run the open-source SDK locally. Self-serve card checkout is live; Lightning is a pilot when its backend is connected.">
   <title>Get Started | Conxian Labs</title>
   <link rel="canonical" href="https://www.conxian-labs.com/get-started">
   <meta property="og:title" content="Get Started | Conxian Labs">
@@ -38,7 +38,7 @@
       <div class="cx-wrap">
         <span class="cx-kicker">Get started</span>
         <h1 class="cx-h2">From request to a running service.</h1>
-        <p class="cx-lead">The managed gateway is self-serve by design: choose a plan, pay with Lightning, and your API key is issued when the payment settles. Self-serve checkout opens when the Lightning rail is enabled; until then, request a console account and the team will scope access. Where a step depends on a capability that is not yet generally available, the page says so rather than implying it works.</p>
+        <p class="cx-lead">The managed gateway is self-serve by design: choose a plan, pay by hosted card checkout, and your API key is issued when the payment settles. Lightning is a pilot for when its backend is connected; otherwise, request a console account and the team will scope access. Where a step depends on a capability that is not yet generally available, the page says so rather than implying it works.</p>
         <div class="cx-btn-row">
           <a class="cx-btn cx-btn--primary" href="#self-serve">Start now</a>
           <a class="cx-btn cx-btn--primary" href="/get-started/signup">Create a free sandbox</a>
@@ -58,8 +58,8 @@
             <p>Pick a managed tier below, or start on the free open-source software. See <a href="/pricing">pricing</a> for units, terms, and boundaries.</p>
           </div>
           <div class="cx-step">
-            <h3>Pay with Lightning</h3>
-            <p>We create a Lightning invoice on the gateway. Pay it from any wallet; the site never sees your payment.</p>
+            <h3>Pay by card</h3>
+            <p>We start a hosted Paystack checkout. Conxian never sees your card details; the gateway issues your key after settlement.</p>
           </div>
           <div class="cx-step">
             <h3>Claim your key</h3>
@@ -77,7 +77,7 @@
       <div class="cx-wrap">
         <span class="cx-kicker">Self-serve</span>
         <h2 class="cx-h2">Buy a managed gateway now.</h2>
-        <p class="cx-lead">Pick a plan and pay with Lightning. The gateway issues your managed API key when the payment settles. If the rail is not live yet, use the request path below.</p>
+        <p class="cx-lead">Pick a plan and pay by card. The gateway issues your managed API key when the payment settles. If the card rail is not live yet, use the request path below.</p>
         <form class="cx-access-form" id="serve-form" novalidate>
           <div class="cx-field">
             <label for="ss-plan">Plan</label>
@@ -91,7 +91,7 @@
             <label for="ss-email">Email</label>
             <input id="ss-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@company.com">
           </div>
-          <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Create my invoice</button>
+          <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Continue to card checkout</button>
           <p class="cx-form-status" id="ss-status" role="status" aria-live="polite"></p>
         </form>
         <div class="cx-invoice" id="ss-invoice" hidden>
@@ -185,7 +185,7 @@
           <div class="cx-card">
             <span class="cx-card-num">SELF-SERVE</span>
             <h3>Managed gateway</h3>
-            <p>Pick a plan, pay with Lightning, and receive your managed API key when the payment settles. Self-serve checkout opens when the rail is enabled. <a href="#self-serve">Buy a managed gateway</a>.</p>
+            <p>Pick a plan, pay by card, and receive your managed API key when the payment settles. Lightning is a pilot when its backend is connected. <a href="#self-serve">Buy a managed gateway</a>.</p>
           </div>
           <div class="cx-card">
             <span class="cx-card-num">ON REQUEST</span>
@@ -229,24 +229,22 @@
           e.preventDefault();
           var addr = O.validEmail(email && email.value);
           if (!addr) { O.setState(status, "error", "Enter a valid email address."); return; }
-          O.setState(status, "", "Creating a Lightning invoice…");
-          O.subscribe({ plan: planSel.value, email: addr }).then(function (res) {
-            if (res.ok && res.body.paymentRequest) {
-              active = { plan: res.body.plan, invoiceId: res.body.invoiceId, email: addr };
-              O.renderInvoice({
-                invoiceBox: invoiceBox, qr: qr, bolt11: bolt11, meta: meta,
-                invoiceIdEl: document.getElementById("ss-invoice-id"),
-                paymentRequest: res.body.paymentRequest, amountSats: res.body.amountSats,
-                term: res.body.term, expiresAt: res.body.expiresAt, invoiceId: res.body.invoiceId
-              });
-              if (keyBox) keyBox.hidden = true;
-              O.setState(status, "ok", "Invoice ready — pay it from any Lightning wallet.");
-              O.setState(claimStatus, "", "");
+          O.setState(status, "", "Starting the hosted card checkout…");
+          O.startCard({ email: addr, tenantId: "web-" + Date.now().toString(36) }).then(function (res) {
+            if (res.ok && res.body.authorizationUrl) {
+              try {
+                window.sessionStorage.setItem("cx_card_checkout", JSON.stringify({
+                  tenantId: res.body.tenantId,
+                  reference: res.body.reference,
+                  claimToken: res.body.claimToken || "",
+                }));
+              } catch (err) {}
+              window.location.assign(res.body.authorizationUrl);
               return;
             }
-            O.setState(status, "error", res.body.next || res.body.error || "Managed access is not available right now.");
+            O.setState(status, "error", res.body.next || res.body.error || "Card checkout is not available right now.");
           }).catch(function () {
-            O.setState(status, "error", "Could not reach onboarding. Please try again later.");
+            O.setState(status, "error", "Could not reach the card rail. Please try again later.");
           });
         });
 
