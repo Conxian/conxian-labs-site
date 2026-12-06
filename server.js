@@ -7,6 +7,7 @@ const dns = require("node:dns").promises;
 
 // Loaded once at startup so the request handler does no file-system access.
 const agentCard = require("./.well-known/agent-card.json");
+const auth = require("./auth");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -62,6 +63,8 @@ const pageMetadata = [
   { route: "get-started", title: "Get Started", desc: "Gated access request and onboarding journey", priority: 0.9 },
   { route: "get-started/signup", title: "Create a free sandbox", desc: "Self-serve sign-up for a free sandbox tenant and API key", priority: 0.9 },
   { route: "console", title: "Console", desc: "Provision a managed gateway self-serve, claim your key, and look up a subscription", priority: 0.9 },
+  { route: "console/card-return", title: "Card payment return", desc: "Claim the managed API key after a hosted card checkout", priority: 0.3 },
+  { route: "account", title: "Account", desc: "Sign in with Google or Microsoft and recover your gateway subscription", priority: 0.7 },
   { route: 'commercial', title: "Commercial Brief", desc: "Executive buyer brief and ecosystem readiness", priority: 0.8 },
   { route: 'commercial/pilot', title: "Scoped Pilot Brief", desc: "Bounded pilot narrative and evaluation criteria", priority: 0.8 },
   { route: "partners", title: "Partners", desc: "Ecosystem partners and collaborative initiatives", priority: 0.6 },
@@ -121,6 +124,26 @@ app.get("/.well-known/agent-card.json", (req, res) => {
   res.json(agentCard);
 });
 
+// The onboarding and auth endpoints do outbound work (subscription/intake,
+// provider token exchange), so cap the per-IP request rate to bound abuse and
+// accidental hammering.
+const onboardingLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many requests", code: "rate_limited" },
+});
+
+// Customer identity. Providers stay disabled until the operator supplies a
+// session secret and complete OAuth client pairs; the account page then shows
+// the configured buttons. No user table is written.
+app.get("/auth/providers", auth.providersHandler);
+app.get("/auth/logout", auth.logoutHandler);
+app.get("/api/account", auth.accountHandler);
+app.get("/auth/:provider", onboardingLimiter, auth.startHandler);
+app.get("/auth/:provider/callback", onboardingLimiter, auth.callbackHandler);
+
 // The repository root also holds server code, tests, CI configuration and
 // internal operations documents (AGENTS.md, progress.md, DOMAIN_CUTOVER.md).
 // Serving the directory wholesale published those files, including internal
@@ -134,7 +157,7 @@ const PUBLIC_ASSET_EXTENSIONS = new Set([
   ".txt", ".xml", ".webmanifest",
 ]);
 const DENIED_STATIC_BASENAMES = new Set([
-  "server.js", "tailwind.config.js", "package.json", "package-lock.json",
+  "server.js", "auth.js", "tailwind.config.js", "package.json", "package-lock.json",
   "render.yaml", "playwright.config.ts", "cname", "codeowners", "license",
 ]);
 const DENIED_STATIC_PREFIXES = [
@@ -896,16 +919,6 @@ app.get("/api/pricing/managed", async (req, res) => {
   res.json(managedTierView());
 });
 
-// The onboarding endpoints do outbound work (subscription/intake), so cap the
-// per-IP request rate to bound abuse and accidental hammering.
-const onboardingLimiter = rateLimit({
-  windowMs: 60_000,
-  limit: 20,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message: { error: "Too many requests", code: "rate_limited" },
-});
-
 app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
   const { tier, plan, email } = req.body || {};
   if (tier !== "managed") {
@@ -989,6 +1002,12 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
   }
 });
 
+function siteBaseUrl(req) {
+  const configured = process.env.SITE_BASE_URL && process.env.SITE_BASE_URL.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return `${req.protocol}://${req.get("host")}`;
+}
+
 // Card rail: relay a self-serve checkout to the gateway's Paystack card
 // checkout (the "buy" half of the card rail). The gateway owns the price and
 // mints the managed key from its signed webhook after the payment settles; the
@@ -1030,7 +1049,11 @@ app.post("/api/onboarding/card", onboardingLimiter, async (req, res) => {
       response = await fetch(`${base}/api/v1/billing/paystack/checkout`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ tenant_id: tenant, email }),
+        body: JSON.stringify({
+          tenant_id: tenant,
+          email,
+          callback_url: `${siteBaseUrl(req)}/console/card-return/`,
+        }),
         signal: controller.signal,
       });
     } finally {
@@ -1059,8 +1082,9 @@ app.post("/api/onboarding/card", onboardingLimiter, async (req, res) => {
       tenantId: tenant,
       authorizationUrl: checkout.authorization_url,
       reference: checkout.reference || null,
+      claimToken: checkout.claim_token || null,
       entitlement: "pending-payment",
-      next: "Complete the card payment; your managed API key is issued after the payment settles",
+      next: "Complete the card payment, then return here to claim your managed API key",
     });
   } catch (error) {
     return res.status(502).json({
@@ -1068,6 +1092,56 @@ app.post("/api/onboarding/card", onboardingLimiter, async (req, res) => {
       code: "billing_unreachable",
       next: "Try again shortly, or contact the commercial team",
     });
+  }
+});
+
+// Claim the key for a completed card checkout. The gateway verifies the
+// Paystack transaction and returns a freshly minted key once; the claim token
+// is single-use and short-lived, so a copied callback URL cannot mint keys
+// indefinitely.
+app.post("/api/onboarding/card/claim", onboardingLimiter, async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const claimToken = boundedField((req.body || {}).claimToken, 128);
+  const reference = boundedField((req.body || {}).reference, 128);
+  if (!/^[A-Za-z0-9_-]{16,128}$/.test(claimToken) || !/^[A-Za-z0-9_-]{4,128}$/.test(reference)) {
+    return res.status(400).json({ error: "A valid claim token and reference are required", code: "invalid_claim" });
+  }
+  const base = billingBase();
+  if (base === null) {
+    return unavailable(res, { error: "Card claims are not available", code: "claim_unavailable" });
+  }
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch(`${base}/api/v1/billing/paystack/claim`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ claim_token: claimToken, reference }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (response.status === 404) {
+      return res.status(404).json({ error: "That claim was not found or has expired", code: "claim_not_found" });
+    }
+    if (!response.ok) {
+      return res.status(502).json({ error: "The key claim could not be completed", code: "claim_failed" });
+    }
+    const claim = await response.json();
+    if (!claim.api_key) {
+      return res.status(502).json({ error: "The gateway did not return a key", code: "claim_failed" });
+    }
+    return res.status(200).json({
+      tenantId: claim.tenant_id || null,
+      endpoint: claim.endpoint_url || null,
+      apiKey: claim.api_key,
+      next: "Store this key now — it is shown once.",
+    });
+  } catch (error) {
+    return res.status(502).json({ error: "The key claim service could not be reached", code: "claim_unreachable" });
   }
 });
 
@@ -1146,6 +1220,54 @@ app.post("/api/onboarding/verify", onboardingLimiter, async (req, res) => {
     return res.status(502).json({ code: "billing_unreachable", settled: false, next: "Try again shortly, or contact the commercial team." });
   }
 });
+
+// Managed-key self-service: the key is the credential, so these relays never
+// accept a tenant id from the browser and never store the key. They only forward
+// it to the gateway, whose managed-auth middleware is the authority.
+const MANAGED_KEY_RE = /^cxn_agent_[0-9a-f]{32}$/;
+
+async function relayManagedKey(req, res, path, method) {
+  res.setHeader("Cache-Control", "no-store");
+  const apiKey = typeof (req.body || {}).apiKey === "string" ? req.body.apiKey.trim() : "";
+  if (!MANAGED_KEY_RE.test(apiKey)) {
+    return res.status(400).json({ error: "A valid managed key is required", code: "invalid_key" });
+  }
+  const base = billingBase();
+  if (!base) {
+    return unavailable(res, { error: "Managed key self-service is not available", code: "account_unavailable" });
+  }
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch(`${base}${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (response.status === 401 || response.status === 403) {
+      return res.status(401).json({ error: "That key is not active", code: "invalid_key" });
+    }
+    if (!response.ok) {
+      return res.status(502).json({ error: "The gateway did not answer", code: "account_unreachable" });
+    }
+    return res.status(200).json(await response.json());
+  } catch (error) {
+    return res.status(502).json({ error: "The gateway did not answer", code: "account_unreachable" });
+  }
+}
+
+app.post("/api/account/key-status", onboardingLimiter, (req, res) =>
+  relayManagedKey(req, res, "/api/v1/agent/account", "GET"),
+);
+
+app.post("/api/account/key-rotate", onboardingLimiter, (req, res) =>
+  relayManagedKey(req, res, "/api/v1/agent/keys/rotate", "POST"),
+);
 
 // Look up the live state of a managed subscription by the invoice id the buyer
 // already holds. Same-origin relay to the gateway: the site holds no state and

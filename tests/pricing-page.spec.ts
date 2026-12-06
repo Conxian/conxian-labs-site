@@ -47,8 +47,8 @@ test.describe('Pricing and packaging page', () => {
         expect(mainText).toMatch(/generally available hosted endpoint/i);
         expect(mainText).toMatch(/account ledger.*credit balance.*quota/i);
         expect(mainText).toMatch(/non-custodial/i);
-        expect(mainText).toMatch(/Lightning is the live rail/i);
-        expect(mainText).not.toMatch(/Stripe|Paystack|Strike|awaiting verification/i);
+        expect(mainText).toMatch(/Lightning and a hosted card checkout are the live rails/i);
+        expect(mainText).not.toMatch(/Stripe|Strike|awaiting verification/i);
 
         const pricingSections = page.locator('#payment-paths, #product-packaging, #gateway-access, #plan-matrix, #faq');
         const pricingText = (await pricingSections.allInnerTexts()).join('\n');
