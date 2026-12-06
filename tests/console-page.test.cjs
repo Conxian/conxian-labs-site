@@ -9,15 +9,22 @@ const path = require("node:path");
 // endpoints and the repo design system so that design cannot return.
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "console", "index.html"), "utf8");
+const shared = fs.readFileSync(path.join(root, "onboarding.js"), "utf8");
 
 test("console checkout is wired to the real onboarding endpoints", () => {
+    assert.ok(html.includes("onboarding.js"), "console must load the shared onboarding client");
     for (const endpoint of [
         "/api/pricing/managed",
+        "/api/onboarding/card",
+    ]) {
+        assert.ok(html.includes(endpoint), `console must call ${endpoint}`);
+    }
+    for (const endpoint of [
         "/api/onboarding/subscribe",
         "/api/onboarding/verify",
         "/api/onboarding/status",
     ]) {
-        assert.ok(html.includes(endpoint), `console must call ${endpoint}`);
+        assert.ok(shared.includes(endpoint), `the shared onboarding client must call ${endpoint}`);
     }
 });
 
