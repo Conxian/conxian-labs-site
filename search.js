@@ -3,16 +3,12 @@
  * Functional search across all site pages via homepage and sub-page search inputs.
  */
 (function() {
-  var PAGES = [
+  var PAGE_ENTRIES = [
     { title: 'Home', desc: 'Proof-first software stack for the Conxian ecosystem: Market, Gateway, Wallet, Conxius Enclave SDK, and Core, with public portfolio and operator context.', url: 'index.html', keywords: 'market conxian_market gateway wallet sdk conxius enclave sdk core core primitives software stack portfolio ecosystem directory builder operator conxian.org baap' },
     { title: 'Business Operating System (BOS)', desc: 'Public-safe operating model, knowledge graph, and framework governing the Conxian ecosystem.', url: 'bos/index.html', keywords: 'bos business operating system public-safe operating model knowledge graph framework governance research cycle ecosystem inventory gap mapping evidence' },
-    { title: 'Conxian Nexus — Proof & Price Oracle', desc: 'Decentralized proof & price oracle, real-time verification, compliance monitoring, and cross-chain state proof layer.', url: 'research/index.html#domains', keywords: 'nexus proof & price oracle decentralized oracle verification compliance state proofs proof layer zkvm sp1 risc zero zero-token' },
-    { title: 'Gateway — Fusion & Sentinel', desc: 'High-throughput API middleware, unified JWT/Enclave authentication (Fusion), and secret filtering (Sentinel).', url: 'docs/index.html#gateway', keywords: 'gateway fusion sentinel authentication jwt enclave secret filtering middleware api iso 20022 xml json translation rate limit' },
-    { title: 'Conxian Market — Settlement & Fee-Model SDK', desc: 'Settlement and fee-model SDK under development: sovereign asset exchange and liquidity-pool state management specifications. Execution and settlement paths are not yet live.', url: 'commercial/index.html#market', keywords: 'market settlement fee model sdk conxian_market sovereign asset exchange liquidity pool specification in development not live' },
-    { title: 'Corelibs — Cryptographic Primitives', desc: 'Shared cryptographic primitives, security specifications, and core protocol libraries (lib-conxian-core).', url: 'docs/index.html#core', keywords: 'corelibs lib-conxian-core cryptographic primitives cryptography security specifications rust' },
-    { title: 'SDK — Conxius Enclave SDK', desc: 'Beta/conditional open-source builder surface for cross-platform enclave and key-management boundaries, secure signing, and attestation interfaces.', url: 'sdk/index.html', keywords: 'sdk conxius enclave cross-platform keystore key management secure signing attestation trust reporting beta conditional open-source mit strongbox android tee kms offline signing' },
     { title: 'Docs — Documentation', desc: 'Technical documentation for the Conxian ecosystem. Integration guides, API references, and architectural overviews for Market, Gateway, Wallet, SDK, and Core.', url: 'docs/index.html', keywords: 'documentation docs api reference integration guide architecture market conxian_market conxian conxian.org' },
     { title: 'Quickstart — Public API', desc: 'Send your first unauthenticated request to the Conxian Labs status, services, site-map, health, and managed-tier endpoints.', url: 'docs/index.html#quickstart', keywords: 'quickstart first request curl api status services site map health endpoint discovery read only' },
+    { title: 'Install — SDK and Core', desc: 'Verified crates.io install commands for conxius-enclave-sdk 2.1.0 and lib-conxian-core 0.3.3.', url: 'docs/index.html#libraries', keywords: 'install cargo add crates.io sdk core library rust dependency' },
     { title: 'Pricing & Packaging', desc: 'Commercial packaging guidance for the free MIT SDK, Gateway sandbox and pilot paths, non-custodial Wallet integrations, and scoped enterprise engagements.', url: 'pricing/index.html', keywords: 'pricing packaging plans gateway wallet sdk sandbox pilot x402 lightning invoice stripe white-label white label onboarding metered hosted managed local self-hosted enterprise contract non-custodial custody payment' },
     { title: 'Commercial Brief', desc: 'Executive buyer brief for Market, Gateway, Wallet, Conxius Enclave SDK, and Core, with current readiness boundaries, evaluation paths, and proof links.', url: 'commercial/index.html', keywords: 'commercial buyer executive brief market conxian_market gateway wallet sdk conxius enclave core readiness maturity boundaries evaluate proof evidence pilot enterprise' },
     { title: 'Scoped Pilot Brief', desc: 'Bounded pilot narrative with scope, customer inputs, measurable success criteria, evidence checkpoints, non-goals, stages, and exit paths.', url: 'commercial/pilot/index.html', keywords: 'pilot scoped pilot buyer customer inputs success criteria evidence checkpoints stages duration bounded non-goals exit paths market gateway wallet sdk core' },
@@ -20,6 +16,7 @@
     { title: 'Operators', desc: 'Node operators, validators, and infrastructure providers powering the Conxian network.', url: 'operators/index.html', keywords: 'operators nodes validators infrastructure providers network' },
     { title: 'Enterprise', desc: 'Deployment discovery, governance, and scoped support for Market, Gateway, Wallet, Conxius Enclave SDK, and Core.', url: 'enterprise/index.html', keywords: 'enterprise institutional sovereign deployment solutions business regulated market conxian_market' },
     { title: 'Research', desc: 'Org-wide research surfaces, CXIP-1317 refinement proposals, Business-as-a-Platform (BaaP) specifications, managed tier enablement and end-to-end model, research integrity tiers, supply-chain security posture, custody and key threat models, open problems, and zero-secret egress.', url: 'research/index.html', keywords: 'research papers cxip cxip-1317 proposal baap business-as-a-platform conxian.org governance hub zse zero secret egress iso 20022 cryptography analysis market protocol liquidity risk database topologies academic governance zero-token zkvm sp1 risc zero strongbox evidence tiers proposed implemented verified supply chain sbom rustsec cve threat model custody keys replay attestation open problems roadmap managed tier enablement end-to-end checkout provisioning merchant of record subscription unavailable fail closed pricing reference-only activation gate entitlement webhook idempotent key lightning x402' },
+    { title: 'Changelog — Conxian Labs', desc: 'Dated public record of site changes, each linked to the commit or pull request that proves it.', url: 'changelog/index.html', keywords: 'changelog changes releases history commits pull requests proof recent updates' },
     { title: 'Terms of Service', desc: 'Legal terms governing use of Conxian Labs services, SDK, and infrastructure.', url: 'terms/index.html', keywords: 'terms legal service agreement conditions' },
     { title: 'Privacy Policy', desc: 'How Conxian Labs handles data. No third-party trackers, no surveillance infrastructure.', url: 'privacy/index.html', keywords: 'privacy policy data protection no tracking' },
     { title: 'About — Conxian Labs', desc: 'Team, mission, and institutional background. Ecosystem portfolio overview and contact information.', url: 'about/index.html', keywords: 'about team mission contact institutional portfolio' },
@@ -29,6 +26,23 @@
     { title: 'Create a free sandbox — Conxian Labs', desc: 'Self-serve sign-up: pick a sandbox name and get a free API key to call the gateway. No card, no waiting on an email. Where the deployment enables it; otherwise request access.', url: 'get-started/signup/index.html', keywords: 'signup sign up create account free sandbox trial api key self-serve onboarding tenant gateway no card register' },
     { title: 'Console — Conxian Labs', desc: 'Provision a managed gateway self-serve: pay with Lightning, claim your key, and look up an existing subscription. Request a full account for keys, usage, billing, and cancellation.', url: 'console/index.html', keywords: 'console dashboard provision create cancel billing keys usage api keys manage services self serve subscribe lightning claim status' }
   ];
+
+  function surfaceEntries() {
+    var registry = (typeof window !== "undefined" && window.CX_SURFACES) || null;
+    if (!registry || !registry.surfaces) return [];
+    return registry.surfaces
+      .filter(function (surface) { return surface.search; })
+      .map(function (surface) {
+        return {
+          title: surface.search.title,
+          desc: surface.search.desc,
+          url: surface.search.url,
+          keywords: surface.search.keywords
+        };
+      });
+  }
+
+  var PAGES = surfaceEntries().concat(PAGE_ENTRIES);
 
   function normalize(s) { return s.toLowerCase().replace(/[^a-z0-9\s-]/g, ''); }
 

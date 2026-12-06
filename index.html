@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="scroll-smooth" lang="en">
+<html lang="en">
 <head>
     <script src="./logger.js"></script>
     <meta charset="utf-8"/>
@@ -48,40 +48,45 @@
     <meta property="og:description" content="Open-source enclave SDK, non-custodial wallet, gateway, and verification nodes, with packaging guidance for optional managed services and a live status page."/>
     <meta property="og:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg"/>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/tailwind.css">
+    <link rel="stylesheet" href="css/home-base.css">
     <link rel="stylesheet" href="fonts/fonts.css">
     <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="css/site.css">
     <link rel="stylesheet" href="css/sovereign-synergy.css">
+    <script src="./surfaces.js"></script>
     <script src="icons.js"></script>
     <script src="search.js"></script>
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Conxian Labs | Bitcoin-native infrastructure and open-source software">
+    <meta name="twitter:description" content="Open-source enclave SDK, non-custodial wallet, gateway, and verification nodes, with packaging guidance for optional managed services and a live status page.">
+    <meta name="twitter:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
 </head>
-<body class="cx-labs-home bg-background text-on-background selection:bg-primary selection:text-white">
+<body class="cx-labs-home">
 <header id="cx-nav"></header>
 
-<main id="cx-main" class="relative">
+<main id="cx-main">
     <!-- HERO -->
     <section class="cx-wrap" style="padding-top:4.5rem;padding-bottom:4rem">
         <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:3.5rem;align-items:start" class="cx-hero-grid">
             <div>
-                <div class="inline-flex items-center gap-3 px-4 py-1.5 bg-surface-container rounded-full mb-8">
-                    <span class="material-symbols-outlined text-accent-emerald text-[1.1rem]" style="font-variation-settings: 'FILL' 1;">bolt</span>
-                    <span class="mono-text text-[0.7rem] uppercase tracking-[0.15em] font-bold text-on-surface-variant">Bitcoin-native cloud infrastructure</span>
+                <div class="cx-home-pill">
+                    <span class="material-symbols-outlined cx-home-pill-icon" style="font-variation-settings: 'FILL' 1;">bolt</span>
+                    <span class="mono-text cx-home-eyebrow">Bitcoin-native cloud infrastructure</span>
                 </div>
-                <h1 class="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.02] text-on-background mb-8 font-headline">Bitcoin-native infrastructure, self-serve.</h1>
-                <p class="text-xl text-on-surface-variant leading-relaxed max-w-2xl mb-10 font-light">Conxian Labs gives you a managed gateway, enclave SDK, non-custodial wallet, and verification nodes — with honest packaging guidance and a live status page. Managed gateway access is self-serve by design: pick a plan, pay with Lightning, and your key is issued when the payment settles. Self-serve checkout opens when the Lightning rail is enabled; until then a console account is provisioned on request.</p>
+                <h1 class="cx-home-h1">Bitcoin-native infrastructure, self-serve.</h1>
+                <p class="cx-home-lead">Conxian Labs gives you a managed gateway, enclave SDK, non-custodial wallet, and verification nodes — with honest packaging guidance and a live status page. Managed gateway access is self-serve by design: pick a plan, pay with Lightning, and your key is issued when the payment settles. Self-serve checkout opens when the Lightning rail is enabled; until then a console account is provisioned on request.</p>
                 <div class="cx-btn-row" style="margin-top:0">
                     <a class="cx-btn cx-btn--primary" href="/get-started">Get started</a>
                     <a class="cx-btn cx-btn--ghost" href="/console">Open console</a>
                     <a class="cx-btn cx-btn--ghost" href="/pricing">See pricing</a>
                 </div>
-                <p class="mono-text text-[0.68rem] uppercase tracking-widest text-on-surface-variant" style="margin-top:1.2rem">Self-serve checkout opens with the Lightning rail · Console account on request · Cancel any time</p>
+                <p class="mono-text cx-home-meta" style="margin-top:1.2rem">Self-serve checkout opens with the Lightning rail · Console account on request · Cancel any time</p>
                 <p class="cx-public-bridge">Exploring the open protocol? <a href="https://conxian.org/">Discover the Conxian ecosystem ↗</a></p>
             </div>
             <aside class="cx-card" aria-label="Live platform status">
                 <div style="display:flex;justify-content:space-between;align-items:center">
-                    <span class="mono-text text-[0.65rem] uppercase tracking-widest text-on-surface-variant">Platform status</span>
-                    <span class="material-symbols-outlined text-xs">monitor_heart</span>
+                    <span class="mono-text cx-home-meta cx-home-meta--xs">Platform status</span>
+                    <span class="material-symbols-outlined cx-home-icon-sm">monitor_heart</span>
                 </div>
                 <div id="hero-status" style="margin-top:0.6rem">
                     <p class="cx-lead" style="font-size:0.85rem" id="hero-status-line">Checking live service reachability…</p>
@@ -177,7 +182,7 @@
                     <a class="cx-btn cx-btn--ghost cx-tier-cta" href="/partners">Partner with us</a>
                 </div>
             </div>
-            <p class="mono-text text-[0.68rem] uppercase tracking-widest text-on-surface-variant" style="margin-top:1.5rem">Managed tiers activate once checkout and provisioning are configured. Until then the tier shows as unavailable rather than accepting payment. Availability, support targets, and any SLA are engagement terms, not default product claims.</p>
+            <p class="mono-text cx-home-meta" style="margin-top:1.5rem">Managed tiers activate once checkout and provisioning are configured. Until then the tier shows as unavailable rather than accepting payment. Availability, support targets, and any SLA are engagement terms, not default product claims.</p>
         </div>
     </section>
 

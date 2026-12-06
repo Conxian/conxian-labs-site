@@ -6,8 +6,25 @@ description: This skill should be used when changing the site header, footer, dr
 # Navigation and search (information architecture)
 
 `nav.js` renders the header, footer, and mobile menu at runtime on every page;
-`search.js` holds the client-side index. Both are hand-maintained, so they drift
-from the actual routes unless checked.
+`search.js` holds the page-level client-side index. Both read `surfaces.js` for
+product names, aliases, and routes, so a product is defined once.
+
+## Surface registry
+
+`surfaces.js` is the single definition of every advertised product surface:
+
+- `key`, `name`, `shortName`, `aliases` — canonical labels.
+- `route` — the destination used by the header menu.
+- `page` — the page that owns the surface.
+- `menu` — `products` or `company`.
+- `scope` — `portfolio`, `runtime`, or `tooling`.
+- `maturity` — the public readiness label.
+- `proof` — the repository or artifact that backs the claim.
+- `search` — optional index entry (`title`, `desc`, `url`, `keywords`).
+
+Change a product name or route in `surfaces.js`, not in `nav.js` or `search.js`.
+`tests/surface-registry.test.cjs` fails if the registry, nav fallbacks, search
+index, or page anchors drift apart.
 
 ## Invariants
 
@@ -18,6 +35,8 @@ from the actual routes unless checked.
   fails otherwise.
 - The mobile menu must expose the primary routes plus Pricing, Status, Console,
   and Request access.
+- Page-level entries (changelog, pricing, status, legal pages) stay in
+  `search.js`; product entries come from `surfaces.js`.
 
 ## Dropdown interaction contract
 
@@ -38,11 +57,14 @@ Regression coverage: `tests/nav-dropdown.spec.ts`.
 
 ## Search index rules
 
-- `search.js` `PAGES[].url` must point at a real file. Prefer anchors
+- `search.js` `PAGE_ENTRIES[].url` must point at a real file. Prefer anchors
   (`docs/index.html#gateway`) when several entries share one page.
+- Product entries come from `surfaces.js` `search`; the same file/anchor rules
+  apply. Aliases resolve to the canonical entry rather than adding duplicates.
 - Do not point a surface at a page it does not own (e.g. BOS -> `bos/index.html`,
   never the Enterprise page).
-- Regression coverage: `tests/search-index.test.cjs` (runs in `npm run test:api`).
+- Regression coverage: `tests/search-index.test.cjs` and
+  `tests/surface-registry.test.cjs` (both run in `npm run test:api`).
 
 ## Checklist before committing a nav/search change
 

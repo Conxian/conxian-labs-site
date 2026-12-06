@@ -57,6 +57,7 @@ const pageMetadata = [
   { route: "", title: "Home", desc: "Proof-first software stack for the Conxian ecosystem", priority: 1.0 },
   { route: "sdk", title: "SDK — Conxius Enclave SDK", desc: "Cross-platform enclave and key-management boundaries", priority: 0.9 },
   { route: "docs", title: "Docs — Documentation", desc: "Technical documentation for the Conxian ecosystem", priority: 0.8 },
+  { route: "changelog", title: "Changelog — Conxian Labs", desc: "Dated public record of site changes with the commit or pull request behind each claim", priority: 0.5 },
   { route: "pricing", title: "Pricing & Packaging", desc: "Commercial packaging and plan matrix", priority: 0.7 },
   { route: "get-started", title: "Get Started", desc: "Gated access request and onboarding journey", priority: 0.9 },
   { route: "get-started/signup", title: "Create a free sandbox", desc: "Self-serve sign-up for a free sandbox tenant and API key", priority: 0.9 },

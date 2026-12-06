@@ -6,12 +6,10 @@
   "scripts": {
     "start": "node server.js",
     "test": "playwright test",
-    "build:css": "tailwindcss -i css/tailwind.src.css -o css/tailwind.css --minify",
-    "test:api": "node --test tests/managed-onboarding.test.cjs tests/self-serve.test.cjs tests/discovery.test.cjs tests/status-truth.test.cjs tests/status-estate.test.cjs tests/icon-map.test.cjs tests/search-index.test.cjs tests/page-css-hygiene.test.cjs tests/managed-tier-gate.test.cjs tests/unavailable-status.test.cjs tests/offer-evidence.test.cjs tests/rate-limit.test.cjs tests/site-facts.test.cjs tests/static-surface.test.cjs tests/intake-receiver.test.mjs tests/self-serve-signup.test.cjs tests/console-page.test.cjs tests/itil-framework.test.cjs"
+    "test:api": "node --test tests/managed-onboarding.test.cjs tests/self-serve.test.cjs tests/discovery.test.cjs tests/status-truth.test.cjs tests/status-estate.test.cjs tests/icon-map.test.cjs tests/search-index.test.cjs tests/surface-registry.test.cjs tests/metadata.test.cjs tests/page-css-hygiene.test.cjs tests/managed-tier-gate.test.cjs tests/unavailable-status.test.cjs tests/offer-evidence.test.cjs tests/rate-limit.test.cjs tests/site-facts.test.cjs tests/static-surface.test.cjs tests/intake-receiver.test.mjs tests/self-serve-signup.test.cjs tests/console-page.test.cjs tests/itil-framework.test.cjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "tailwindcss": "^3.4.19"
+    "@playwright/test": "^1.65.1"
   },
   "dependencies": {
     "@playwright/browser-chromium": "^1.65.1",

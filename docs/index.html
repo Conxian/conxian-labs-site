@@ -13,8 +13,23 @@
     <meta property="og:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../package-page.css">
+    <script src="../surfaces.js"></script>
     <script src="../search.js"></script>
     <link rel="stylesheet" href="../css/site.css">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Conxian Labs | Documentation">
+    <meta name="twitter:description" content="Learn how to evaluate and integrate the Conxian Market, Gateway, Wallet, Conxius Enclave SDK, and Core software surfaces.">
+    <meta name="twitter:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.conxian-labs.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Documentation", "item": "https://www.conxian-labs.com/docs"}
+      ]
+    }
+    </script>
 </head>
 <body>
     <header id="cx-nav"></header>
@@ -90,6 +105,26 @@
             </div>
         </section>
 
+        <section class="section" id="libraries">
+            <h2>Install the libraries</h2>
+            <p class="section-intro">Two surfaces publish to crates.io. Pin the published version; do not pin an unreleased tag. The SDK's value-bearing signing path remains conditional, so review its readiness evidence before treating an interface as production-supported.</p>
+            <div class="detail-grid">
+                <article class="detail-card">
+                    <h3>Conxius Enclave SDK</h3>
+                    <pre class="cx-codeblock"><code>cargo add conxius-enclave-sdk@2.1.0</code></pre>
+                    <p>Enclave, key-management, attestation, and signing boundaries. Hardware-provider enablement is a qualification target; value-bearing signing is conditional.</p>
+                    <a class="btn btn-secondary" href="https://crates.io/crates/conxius-enclave-sdk" target="_blank" rel="noopener noreferrer">crates.io</a>
+                </article>
+                <article class="detail-card">
+                    <h3>Core library</h3>
+                    <pre class="cx-codeblock"><code>cargo add lib-conxian-core@0.3.3</code></pre>
+                    <p>Shared protocol primitives, chain adapters, and fail-closed verification boundaries.</p>
+                    <a class="btn btn-secondary" href="https://crates.io/crates/lib-conxian-core" target="_blank" rel="noopener noreferrer">crates.io</a>
+                </article>
+            </div>
+            <p class="section-note">No install command is published here for Gateway, Nexus, Wallet, or Platform: those surfaces are consumed as services, nodes, clients, or operator scaffolding. Follow each repository's own runtime instructions.</p>
+        </section>
+
         <section class="section">
             <h2 id="gateway">Architecture & Integration Specifications</h2>
             <div class="detail-grid">
@@ -116,7 +151,7 @@
             <h2>Ecosystem Components</h2>
             <ul class="inline-list">
                 <li><strong>conxian_market:</strong> Settlement and fee-model SDK under development; execution and settlement paths are not yet live.</li>
-                <li><strong>Conxian Gateway:</strong> Beta and pilot-first integration surface for local discovery, verification, and workflow rehearsal.</li>
+                <li><strong>Conxian Gateway:</strong> Beta/pilot-first integration surface for local discovery, verification, and workflow rehearsal.</li>
                 <li><strong>Conxius Wallet:</strong> Stable, non-custodial, Android-first reference client for demo and integration-to-launch work.</li>
                 <li><strong>Conxius Enclave SDK:</strong> Beta/conditional builder surface for enclave, signing, attestation, and key-management boundaries.</li>
                 <li id="core"><strong>lib-conxian-core:</strong> Live shared foundation with stable API and fail-closed verification boundaries; not a paid tier.</li>

@@ -191,8 +191,9 @@ test("no endpoint asserts an active status for an uncommissioned runtime", () =>
 
 test("the search index does not call Market a live settlement engine", () => {
     // The commercial brief states Market settlement/execution is "not yet live";
-    // the search entry must not contradict that with an "engine" claim.
-    const search = read("search.js");
+    // the search entry must not contradict that with an "engine" claim. Product
+    // entries now live in surfaces.js, so scan both sources.
+    const search = read("search.js") + read("surfaces.js");
     assert.ok(!/Conxian Market — Settlement Engine/.test(search), "search must not label Market a live settlement engine");
     assert.match(search, /Settlement & Fee-Model SDK/);
 });

@@ -27,6 +27,13 @@ state only what is evidenced, and must not invent numbers, SLAs, or entitlements
 - **Domain split.** `conxian.org` = protocol/open-source surface;
   `conxian-labs.com` = corporate/B2B surface. Do not cross-link a customer path
   into an internal operator surface (e.g. the BOS control plane).
+- **Dated changes carry a proof link.** Record public-site changes in
+  `/changelog` with the commit or pull request that made them. Do not describe a
+  change as shipped without that artifact.
+- **Install snippets name a published version.** Use the registry version
+  (crates.io, npm) and link to the package page. Do not pin an unreleased tag or
+  present an interface as production-supported when its maturity label says
+  otherwise.
 
 ## Business vocabulary
 

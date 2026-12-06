@@ -69,7 +69,7 @@ body.cx-labs-home main > section:first-child h1 {
   max-width: 880px;
   text-wrap: balance;
 }
-body.cx-labs-home main > section:first-child p.text-xl {
+body.cx-labs-home main > section:first-child p.cx-home-lead {
   font-size: clamp(1.08rem,1.5vw,1.3rem);
   line-height: 1.77;
   max-width: 670px;

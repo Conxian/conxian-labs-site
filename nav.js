@@ -16,28 +16,41 @@
   var ACCESS_PAGE = "/get-started";
   var STATUS_PAGE = "/status";
 
-  // Each product resolves to a distinct destination (page + in-page anchor)
-  // so the seven surfaces are individually addressable rather than collapsing
-  // several products onto one generic page.
+  // The product menu is derived from surfaces.js so the header, footer, search
+  // index, and tests share one definition. Fallbacks keep the header usable if
+  // that file fails to load; tests/surface-registry.test.cjs fails if the
+  // fallbacks and the registry drift.
+  var REGISTRY = (typeof window !== "undefined" && window.CX_SURFACES) || null;
+  var SURFACES = (REGISTRY && REGISTRY.surfaces) || [];
+  var SURFACE_ROUTES = {};
+  SURFACES.forEach(function (surface) { SURFACE_ROUTES[surface.key] = surface.route; });
+
   var PRODUCT_LINKS = {
-    gateway: "/docs#gateway",
-    sdk: "/sdk#integration-scope",
-    wallet: "/enterprise#capabilities",
-    core: "/docs#core",
-    nexus: "/research#domains",
-    market: "/commercial#market",
-    platform: "/operators#platform",
+    gateway: SURFACE_ROUTES.gateway || "/docs#gateway",
+    sdk: SURFACE_ROUTES.sdk || "/sdk#integration-scope",
+    wallet: SURFACE_ROUTES.wallet || "/enterprise#capabilities",
+    core: SURFACE_ROUTES.core || "/docs#core",
+    nexus: SURFACE_ROUTES.nexus || "/research#domains",
+    market: SURFACE_ROUTES.market || "/commercial#market",
+    platform: SURFACE_ROUTES.platform || "/operators#platform",
+    bos: SURFACE_ROUTES.bos || "/bos",
   };
 
-  var PRODUCTS = [
-    [PRODUCT_LINKS.gateway, "Gateway", "ISO 20022 settlement and compliance middleware"],
-    [PRODUCT_LINKS.sdk, "Enclave SDK", "Cross-platform hardware signing and attestation"],
-    [PRODUCT_LINKS.wallet, "Wallet", "Non-custodial Bitcoin and Stacks client"],
-    [PRODUCT_LINKS.core, "Core library", "Bitcoin cryptographic and proof primitives"],
-    [PRODUCT_LINKS.nexus, "Nexus", "Multi-chain state verification node"],
-    [PRODUCT_LINKS.market, "Market", "Machine-to-machine settlement engine"],
-    [PRODUCT_LINKS.platform, "Platform", "Deployment and container orchestration"],
-  ];
+  var PRODUCTS = SURFACES
+    .filter(function (surface) { return surface.menu === "products"; })
+    .map(function (surface) { return [surface.route, surface.shortName, surface.navBlurb]; });
+
+  if (!PRODUCTS.length) {
+    PRODUCTS = [
+      [PRODUCT_LINKS.gateway, "Gateway", "ISO 20022 settlement and compliance middleware"],
+      [PRODUCT_LINKS.sdk, "Enclave SDK", "Cross-platform hardware signing and attestation"],
+      [PRODUCT_LINKS.wallet, "Wallet", "Non-custodial Bitcoin and Stacks client"],
+      [PRODUCT_LINKS.core, "Core library", "Bitcoin cryptographic and proof primitives"],
+      [PRODUCT_LINKS.nexus, "Nexus", "Multi-chain state verification node"],
+      [PRODUCT_LINKS.market, "Market", "Settlement and fee-model SDK"],
+      [PRODUCT_LINKS.platform, "Platform", "Deployment and container orchestration"],
+    ];
+  }
 
   // Every entry resolves to a distinct destination (page or in-page anchor) so
   // no menu presents two labels for the same target.
@@ -50,7 +63,7 @@
 
   var DEVELOPERS = [
     ["/docs", "Documentation", "Architecture and integration guides"],
-    ["https://github.com/Conxian/conxian-labs-site/releases", "Releases", "Changelog and version history"],
+    ["/changelog", "Changelog", "Dated record with proof links"],
     ["/get-started", "Quickstart", "Request access and provision"],
     ["/status", "Status", "Live service reachability"],
     ["https://github.com/Conxian", "GitHub", "Source and issues"],
@@ -64,7 +77,7 @@
     ["/about", "About", "Who builds and operates the stack"],
     ["/partners", "Partners", "Ecosystem collaborations"],
     ["/research", "Research", "Cryptographic research surfaces"],
-    ["/bos", "BOS", "Public-safe operating model"],
+    [PRODUCT_LINKS.bos, "BOS", "Public-safe operating model"],
     ["/security", "Security", "Posture and disclosure"],
   ];
 
@@ -296,7 +309,7 @@
         [PRODUCT_LINKS.nexus, "Nexus"],
         ["/commercial", "Market"],
       ]) +
-      col("Developers", [["/docs", "Documentation"], ["/get-started", "Quickstart"], ["/status", "Status"], ["/console", "Console"], ["https://github.com/Conxian", "GitHub"]]) +
+      col("Developers", [["/docs", "Documentation"], ["/changelog", "Changelog"], ["/get-started", "Quickstart"], ["/status", "Status"], ["https://github.com/Conxian", "GitHub"]]) +
       col("Company", [["/about", "About"], ["/pricing", "Pricing"], ["/partners", "Partners"], ["/operators", "Operators"], ["/bos", "BOS"]]) +
       col("Legal", [["/privacy", "Privacy"], ["/terms", "Terms"], ["/security", "Security"]]) +
       "</div></div>";
