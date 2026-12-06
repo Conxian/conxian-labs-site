@@ -126,7 +126,7 @@ Conxian operates as an integrated **Business-as-a-Platform (BaaP)** ecosystem po
 
 ## Technical architecture
 
-- Static HTML5 / CSS3 / Vanilla JavaScript
+- Express.js (Node.js) web service with static HTML5 / CSS3 / Vanilla JavaScript
 - "Ivory Foundation" visual standard
 - `JetBrains Mono` typography
 - SVG-based repository relationship schematic

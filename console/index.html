@@ -5,60 +5,42 @@
   <script src="../qrcode.min.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="The Conxian console: provision managed gateways and nodes, manage keys and billing, and cancel services. Console accounts are provisioned on request while self-serve sign-up is being completed.">
+  <meta name="description" content="Provision a managed Conxian gateway: pick a plan, pay with Lightning, and claim your API key when the payment settles. Look up an existing subscription by invoice ID.">
   <title>Console | Conxian Labs</title>
   <link rel="canonical" href="https://www.conxian-labs.com/console">
   <meta property="og:title" content="Console | Conxian Labs">
-  <meta property="og:description" content="Provision, manage and cancel Conxian services from the console. Accounts are provisioned on request.">
+  <meta property="og:description" content="Provision a managed gateway, pay with Lightning, and claim your key when payment settles.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta property="og:url" content="https://www.conxian-labs.com/console">
-  <meta property="og:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
   <link rel="stylesheet" href="../css/site.css">
   <script src="../search.js"></script>
   <style>
-    .cx-console-hero { padding: 4.5rem 0 3rem; }
-    .cx-console-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 2.5rem; }
-    .cx-console-card { background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 14px; padding: 1.8rem; display: flex; flex-direction: column; gap: 0.7rem; }
-    .cx-console-card h3 { font-family: var(--cx-mono); font-size: 0.9rem; }
-    .cx-console-card p { font-size: 0.82rem; color: var(--cx-dim); line-height: 1.6; }
-    .cx-console-card .cx-btn { margin-top: auto; align-self: flex-start; }
-    .cx-panel { background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 14px; overflow: hidden; margin-top: 2rem; }
-    .cx-panel-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 1rem; align-items: center; padding: 1rem 1.4rem; border-bottom: 1px solid var(--cx-line); font-size: 0.82rem; }
-    .cx-panel-row:last-child { border-bottom: 0; }
-    .cx-panel-head { font-family: var(--cx-mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cx-dim); background: var(--cx-surface-low); }
-    .cx-pill { font-family: var(--cx-mono); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 999px; padding: 0.25rem 0.6rem; }
-    .cx-pill--live { background: rgba(31,138,76,0.12); color: var(--cx-ok); }
-    .cx-pill--pending { background: rgba(201,138,0,0.14); color: var(--cx-warn); }
-    .cx-pill--off { background: rgba(85,85,85,0.1); color: var(--cx-dim); }
-    .cx-field select { font-family: inherit; font-size: 0.95rem; color: var(--cx-ink); background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 8px; padding: 0.75rem 0.9rem; }
-    .cx-field select:focus { outline: 2px solid var(--cx-accent); outline-offset: 1px; border-color: var(--cx-accent); }
-    .cx-invoice { display: flex; flex-direction: column; gap: 0.8rem; max-width: 34rem; margin-top: 1.5rem; padding: 1.4rem; background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 14px; }
-    .cx-invoice img { align-self: flex-start; background: var(--cx-on-accent); border: 1px solid var(--cx-line); border-radius: 8px; padding: 6px; }
-    .cx-invoice input { font-family: var(--cx-mono); font-size: 0.72rem; color: var(--cx-ink); background: var(--cx-surface-low); border: 1px solid var(--cx-line); border-radius: 8px; padding: 0.6rem 0.7rem; }
-    .cx-invoice .cx-btn { align-self: flex-start; }
-    .cx-key { display: flex; flex-direction: column; gap: 0.5rem; }
-    .cx-key code { font-family: var(--cx-mono); font-size: 0.8rem; }
-    .cx-status-ok { color: var(--cx-ok); }
-    .cx-status-warn { color: var(--cx-warn); }
-    .cx-status-err { color: var(--cx-bad); }
-    .cx-form-note .cx-pill { margin-right: 0.45rem; vertical-align: middle; }
-    @media (max-width: 900px) {
-      .cx-console-actions { grid-template-columns: 1fr; }
-      .cx-panel-row { grid-template-columns: 1fr 1fr; }
-      .cx-panel-head { display: none; }
-    }
+    .cx-console-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 1.5rem; align-items: start; }
+    .cx-console-plans { display: grid; gap: 0.75rem; border: 0; padding: 0; margin: 0; }
+    .cx-console-legend { font-family: var(--cx-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cx-dim); margin-bottom: 0.4rem; padding: 0; }
+    .cx-plan { display: flex; align-items: flex-start; gap: 0.8rem; padding: 1rem; border: 1px solid var(--cx-line); border-radius: 10px; background: var(--cx-surface); cursor: pointer; }
+    .cx-plan:hover { border-color: var(--cx-accent); }
+    .cx-plan input { margin-top: 0.25rem; accent-color: var(--cx-accent); }
+    .cx-plan-body { display: flex; flex-direction: column; gap: 0.15rem; flex: 1; }
+    .cx-plan-name { font-weight: 700; font-size: 0.9rem; }
+    .cx-plan-note { font-size: 0.76rem; color: var(--cx-dim); }
+    .cx-plan-price { font-family: var(--cx-mono); font-size: 0.74rem; margin-top: 0.15rem; }
+    .cx-plan--selected { border-color: var(--cx-accent); background: var(--cx-surface-low); }
+    .cx-console-amount { font-family: var(--cx-mono); font-size: 0.74rem; color: var(--cx-dim); }
+    @media (max-width: 900px) { .cx-console-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <header id="cx-nav"></header>
   <main id="cx-main">
-    <section class="cx-wrap cx-console-hero">
-      <span class="cx-kicker">Console</span>
-      <h1 class="cx-h2">Provision, manage, and cancel your services.</h1>
-      <p class="cx-lead">Run your managed gateway from one place: create endpoints, issue and rotate API keys, watch metered usage and billing, and cancel. Get a full console account on request, or self-serve with Lightning while the managed tier is live.</p>
-      <div class="cx-btn-row">
-        <a class="cx-btn cx-btn--primary" href="/get-started#request-access">Request access</a>
-        <a class="cx-btn cx-btn--ghost" href="#console-serve">Self-serve checkout</a>
+    <section class="cx-band">
+      <div class="cx-wrap">
+        <span class="cx-kicker">Console</span>
+        <h1 class="cx-h2">Provision, manage, and cancel your services.</h1>
+        <p class="cx-lead">Run a managed gateway from one place: create an endpoint, pay with Lightning, and claim your API key when the payment settles. Console accounts for keys, usage, billing, and cancellation are provisioned on request while self-serve sign-up is being completed.</p>
+        <div class="cx-btn-row">
+          <a class="cx-btn cx-btn--primary" href="/get-started#request-access">Request access</a>
+          <a class="cx-btn cx-btn--ghost" href="#console-serve">Self-serve checkout</a>
+        </div>
       </div>
     </section>
 
@@ -66,24 +48,21 @@
       <div class="cx-wrap">
         <span class="cx-kicker">What you can do</span>
         <h2 class="cx-h2">Everything you need to operate.</h2>
-        <div class="cx-console-actions">
-          <div class="cx-console-card">
+        <div class="cx-grid cx-grid--3">
+          <div class="cx-card">
             <span class="cx-card-num">PROVISION</span>
             <h3>Create a managed gateway</h3>
             <p>Pick a plan and provision a managed gateway endpoint. Your key is issued once payment settles.</p>
-            <a class="cx-btn cx-btn--dark" href="#console-serve">Start provisioning</a>
           </div>
-          <div class="cx-console-card">
+          <div class="cx-card">
             <span class="cx-card-num">MANAGE</span>
             <h3>Keys, usage, and billing</h3>
-            <p>Issue and rotate API keys, inspect metered usage, and see your current plan and next invoice.</p>
-            <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request access</a>
+            <p>Claim your managed key, inspect your balance and endpoint, and see what your subscription covers.</p>
           </div>
-          <div class="cx-console-card">
+          <div class="cx-card">
             <span class="cx-card-num">CONTROL</span>
             <h3>Change or cancel</h3>
-            <p>Upgrade, downgrade, or cancel a service at any time. Cancellation stops billing at the end of the period.</p>
-            <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request access</a>
+            <p>Upgrade, downgrade, or cancel at any time. Cancellation stops billing at the end of the period. Request a full console account to manage a live subscription.</p>
           </div>
         </div>
       </div>
@@ -93,54 +72,102 @@
       <div class="cx-wrap">
         <span class="cx-kicker">Self-serve</span>
         <h2 class="cx-h2">Self-serve managed gateway checkout.</h2>
-        <p class="cx-lead">Pick a plan and create a Lightning invoice. Scan the QR or paste the invoice into any Lightning wallet; the gateway issues your managed API key the moment the payment settles. You can look up an existing subscription by its invoice id at any time.</p>
-        <p class="cx-form-note"><span class="cx-pill cx-pill--pending">Rolling out</span> Available only while the managed tier is live. When it is not, this form points you to the commercial team — or request a full account instead.</p>
-        <p class="cx-form-note" id="ss-pilot-banner" hidden><span class="cx-pill cx-pill--pending">Early access</span> This is a pilot offering — production attestation (independent review) is still pending. Settlement is proposal-only; the gateway never moves funds.</p>
-        <form class="cx-access-form" id="serve-form" novalidate>
-          <div class="cx-field">
-            <label for="ss-plan">Plan</label>
-            <select id="ss-plan" name="plan">
-              <option value="indie">Indie — 37,700 sats / month</option>
-              <option value="business">Business — 128,000 sats / month</option>
-              <option value="enterprise">Enterprise — 1,000,000 sats / month</option>
-            </select>
+        <p class="cx-lead">Pick a plan and create a Lightning invoice. Scan the QR or paste the invoice into any Lightning wallet; the gateway issues your managed API key the moment the payment settles. The site never handles the payment.</p>
+        <p class="cx-form-status" id="tier-status" role="status" aria-live="polite">Checking managed-tier availability…</p>
+
+        <div class="cx-console-grid" style="margin-top:1.5rem">
+          <div>
+            <form class="cx-access-form" id="serve-form" novalidate>
+              <fieldset class="cx-console-plans">
+                <legend class="cx-console-legend">Select a plan</legend>
+                <label class="cx-plan" data-plan="indie">
+                  <input type="radio" name="plan" value="indie">
+                  <span class="cx-plan-body">
+                    <span class="cx-plan-name">Indie</span>
+                    <span class="cx-plan-note">Entry paid tier</span>
+                    <span class="cx-plan-price">37,700 sats / mo</span>
+                  </span>
+                </label>
+                <label class="cx-plan" data-plan="business">
+                  <input type="radio" name="plan" value="business" checked>
+                  <span class="cx-plan-body">
+                    <span class="cx-plan-name">Business</span>
+                    <span class="cx-plan-note">Managed production tier</span>
+                    <span class="cx-plan-price">128,000 sats / mo</span>
+                  </span>
+                </label>
+                <label class="cx-plan" data-plan="enterprise">
+                  <input type="radio" name="plan" value="enterprise">
+                  <span class="cx-plan-body">
+                    <span class="cx-plan-name">Enterprise</span>
+                    <span class="cx-plan-note">Scoped / contract</span>
+                    <span class="cx-plan-price">1,000,000 sats / mo</span>
+                  </span>
+                </label>
+              </fieldset>
+              <p class="cx-form-note">Reference rate card; the gateway sets the invoice amount. Free sandbox? <a href="/get-started/signup">Create a sandbox</a>. See <a href="/pricing">pricing</a> for packaging detail.</p>
+              <div class="cx-field">
+                <label for="ss-email">Email for receipts and key recovery</label>
+                <input id="ss-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@company.com">
+                <p class="cx-form-note">No account or password required. Save your invoice ID to look up your subscription later.</p>
+              </div>
+              <div class="cx-btn-row">
+                <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Pay with Lightning</button>
+                <button class="cx-btn cx-btn--dark" type="button" id="ss-card">Pay by card</button>
+              </div>
+              <p class="cx-form-note">Card payments continue on our payment provider's hosted checkout. We never see or store your card details.</p>
+              <p class="cx-form-status" id="ss-status" role="status" aria-live="polite"></p>
+            </form>
           </div>
-          <div class="cx-field">
-            <label for="ss-email">Email</label>
-            <input id="ss-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@company.com">
-          </div>
-          <div class="cx-btn-row">
-            <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Pay with Lightning</button>
-            <button class="cx-btn cx-btn--dark" type="button" id="ss-card">Pay by card</button>
-          </div>
-          <p class="cx-form-status" id="ss-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="cx-invoice" id="ss-invoice" hidden>
-          <img id="ss-qr" alt="Lightning invoice QR code" width="220" height="220" hidden>
-          <p class="cx-form-note" id="ss-qr-note" hidden>The invoice QR could not be rendered — paste the invoice text below into any Lightning wallet.</p>
-          <p class="cx-form-status" id="ss-invoice-meta"></p>
-          <label for="ss-bolt11">Lightning invoice</label>
-          <input id="ss-bolt11" type="text" readonly>
-          <p class="cx-form-note">Invoice id — save this to look up your subscription later: <code id="ss-invoice-id"></code></p>
-          <button class="cx-btn cx-btn--dark" type="button" id="ss-claim">I have paid — issue my key</button>
-          <p class="cx-form-status" id="ss-claim-status" role="status" aria-live="polite"></p>
-          <div class="cx-key" id="ss-key" hidden>
-            <label for="ss-apikey">Managed API key — shown once, store it now</label>
-            <input id="ss-apikey" type="text" readonly>
-            <p class="cx-form-note">Endpoint: <code id="ss-endpoint"></code></p>
+
+          <div>
+            <div class="cx-invoice" id="ss-placeholder">
+              <p class="cx-form-note">Your Lightning invoice, invoice ID, and API key appear here after you create an invoice. Nothing is shown until the gateway returns a real invoice.</p>
+            </div>
+            <div class="cx-invoice" id="ss-invoice" hidden>
+              <p class="cx-console-amount" id="ss-amount">128,000 sats / mo</p>
+              <img id="ss-qr" alt="Lightning invoice QR code" width="220" height="220" hidden>
+              <p class="cx-form-note" id="ss-qr-note" hidden>The invoice QR could not be rendered — paste the invoice text below into any Lightning wallet.</p>
+              <p class="cx-form-status" id="ss-invoice-meta"></p>
+              <label for="ss-bolt11">Lightning invoice</label>
+              <input id="ss-bolt11" type="text" readonly>
+              <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-bolt11">Copy invoice</button>
+              <p class="cx-form-note">Invoice ID — save this to look up your subscription later: <code id="ss-invoice-id"></code></p>
+              <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-invoice-id">Copy invoice ID</button>
+              <button class="cx-btn cx-btn--dark" type="button" id="ss-claim">I have paid — issue my key</button>
+              <p class="cx-form-status" id="ss-claim-status" role="status" aria-live="polite"></p>
+              <div class="cx-key" id="ss-key" hidden>
+                <label for="ss-apikey">Managed API key — shown once, store it now</label>
+                <input id="ss-apikey" type="text" readonly>
+                <button class="cx-btn cx-btn--ghost" type="button" data-copy-target="ss-apikey">Copy key</button>
+                <p class="cx-form-note">Endpoint: <code id="ss-endpoint"></code></p>
+              </div>
+            </div>
           </div>
         </div>
-        <form class="cx-access-form" id="lookup-form" novalidate style="margin-top:1.5rem">
+      </div>
+    </section>
+
+    <section class="cx-band cx-band--low" id="console-lookup">
+      <div class="cx-wrap">
+        <span class="cx-kicker">Manage</span>
+        <h2 class="cx-h2">Look up an existing subscription.</h2>
+        <p class="cx-lead">Paste the invoice ID from checkout to see whether the payment settled and which endpoint is active. To rotate keys, change plan, or cancel a live subscription, request a full console account.</p>
+        <form class="cx-access-form" id="lookup-form" novalidate>
           <div class="cx-field">
-            <label for="lk-invoice">Look up an existing subscription</label>
-            <input id="lk-invoice" name="invoiceId" type="text" placeholder="Paste your invoice id" autocomplete="off">
+            <label for="lk-invoice">Invoice ID</label>
+            <input id="lk-invoice" name="invoiceId" type="text" placeholder="inv_..." autocomplete="off">
           </div>
-          <button class="cx-btn cx-btn--ghost" type="submit" id="lk-submit">Check status</button>
+          <div class="cx-btn-row">
+            <button class="cx-btn cx-btn--primary" type="submit" id="lk-submit">Check status</button>
+            <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request a full console account</a>
+          </div>
           <p class="cx-form-status" id="lk-status" role="status" aria-live="polite"></p>
         </form>
-        <div class="cx-btn-row">
-          <a class="cx-btn cx-btn--primary" href="/get-started#request-access">Request a full console account</a>
-          <a class="cx-btn cx-btn--ghost" href="/status">Live service status</a>
+        <div class="cx-invoice" id="lk-result" hidden>
+          <p class="cx-form-status" id="lk-summary"></p>
+          <p class="cx-form-note">Endpoint: <code id="lk-endpoint"></code></p>
+          <p class="cx-form-note">Balance: <code id="lk-balance"></code></p>
         </div>
       </div>
     </section>
@@ -155,45 +182,108 @@
         el.textContent = text;
       }
 
-      // Show the honest "Early access / pilot" banner when the managed tier is in
-      // pilot mode (production attestation still pending). Org-wide directive:
-      // sell a clearly-labelled pilot now, earn the production tier later.
-      fetch("/api/pricing/managed").then(function (r) { return r.json(); }).then(function (p) {
-        var b = document.getElementById("ss-pilot-banner");
-        if (b && p && p.pilot === true) b.hidden = false;
-      }).catch(function () {});
+      var PLANS = {
+        indie: { name: "Indie", sats: 37700 },
+        business: { name: "Business", sats: 128000 },
+        enterprise: { name: "Enterprise", sats: 1000000 }
+      };
 
       var serveForm = document.getElementById("serve-form");
-      if (serveForm) {
-        var planSel = document.getElementById("ss-plan");
-        var email = document.getElementById("ss-email");
-        var status = document.getElementById("ss-status");
-        var invoiceBox = document.getElementById("ss-invoice");
-        var qr = document.getElementById("ss-qr");
-        var qrNote = document.getElementById("ss-qr-note");
-        var meta = document.getElementById("ss-invoice-meta");
-        var bolt11 = document.getElementById("ss-bolt11");
-        var claimBtn = document.getElementById("ss-claim");
-        var claimStatus = document.getElementById("ss-claim-status");
-        var keyBox = document.getElementById("ss-key");
-        var active = null;
+      var submitBtn = document.getElementById("ss-submit");
+      var cardBtn = document.getElementById("ss-card");
+      var email = document.getElementById("ss-email");
+      var status = document.getElementById("ss-status");
+      var invoiceBox = document.getElementById("ss-invoice");
+      var placeholder = document.getElementById("ss-placeholder");
+      var amountEl = document.getElementById("ss-amount");
+      var qr = document.getElementById("ss-qr");
+      var qrNote = document.getElementById("ss-qr-note");
+      var meta = document.getElementById("ss-invoice-meta");
+      var bolt11 = document.getElementById("ss-bolt11");
+      var claimBtn = document.getElementById("ss-claim");
+      var claimStatus = document.getElementById("ss-claim-status");
+      var keyBox = document.getElementById("ss-key");
+      var active = null;
 
+      function selectedPlan() {
+        var el = document.querySelector('input[name="plan"]:checked');
+        return el ? el.value : "business";
+      }
+
+      function markSelected() {
+        var plans = document.querySelectorAll(".cx-plan");
+        for (var i = 0; i < plans.length; i++) {
+          var input = plans[i].querySelector("input");
+          plans[i].classList.toggle("cx-plan--selected", !!(input && input.checked));
+        }
+        if (amountEl) {
+          var plan = PLANS[selectedPlan()];
+          if (plan) amountEl.textContent = plan.sats.toLocaleString("en-US") + " sats / mo";
+        }
+      }
+
+      function resetInvoice() {
+        active = null;
+        if (invoiceBox) invoiceBox.hidden = true;
+        if (placeholder) placeholder.hidden = false;
+        if (keyBox) keyBox.hidden = true;
+        if (qr) { qr.removeAttribute("src"); qr.hidden = true; }
+        if (qrNote) qrNote.hidden = true;
+        setState(claimStatus, "", "");
+      }
+
+      var planInputs = document.querySelectorAll('input[name="plan"]');
+      for (var i = 0; i < planInputs.length; i++) {
+        planInputs[i].addEventListener("change", function () {
+          markSelected();
+          resetInvoice();
+        });
+      }
+      markSelected();
+
+      // Availability is server truth, not a static badge. The managed tier is
+      // sold only when the gateway billing rail and the platform offer agree.
+      fetch("/api/pricing/managed").then(function (r) { return r.json(); }).then(function (p) {
+        var tier = document.getElementById("tier-status");
+        if (!p || !tier) return;
+        if (p.pilot === true) {
+          setState(tier, "warn", "Early access pilot — production attestation is still pending. Settlement is proposal-only; the gateway never moves funds.");
+        } else if (p.availability === "available" || p.productionSupported === true) {
+          setState(tier, "ok", "Managed tier is live on the Lightning rail.");
+        } else {
+          setState(tier, "error", "Managed checkout is not available right now. Request access and the team will scope it.");
+          if (submitBtn) submitBtn.disabled = true;
+          if (cardBtn) cardBtn.disabled = true;
+        }
+      }).catch(function () {
+        var tier = document.getElementById("tier-status");
+        setState(tier, "warn", "Could not confirm managed-tier availability. Checkout will fail closed if the rail is not configured.");
+      });
+
+      function validEmail() {
+        var addr = (email && email.value || "").trim();
+        if (!addr || addr.indexOf("@") < 0) {
+          setState(status, "error", "Enter a valid email address.");
+          return null;
+        }
+        return addr;
+      }
+
+      if (serveForm) {
         serveForm.addEventListener("submit", function (e) {
           e.preventDefault();
-          var addr = (email.value || "").trim();
-          if (!addr || addr.indexOf("@") < 0) { setState(status, "error", "Enter a valid email address."); return; }
+          var addr = validEmail();
+          if (!addr) return;
           setState(status, "", "Creating a Lightning invoice…");
           fetch("/api/onboarding/subscribe", {
             method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify({ tier: "managed", plan: planSel.value, email: addr })
+            body: JSON.stringify({ tier: "managed", plan: selectedPlan(), email: addr })
           }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
             .then(function (res) {
               if (res.ok && res.body.paymentRequest) {
                 active = { plan: res.body.plan, invoiceId: res.body.invoiceId, email: addr };
-                invoiceBox.hidden = false;
-                // Render the BOLT11 invoice locally as a data: URI so the payment
-                // request never leaves the browser (no third-party QR service)
-                // and the CSP stays img-src 'self' data:.
+                if (invoiceBox) invoiceBox.hidden = false;
+                if (placeholder) placeholder.hidden = true;
                 try {
                   var code = qrcode(0, "M");
                   code.addData(res.body.paymentRequest);
@@ -202,8 +292,7 @@
                   qr.hidden = false;
                   if (qrNote) qrNote.hidden = true;
                 } catch (err) {
-                  qr.removeAttribute("src");
-                  qr.hidden = true;
+                  if (qr) { qr.removeAttribute("src"); qr.hidden = true; }
                   if (qrNote) qrNote.hidden = false;
                 }
                 bolt11.value = res.body.paymentRequest;
@@ -211,7 +300,7 @@
                   " · expires " + new Date(res.body.expiresAt * 1000).toLocaleTimeString();
                 var invIdEl = document.getElementById("ss-invoice-id");
                 if (invIdEl) invIdEl.textContent = res.body.invoiceId;
-                keyBox.hidden = true;
+                if (keyBox) keyBox.hidden = true;
                 setState(status, "ok", "Invoice ready — pay it from any Lightning wallet.");
                 setState(claimStatus, "", "");
                 return;
@@ -221,14 +310,13 @@
             .catch(function () { setState(status, "error", "Could not reach onboarding. Please try again later."); });
         });
 
-        var cardBtn = document.getElementById("ss-card");
         if (cardBtn) cardBtn.addEventListener("click", function () {
-          var addr = (email.value || "").trim();
-          if (!addr || addr.indexOf("@") < 0) { setState(status, "error", "Enter a valid email address."); return; }
+          var addr = validEmail();
+          if (!addr) return;
           setState(status, "", "Starting secure card checkout…");
           fetch("/api/onboarding/card", {
             method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify({ tier: "managed", plan: planSel.value, email: addr })
+            body: JSON.stringify({ tier: "managed", plan: selectedPlan(), email: addr })
           }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
             .then(function (res) {
               if (res.ok && res.body && res.body.authorizationUrl) {
@@ -240,27 +328,42 @@
             })
             .catch(function () { setState(status, "error", "Could not reach the card rail. Try again shortly."); });
         });
+      }
 
+      if (claimBtn) claimBtn.addEventListener("click", function () {
+        if (!active) return;
+        setState(claimStatus, "", "Checking settlement…");
+        fetch("/api/onboarding/verify", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify(active)
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
+          .then(function (res) {
+            if (res.ok && res.body.apiKey) {
+              document.getElementById("ss-apikey").value = res.body.apiKey;
+              var ep = document.getElementById("ss-endpoint");
+              if (ep) ep.textContent = res.body.endpoint || "";
+              keyBox.hidden = false;
+              setState(claimStatus, "ok", "Key issued — store it now, it is shown once.");
+              return;
+            }
+            setState(claimStatus, "warn", res.body.next || res.body.error || "The payment is not settled yet.");
+          })
+          .catch(function () { setState(claimStatus, "error", "Could not reach the billing rail. Try again shortly."); });
+      });
 
-        if (claimBtn) claimBtn.addEventListener("click", function () {
-          if (!active) return;
-          setState(claimStatus, "", "Checking settlement…");
-          fetch("/api/onboarding/verify", {
-            method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify(active)
-          }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
-            .then(function (res) {
-              if (res.ok && res.body.apiKey) {
-                document.getElementById("ss-apikey").value = res.body.apiKey;
-                var ep = document.getElementById("ss-endpoint");
-                if (ep) ep.textContent = res.body.endpoint || "";
-                keyBox.hidden = false;
-                setState(claimStatus, "ok", "Key issued — store it now, it is shown once.");
-                return;
-              }
-              setState(claimStatus, "warn", res.body.next || res.body.error || "The payment is not settled yet.");
-            })
-            .catch(function () { setState(claimStatus, "error", "Could not reach the billing rail. Try again shortly."); });
+      var copyButtons = document.querySelectorAll("[data-copy-target]");
+      for (var c = 0; c < copyButtons.length; c++) {
+        copyButtons[c].addEventListener("click", function () {
+          var el = document.getElementById(this.getAttribute("data-copy-target"));
+          if (!el) return;
+          var text = ("value" in el && el.value) ? el.value : el.textContent;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+          }
+          var btn = this;
+          var original = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = original; }, 1200);
         });
       }
 
@@ -268,16 +371,22 @@
       if (lookupForm) {
         var lkInput = document.getElementById("lk-invoice");
         var lkStatus = document.getElementById("lk-status");
+        var lkResult = document.getElementById("lk-result");
         lookupForm.addEventListener("submit", function (e) {
           e.preventDefault();
           var id = (lkInput.value || "").trim();
-          if (!id) { setState(lkStatus, "error", "Paste your invoice id."); return; }
+          if (!id) { setState(lkStatus, "error", "Paste your invoice ID."); return; }
           setState(lkStatus, "", "Checking…");
+          if (lkResult) lkResult.hidden = true;
           fetch("/api/onboarding/status?invoiceId=" + encodeURIComponent(id))
             .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
             .then(function (res) {
               if (res.ok && res.body.entitlement === "active") {
-                setState(lkStatus, "ok", "Active — " + res.body.balanceSats + " sats credit. Endpoint: " + res.body.endpoint);
+                document.getElementById("lk-summary").textContent = "Active — " + res.body.balanceSats + " sats credit.";
+                document.getElementById("lk-endpoint").textContent = res.body.endpoint || "";
+                document.getElementById("lk-balance").textContent = res.body.balanceSats + " sats";
+                if (lkResult) lkResult.hidden = false;
+                setState(lkStatus, "ok", "Subscription is active.");
                 return;
               }
               if (res.ok) { setState(lkStatus, "warn", res.body.next || "No settled credit yet."); return; }

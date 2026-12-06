@@ -1,5 +1,18 @@
 # Conxian Labs Site — Development Context
 
+## Read first (before changing anything)
+
+1. This file and the repo skills in `.agents/skills/` (`conxian-design-system`,
+   `conxian-nav-and-search`, `conxian-status-truth`, `conxian-evidence-claims`).
+2. `CONTRIBUTING.md` — Ivory Foundation, JetBrains Mono, WCAG AAA, and the
+   feature → `dev` → `staged` → `main` promotion rules.
+3. `README.md` — deployment posture and the `conxian.org` / `conxian-labs.com`
+   domain boundary.
+4. The page inventory below, then the tests that cover the surface you touch.
+
+Do not infer a page's state from a green homepage: run `npm run test:api` and the
+targeted Playwright specs.
+
 ## Build & Test
 - **Install:** `npm install`
 - **Dev server:** `npm start` (Express on port 3000)

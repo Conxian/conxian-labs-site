@@ -15,19 +15,6 @@
   <meta property="og:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
   <link rel="stylesheet" href="../css/site.css">
   <script src="../search.js"></script>
-  <style>
-    .cx-field select { font-family: inherit; font-size: 0.95rem; color: var(--cx-ink); background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 8px; padding: 0.75rem 0.9rem; }
-    .cx-field select:focus { outline: 2px solid var(--cx-accent); outline-offset: 1px; border-color: var(--cx-accent); }
-    .cx-invoice { display: flex; flex-direction: column; gap: 0.8rem; max-width: 34rem; margin-top: 1.5rem; padding: 1.4rem; background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 14px; }
-    .cx-invoice img { align-self: flex-start; background: var(--cx-on-accent); border: 1px solid var(--cx-line); border-radius: 8px; padding: 6px; }
-    .cx-invoice input { font-family: var(--cx-mono); font-size: 0.72rem; color: var(--cx-ink); background: var(--cx-surface-low); border: 1px solid var(--cx-line); border-radius: 8px; padding: 0.6rem 0.7rem; }
-    .cx-invoice .cx-btn { align-self: flex-start; }
-    .cx-key { display: flex; flex-direction: column; gap: 0.5rem; }
-    .cx-key code { font-family: var(--cx-mono); font-size: 0.8rem; }
-    .cx-status-ok { color: var(--cx-ok); }
-    .cx-status-warn { color: var(--cx-warn); }
-    .cx-status-err { color: var(--cx-bad); }
-  </style>
 </head>
 <body>
   <header id="cx-nav"></header>
@@ -176,11 +163,11 @@
         <p class="cx-lead">We keep this list honest. A capability appears as available only when the route, deployment, and payment path are actually wired.</p>
         <div class="cx-grid cx-grid--3" style="margin-top:2rem">
           <div class="cx-card">
-          <div class="cx-card">
             <span class="cx-card-num">AVAILABLE NOW</span>
             <h3>Free sandbox</h3>
             <p>Self-serve sign-up for a sandbox tenant and an API key, where the deployment enables it. <a href="/get-started/signup">Create a sandbox</a>.</p>
           </div>
+          <div class="cx-card">
             <span class="cx-card-num">SELF-SERVE</span>
             <h3>Managed gateway</h3>
             <p>Pick a plan, pay with Lightning, and receive your managed API key when the payment settles. Self-serve checkout opens when the rail is enabled. <a href="#self-serve">Buy a managed gateway</a>.</p>
