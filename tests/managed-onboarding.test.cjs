@@ -229,6 +229,7 @@ test("a configured deployment relays a Paystack card checkout without claiming e
     // The site never sends an amount: the gateway owns the price.
     assert.equal(seenBody.amount, undefined);
     assert.equal(seenBody.tenant_id, body.tenantId);
+    assert.match(seenBody.callback_url, /^https?:\/\/[^/]+\/console\/card-return\/$/);
     for (const field of ["apiKey", "license", "provisioned"]) assert.equal(body[field], undefined);
   } finally {
     global.fetch = realFetch;
