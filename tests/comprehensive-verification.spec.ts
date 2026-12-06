@@ -184,7 +184,8 @@ test.describe('Conxian Labs Comprehensive Site Verification', () => {
 
             for (const link of navLinks) {
                 const href = await link.getAttribute('href');
-                if (href && href !== '/') {
+                // Dynamic JSON endpoints are served by server.js, not static files.
+                if (href && href !== '/' && !href.startsWith('/api/')) {
                     // In-page anchors (e.g. /docs#gateway) address a section of a
                     // real page, so resolve the path portion and verify the
                     // fragment actually exists on the target page.
