@@ -49,6 +49,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* The hidden attribute must beat component display rules such as
+ * .cx-invoice { display: flex }. Without this, invoice and key boxes render
+ * before the gateway has returned real data. */
+[hidden] { display: none !important; }
+
 .cx-skip {
   position: absolute;
   left: -9999px;
@@ -374,6 +379,7 @@ body {
   border: 1px solid transparent;
   cursor: pointer;
 }
+.cx-btn:disabled { opacity: 0.55; cursor: not-allowed; pointer-events: none; }
 .cx-btn--primary { background: var(--cx-accent); color: var(--cx-on-accent); }
 .cx-btn--primary:hover { background: var(--cx-accent-dim); }
 .cx-btn--dark { background: var(--cx-ink); color: var(--cx-on-accent); }
