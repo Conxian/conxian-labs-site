@@ -1,0 +1,41 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+// The console is the self-serve provisioning surface. An earlier design for it
+// shipped a hardcoded BOLT11, a plausible fake API key, raw card fields, and a
+// third-party Tailwind/fonts CDN. This pins the page to the real onboarding
+// endpoints and the repo design system so that design cannot return.
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "console", "index.html"), "utf8");
+
+test("console checkout is wired to the real onboarding endpoints", () => {
+    for (const endpoint of [
+        "/api/pricing/managed",
+        "/api/onboarding/subscribe",
+        "/api/onboarding/verify",
+        "/api/onboarding/status",
+    ]) {
+        assert.ok(html.includes(endpoint), `console must call ${endpoint}`);
+    }
+});
+
+test("console never fabricates a key, invoice, or card form", () => {
+    assert.ok(!/cx_live_[0-9a-f]/i.test(html), "console must not hardcode a fake API key");
+    assert.ok(!/Math\.random\(\)/.test(html), "console must not invent a key client-side");
+    assert.ok(!/4242/.test(html), "console must not show a fake card number");
+    assert.ok(!/\bCVC\b/i.test(html), "console must not collect card CVC in-page");
+    assert.ok(!/lnbc[0-9a-z]+1p/i.test(html), "console must not hardcode a BOLT11 invoice");
+});
+
+test("console uses the repo design system and no third-party CDNs", () => {
+    assert.ok(html.includes('href="../css/site.css"'), "console must load the shared site stylesheet");
+    assert.ok(html.includes('id="cx-nav"') && html.includes('id="cx-footer"'), "console must use the shared nav/footer");
+    assert.ok(html.includes("nav.js"), "console must load nav.js");
+    assert.ok(html.includes("qrcode.min.js"), "console must render the invoice QR locally");
+    assert.ok(
+        !/cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|material-symbols/i.test(html),
+        "console must not use third-party CDNs",
+    );
+});

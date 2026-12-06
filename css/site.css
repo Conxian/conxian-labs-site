@@ -403,6 +403,19 @@ body {
 .cx-form-note { font-size: 0.78rem; color: var(--cx-dim); margin: 0; }
 .cx-form-note a { color: var(--cx-accent); }
 
+/* Checkout widgets shared by /console and /get-started. */
+.cx-field select { font-family: inherit; font-size: 0.95rem; color: var(--cx-ink); background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 8px; padding: 0.75rem 0.9rem; }
+.cx-field select:focus { outline: 2px solid var(--cx-accent); outline-offset: 1px; border-color: var(--cx-accent); }
+.cx-invoice { display: flex; flex-direction: column; gap: 0.8rem; max-width: 34rem; margin-top: 1.5rem; padding: 1.4rem; background: var(--cx-surface); border: 1px solid var(--cx-line); border-radius: 14px; }
+.cx-invoice img { align-self: flex-start; background: #fff; border: 1px solid var(--cx-line); border-radius: 8px; padding: 6px; }
+.cx-invoice input { font-family: var(--cx-mono); font-size: 0.72rem; color: var(--cx-ink); background: var(--cx-surface-low); border: 1px solid var(--cx-line); border-radius: 8px; padding: 0.6rem 0.7rem; }
+.cx-invoice .cx-btn { align-self: flex-start; }
+.cx-key { display: flex; flex-direction: column; gap: 0.5rem; }
+.cx-key code { font-family: var(--cx-mono); font-size: 0.8rem; }
+.cx-status-ok { color: var(--cx-ok); }
+.cx-status-warn { color: var(--cx-warn); }
+.cx-status-err { color: var(--cx-bad); }
+
 @media (max-width: 1100px) {
   .cx-links { display: none; }
   .cx-burger { display: block; }

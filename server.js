@@ -57,7 +57,7 @@ const pageMetadata = [
   { route: "pricing", title: "Pricing & Packaging", desc: "Commercial packaging and plan matrix", priority: 0.7 },
   { route: "get-started", title: "Get Started", desc: "Gated access request and onboarding journey", priority: 0.9 },
   { route: "get-started/signup", title: "Create a free sandbox", desc: "Self-serve sign-up for a free sandbox tenant and API key", priority: 0.9 },
-  { route: "console", title: "Console", desc: "Manage Conxian services (team-provisioned while self-serve sign-up completes)", priority: 0.9 },
+  { route: "console", title: "Console", desc: "Provision a managed gateway self-serve, claim your key, and look up a subscription", priority: 0.9 },
   { route: 'commercial', title: "Commercial Brief", desc: "Executive buyer brief and ecosystem readiness", priority: 0.8 },
   { route: 'commercial/pilot', title: "Scoped Pilot Brief", desc: "Bounded pilot narrative and evaluation criteria", priority: 0.8 },
   { route: "partners", title: "Partners", desc: "Ecosystem partners and collaborative initiatives", priority: 0.6 },
