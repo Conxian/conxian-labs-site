@@ -14,6 +14,7 @@ const SUBPAGES = [
     "changelog/index.html",
     "commercial/index.html",
     "commercial/pilot/index.html",
+    "account/index.html",
     "console/index.html",
     "docs/index.html",
     "enterprise/index.html",
