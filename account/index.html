@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../logger.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in with Google or Microsoft to recover a Conxian gateway subscription, check status, and keep your invoice reference in one place.">
+  <title>Account | Conxian Labs</title>
+  <link rel="canonical" href="https://www.conxian-labs.com/account">
+  <meta property="og:title" content="Account | Conxian Labs">
+  <meta property="og:description" content="Sign in with Google or Microsoft to recover your gateway subscription.">
+  <meta property="og:url" content="https://www.conxian-labs.com/account">
+  <meta property="og:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+  <script src="../surfaces.js"></script>
+  <script src="../search.js"></script>
+  <style>
+    .cx-account-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: 1.5rem; }
+    .cx-account-panel { padding: 1.5rem; border: 1px solid var(--cx-line); border-radius: 14px; background: var(--cx-surface); }
+    .cx-account-panel h2 { margin-top: 0; }
+    .cx-sso-row { display: grid; gap: 0.75rem; margin-top: 1rem; }
+    .cx-sso-btn { display: flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%; padding: 0.85rem 1rem; border: 1px solid var(--cx-line); border-radius: 10px; background: var(--cx-surface); color: var(--cx-ink); font-weight: 700; text-decoration: none; }
+    .cx-sso-btn:hover { border-color: var(--cx-accent); color: var(--cx-accent); }
+    .cx-account-email { font-family: var(--cx-mono); overflow-wrap: anywhere; }
+    @media (max-width: 900px) { .cx-account-grid { grid-template-columns: 1fr; } }
+  </style>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Account | Conxian Labs">
+  <meta name="twitter:description" content="Sign in with Google or Microsoft to recover your gateway subscription.">
+  <meta name="twitter:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.conxian-labs.com/"},
+      {"@type": "ListItem", "position": 2, "name": "Account", "item": "https://www.conxian-labs.com/account"}
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header id="cx-nav"></header>
+  <main id="cx-main">
+    <section class="cx-band">
+      <div class="cx-wrap">
+        <span class="cx-kicker">Account</span>
+        <h1 class="cx-h2">Your gateway account.</h1>
+        <p class="cx-lead">Sign in with the work account you used at checkout. The site keeps only a signed session cookie; it does not hold your payment details or a directory of users.</p>
+      </div>
+    </section>
+
+    <section class="cx-band cx-band--low">
+      <div class="cx-wrap">
+        <div class="cx-account-grid">
+          <div class="cx-account-panel" id="account-signed-out">
+            <span class="cx-card-num">SIGN IN</span>
+            <h2 class="cx-h2">Continue with your identity provider.</h2>
+            <p>Google Workspace and Microsoft 365 accounts are supported where the deployment has registered its OAuth client. No password is stored by Conxian.</p>
+            <div class="cx-sso-row" id="sso-buttons" hidden></div>
+            <p class="cx-form-note" id="sso-note" role="status" aria-live="polite">Checking sign-in configuration…</p>
+            <p class="cx-form-note">Prefer invoice-only access? Use the <a href="/console#console-lookup">console lookup</a>. No account is required to pay or to read the invoice state.</p>
+          </div>
+
+          <div class="cx-account-panel" id="account-signed-in" hidden>
+            <span class="cx-card-num">SIGNED IN</span>
+            <h2 class="cx-h2">Welcome back.</h2>
+            <p class="cx-account-email" id="account-email"></p>
+            <p class="cx-form-note" id="account-provider"></p>
+            <a class="cx-btn cx-btn--ghost" href="/auth/logout">Sign out</a>
+            <hr style="border:0;border-top:1px solid var(--cx-line);margin:1.25rem 0">
+            <h3>Subscription lookup</h3>
+            <p class="cx-form-note">Paste the invoice ID from checkout to read the gateway’s live state. Key rotation and plan changes are gated by the gateway’s tenant key.</p>
+            <form class="cx-access-form" id="account-lookup" novalidate>
+              <div class="cx-field">
+                <label for="account-invoice">Invoice ID</label>
+                <input id="account-invoice" name="invoiceId" type="text" placeholder="inv_..." autocomplete="off">
+              </div>
+              <button class="cx-btn cx-btn--primary" type="submit">Check status</button>
+              <p class="cx-form-status" id="account-status" role="status" aria-live="polite"></p>
+            </form>
+            <div class="cx-invoice" id="account-result" hidden>
+              <p class="cx-form-status" id="account-summary"></p>
+              <p class="cx-form-note">Endpoint: <code id="account-endpoint"></code></p>
+              <p class="cx-form-note">Balance: <code id="account-balance"></code></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="cx-footer"></footer>
+  <script src="../nav.js"></script>
+  <script src="../onboarding.js"></script>
+  <script>
+    (function () {
+      var O = window.Onboarding;
+      var signedOut = document.getElementById("account-signed-out");
+      var signedIn = document.getElementById("account-signed-in");
+      var ssoButtons = document.getElementById("sso-buttons");
+      var ssoNote = document.getElementById("sso-note");
+
+      function renderProviders(providers) {
+        if (!providers || !providers.length) {
+          ssoNote.textContent = "Single sign-on is not configured on this deployment yet. Use the console invoice lookup, or ask the team to enable Google or Microsoft sign-in.";
+          return;
+        }
+        ssoButtons.hidden = false;
+        ssoNote.textContent = "You will be redirected to your provider. Conxian never sees your password.";
+        providers.forEach(function (provider) {
+          var link = document.createElement("a");
+          link.className = "cx-sso-btn";
+          link.href = "/auth/" + encodeURIComponent(provider.id);
+          link.textContent = "Continue with " + provider.name;
+          ssoButtons.appendChild(link);
+        });
+      }
+
+      fetch("/auth/providers").then(function (r) { return r.json(); }).then(function (d) {
+        renderProviders(d && d.providers);
+      }).catch(function () {
+        ssoNote.textContent = "Could not check sign-in configuration. Use the console invoice lookup.";
+      });
+
+      fetch("/api/account").then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.authenticated && d.account) {
+          signedOut.hidden = true;
+          signedIn.hidden = false;
+          document.getElementById("account-email").textContent = d.account.email;
+          document.getElementById("account-provider").textContent = "Signed in with " + (d.account.provider || "SSO") + ".";
+          return;
+        }
+        signedOut.hidden = false;
+        signedIn.hidden = true;
+      }).catch(function () {
+        signedOut.hidden = false;
+        signedIn.hidden = true;
+      });
+
+      var form = document.getElementById("account-lookup");
+      if (!form) return;
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var input = document.getElementById("account-invoice");
+        var status = document.getElementById("account-status");
+        var result = document.getElementById("account-result");
+        var id = (input.value || "").trim();
+        if (!id) { O.setState(status, "error", "Paste your invoice ID."); return; }
+        O.setState(status, "", "Checking…");
+        if (result) result.hidden = true;
+        O.lookup(id).then(function (res) {
+          if (res.ok && res.body.entitlement === "active") {
+            document.getElementById("account-summary").textContent = "Active — " + res.body.balanceSats + " sats credit.";
+            document.getElementById("account-endpoint").textContent = res.body.endpoint || "";
+            document.getElementById("account-balance").textContent = res.body.balanceSats + " sats";
+            if (result) result.hidden = false;
+            O.setState(status, "ok", "Subscription is active.");
+            return;
+          }
+          if (res.ok) { O.setState(status, "warn", res.body.next || "No settled credit yet."); return; }
+          O.setState(status, "error", res.body.next || res.body.error || "Could not look up that invoice.");
+        }).catch(function () {
+          O.setState(status, "error", "Could not reach the billing rail.");
+        });
+      });
+    })();
+  </script>
+  <script>if(window.Logger){Logger.info("PAGE_LOAD","Route accessed",{path:window.location.pathname});}</script>
+</body>
+</html>

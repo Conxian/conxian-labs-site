@@ -22,7 +22,8 @@ const PAGES = [
     'security/index.html',
     'status/index.html',
     'get-started/index.html',
-    'console/index.html'
+    'console/index.html',
+    'account/index.html'
 ];
 
 test.describe('Conxian Labs Comprehensive Site Verification', () => {

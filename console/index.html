@@ -67,12 +67,13 @@
       <div class="cx-wrap cx-console-hero">
         <span class="cx-kicker">Console</span>
         <h1 class="cx-h2 cx-console-title">Provision, manage, and cancel your gateway.</h1>
-        <p class="cx-lead">Run a managed gateway from one place: create an endpoint, pay with Lightning, and claim your API key when the payment settles. Full console accounts for key rotation, usage, billing and cancellation are provisioned on request while self-serve sign-up is being completed.</p>
+        <p class="cx-lead">Run a managed gateway from one place: create an endpoint, pay with Lightning or a hosted card checkout, and claim your API key when the payment settles. A free sandbox is available without a card; full console accounts for key rotation, usage and billing are being rolled out.</p>
         <div class="cx-btn-row">
           <a class="cx-btn cx-btn--primary" href="#console-serve">Self-serve checkout</a>
-          <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request access</a>
+          <a class="cx-btn cx-btn--ghost" href="/get-started/signup">Start free sandbox</a>
+          <a class="cx-btn cx-btn--ghost" href="/account">Sign in</a>
         </div>
-        <p class="cx-form-note cx-console-hero-note">Lightning is the live checkout rail. Card checkout is not enabled.</p>
+        <p class="cx-form-note cx-console-hero-note">Lightning and card checkout are available in the pilot where the gateway rail is configured. Card details are entered only on the payment provider’s hosted page.</p>
       </div>
     </section>
 
@@ -138,6 +139,23 @@
                   </span>
                 </label>
               </fieldset>
+              <fieldset class="cx-console-plans">
+                <legend class="cx-console-legend">Payment method</legend>
+                <label class="cx-plan cx-plan--selected" data-rail="lightning">
+                  <input type="radio" name="rail" value="lightning" checked>
+                  <span class="cx-plan-body">
+                    <span class="cx-plan-name">Pay with Lightning</span>
+                    <span class="cx-plan-note">Create a BOLT11 invoice; pay from any Lightning wallet.</span>
+                  </span>
+                </label>
+                <label class="cx-plan" data-rail="card">
+                  <input type="radio" name="rail" value="card">
+                  <span class="cx-plan-body">
+                    <span class="cx-plan-name">Pay by card</span>
+                    <span class="cx-plan-note">Hosted by Paystack. Conxian never sees your card details.</span>
+                  </span>
+                </label>
+              </fieldset>
               <p class="cx-form-note">Reference rate card; the gateway sets the invoice amount. See <a href="/pricing">pricing</a> for packaging detail.</p>
               <div class="cx-field">
                 <label for="ss-email">Email for receipts and key recovery</label>
@@ -147,7 +165,7 @@
               <div class="cx-btn-row">
                 <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Pay with Lightning</button>
               </div>
-              <p class="cx-form-note">Lightning is the live checkout rail. Card checkout is not enabled.</p>
+              <p class="cx-form-note" id="ss-rail-note">Lightning creates a single-use invoice. The gateway issues your managed key after settlement.</p>
               <p class="cx-form-status" id="ss-status" role="status" aria-live="polite"></p>
             </form>
           </div>
@@ -241,6 +259,40 @@
         return el ? el.value : "business";
       }
 
+      function selectedRail() {
+        var el = document.querySelector('input[name="rail"]:checked');
+        return el ? el.value : "lightning";
+      }
+
+      function markRail() {
+        var rail = selectedRail();
+        var cards = document.querySelectorAll("[data-rail]");
+        for (var i = 0; i < cards.length; i++) {
+          var input = cards[i].querySelector("input");
+          cards[i].classList.toggle("cx-plan--selected", !!(input && input.checked));
+        }
+        if (submitBtn) submitBtn.textContent = rail === "card" ? "Continue to card checkout" : "Pay with Lightning";
+        var note = document.getElementById("ss-rail-note");
+        if (note) {
+          note.textContent = rail === "card"
+            ? "You will continue to Paystack’s hosted checkout. Conxian never sees or stores your card details."
+            : "Lightning creates a single-use invoice. The gateway issues your managed key after settlement.";
+        }
+      }
+
+      function cardTenantId() {
+        try {
+          var saved = window.sessionStorage.getItem("cx_card_tenant");
+          if (saved) return saved;
+        } catch (err) {}
+        var bytes = new Uint8Array(8);
+        if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+        var hex = Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        var id = hex ? "web-" + hex : "web-" + Date.now().toString(36);
+        try { window.sessionStorage.setItem("cx_card_tenant", id); } catch (err) {}
+        return id;
+      }
+
       function markSelected() {
         var plans = document.querySelectorAll(".cx-plan");
         for (var i = 0; i < plans.length; i++) {
@@ -270,7 +322,15 @@
           resetInvoice();
         });
       }
+      var railInputs = document.querySelectorAll('input[name="rail"]');
+      for (var r = 0; r < railInputs.length; r++) {
+        railInputs[r].addEventListener("change", function () {
+          markRail();
+          resetInvoice();
+        });
+      }
       markSelected();
+      markRail();
 
       // Availability is server truth, not a static badge. The managed tier is
       // sold only when the gateway billing rail and the platform offer agree.
@@ -295,6 +355,30 @@
           e.preventDefault();
           var addr = O.validEmail(email && email.value);
           if (!addr) { O.setState(status, "error", "Enter a valid email address."); return; }
+          if (selectedRail() === "card") {
+            O.setState(status, "", "Starting the hosted card checkout…");
+            O.postJson("/api/onboarding/card", {
+              tier: "managed",
+              email: addr,
+              tenant_id: cardTenantId(),
+            }).then(function (res) {
+              if (res.ok && res.body.authorizationUrl) {
+                try {
+                  window.sessionStorage.setItem("cx_card_checkout", JSON.stringify({
+                    tenantId: res.body.tenantId,
+                    reference: res.body.reference,
+                    claimToken: res.body.claimToken || "",
+                  }));
+                } catch (err) {}
+                window.location.assign(res.body.authorizationUrl);
+                return;
+              }
+              O.setState(status, "error", res.body.next || res.body.error || "Card checkout is not available right now.");
+            }).catch(function () {
+              O.setState(status, "error", "Could not reach the card rail. Please try again later.");
+            });
+            return;
+          }
           O.setState(status, "", "Creating a Lightning invoice…");
           O.subscribe({ plan: selectedPlan(), email: addr }).then(function (res) {
             if (res.ok && res.body.paymentRequest) {

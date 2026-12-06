@@ -10,6 +10,24 @@ services:
     pullRequestPreviewsEnabled: yes
     autoDeploy: yes
     envVars:
+      # Public origin for OAuth redirects and the hosted-card return page.
+      - key: SITE_BASE_URL
+        value: https://www.conxian-labs.com
+      # Customer SSO is opt-in; the account page stays dark until these are set.
+      # SESSION_SECRET must be at least 32 characters. OAuth client ids/secrets
+      # are supplied in the provider consoles, never in Git.
+      - key: SESSION_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: MICROSOFT_CLIENT_ID
+        sync: false
+      - key: MICROSOFT_CLIENT_SECRET
+        sync: false
+      - key: MICROSOFT_OIDC_ISSUER
+        sync: false
       # Managed SaaS Gateway subscriber onboarding.
       # Per ADR-009 the gateway is the single monetization surface and the
       # Lightning subscription rail is the sanctioned crypto-native checkout

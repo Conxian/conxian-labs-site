@@ -24,14 +24,19 @@ test("console checkout is wired to the real onboarding endpoints", () => {
     assert.ok(!/onboarding\/card/i.test(shared), "the shared client must not call the card rail");
 });
 
-test("console never fabricates a key, invoice, or card form", () => {
+test("console never fabricates a key, invoice, or raw card form", () => {
     assert.ok(!/cx_live_[0-9a-f]/i.test(html), "console must not hardcode a fake API key");
     assert.ok(!/Math\.random\(\)/.test(html), "console must not invent a key client-side");
     assert.ok(!/4242/.test(html), "console must not show a fake card number");
     assert.ok(!/\bCVC\b/i.test(html), "console must not collect card CVC in-page");
+    assert.ok(!/\bExpiry\b/i.test(html), "console must not collect a card expiry in-page");
     assert.ok(!/lnbc[0-9a-z]+1p/i.test(html), "console must not hardcode a BOLT11 invoice");
-    assert.ok(!/onboarding\/card|Pay by card/i.test(html), "console must not surface a live card rail");
-    assert.ok(!/Paystack|Strike|awaiting verification/i.test(html), "console must only advertise the live Lightning rail");
+    // Card checkout is allowed only as a redirect to the provider's hosted page;
+    // the site must never render its own card fields.
+    assert.ok(/data-rail="card"/.test(html), "console must expose the hosted card rail");
+    assert.ok(/\/api\/onboarding\/card/.test(html), "console must call the card checkout relay");
+    assert.ok(/Paystack/.test(html), "console must name the hosted card provider");
+    assert.ok(!/Strike|awaiting verification/i.test(html), "console must not advertise an unimplemented rail");
 });
 
 test("the self-serve pages share the onboarding client", () => {

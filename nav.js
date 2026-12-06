@@ -8,11 +8,12 @@
 (function () {
   "use strict";
 
-  // Customer-facing auth is intentionally absent: the BOS control plane is an
-  // internal operator surface and public self-serve sign-up is not enabled. The
-  // nav routes a prospective customer to the gated request-access journey rather
-  // than to an internal operator page.
+  // Customer identity is optional: the console works with an invoice id alone,
+  // and /account adds Google/Microsoft sign-in only where the deployment has
+  // registered OAuth clients. The BOS control plane is never linked as a
+  // customer surface.
   var CONSOLE_PAGE = "/console";
+  var ACCOUNT_PAGE = "/account";
   var ACCESS_PAGE = "/get-started";
   var STATUS_PAGE = "/status";
 
@@ -121,6 +122,7 @@
       '<div class="cx-search-wrap"><input class="cx-search-input subpage-search-input" type="search" placeholder="Search documentation" aria-label="Search site" autocomplete="off"><section class="search-results subpage-search-results" aria-label="Search results" aria-live="polite"></section></div>' +
       '<a class="cx-status-pill" href="' + STATUS_PAGE + '" id="cx-status-pill">' +
       '<span class="cx-dot" id="cx-status-dot"></span><span id="cx-status-text">Status</span></a>' +
+      '<a class="cx-signin" href="' + ACCOUNT_PAGE + '">Sign in</a>' +
       '<a class="cx-signin" href="' + CONSOLE_PAGE + '">Console</a>' +
       '<a class="cx-cta" href="' + ACCESS_PAGE + '">Request access</a>' +
       '<button class="cx-burger" type="button" aria-label="Open menu" aria-expanded="false" id="cx-burger">☰</button>' +
@@ -129,7 +131,7 @@
       '<a href="' + PRODUCT_LINKS.gateway + '">Gateway</a><a href="' + PRODUCT_LINKS.sdk + '">Enclave SDK</a><a href="' + PRODUCT_LINKS.wallet + '">Wallet</a>' +
       '<a href="' + PRODUCT_LINKS.core + '">Core</a><a href="' + PRODUCT_LINKS.nexus + '">Nexus</a><a href="' + PRODUCT_LINKS.market + '">Market</a>' +
       '<a href="/docs">Documentation</a><a href="/pricing">Pricing</a><a href="/status">Status</a>' +
-      '<a href="' + CONSOLE_PAGE + '">Console</a>' +
+      '<a href="' + ACCOUNT_PAGE + '">Sign in</a><a href="' + CONSOLE_PAGE + '">Console</a>' +
       '<a class="cx-mobile-cta" href="' + ACCESS_PAGE + '">Request access</a></div>';
 
     var burger = document.getElementById("cx-burger");

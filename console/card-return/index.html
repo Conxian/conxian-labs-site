@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../logger.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Card payment return | Conxian Labs</title>
+  <link rel="canonical" href="https://www.conxian-labs.com/console/card-return/">
+  <meta name="description" content="Return page for a hosted card checkout. Claim the managed API key once the payment provider confirms the transaction.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../css/site.css">
+  <script src="../../surfaces.js"></script>
+  <script src="../../search.js"></script>
+</head>
+<body>
+  <header id="cx-nav"></header>
+  <main id="cx-main">
+    <section class="cx-band">
+      <div class="cx-wrap" style="max-width:52rem">
+        <span class="cx-kicker">Card payment</span>
+        <h1 class="cx-h2">Claim your managed key.</h1>
+        <p class="cx-lead">The payment provider has returned you here. We verify the transaction with the gateway and show the key once. If the claim has expired, sign in or use the console lookup.</p>
+        <p class="cx-form-status" id="claim-status" role="status" aria-live="polite">Checking the payment…</p>
+
+        <div class="cx-card" id="claim-result" hidden style="margin-top:1.5rem">
+          <span class="cx-card-num">MANAGED KEY</span>
+          <div class="cx-field">
+            <label for="claim-key">API key — shown once</label>
+            <input id="claim-key" type="text" readonly>
+          </div>
+          <div class="cx-field">
+            <label for="claim-endpoint">Endpoint</label>
+            <input id="claim-endpoint" type="text" readonly>
+          </div>
+          <div class="cx-field">
+            <label for="claim-tenant">Tenant</label>
+            <input id="claim-tenant" type="text" readonly>
+          </div>
+          <div class="cx-btn-row">
+            <button class="cx-btn cx-btn--ghost" type="button" id="claim-copy">Copy key</button>
+            <a class="cx-btn cx-btn--ghost" href="/console#console-lookup">Console</a>
+          </div>
+        </div>
+
+        <div class="cx-card" id="claim-fallback" hidden style="margin-top:1.5rem">
+          <span class="cx-card-num">NEXT STEP</span>
+          <h2 class="cx-h2">The key could not be claimed here.</h2>
+          <p>Keep your reference and sign in with the email used at checkout, or contact <a href="mailto:labs@conxian-labs.com">labs@conxian-labs.com</a> with the reference. Do not send card details by email.</p>
+          <p class="cx-form-note">Reference: <code id="claim-reference"></code></p>
+          <div class="cx-btn-row">
+            <a class="cx-btn cx-btn--primary" href="/account">Sign in</a>
+            <a class="cx-btn cx-btn--ghost" href="/console#console-lookup">Console lookup</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="cx-footer"></footer>
+  <script src="../../nav.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var reference = params.get("reference") || params.get("trxref") || "";
+      var stored = null;
+      try { stored = JSON.parse(window.sessionStorage.getItem("cx_card_checkout") || "null"); } catch (err) {}
+      var status = document.getElementById("claim-status");
+      var fallback = document.getElementById("claim-fallback");
+      var referenceEl = document.getElementById("claim-reference");
+      if (referenceEl) referenceEl.textContent = reference || (stored && stored.reference) || "not supplied";
+
+      function fail(message) {
+        status.textContent = message;
+        status.className = "cx-form-status cx-status-err";
+        if (fallback) fallback.hidden = false;
+      }
+
+      if (!reference || !stored || !stored.claimToken) {
+        fail("This browser does not have the one-time claim token. Sign in with the email used at checkout, or contact support with the reference.");
+        return;
+      }
+
+      fetch("/api/onboarding/card/claim", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reference: reference, claimToken: stored.claimToken }),
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, body: d }; }); })
+        .then(function (res) {
+          var d = res.body || {};
+          if (!res.ok || !d.apiKey) {
+            fail(d.error || "The gateway did not return a key. Sign in or contact support with the reference.");
+            return;
+          }
+          status.textContent = "Payment verified — key issued.";
+          status.className = "cx-form-status cx-status-ok";
+          document.getElementById("claim-key").value = d.apiKey;
+          document.getElementById("claim-endpoint").value = d.endpoint || "";
+          document.getElementById("claim-tenant").value = d.tenantId || "";
+          document.getElementById("claim-result").hidden = false;
+          try { window.sessionStorage.removeItem("cx_card_checkout"); } catch (err) {}
+        })
+        .catch(function () {
+          fail("Could not reach the claim service. Try again shortly.");
+        });
+
+      document.getElementById("claim-copy").addEventListener("click", function () {
+        var field = document.getElementById("claim-key");
+        field.select();
+        try { document.execCommand("copy"); status.textContent = "Key copied."; }
+        catch (err) { status.textContent = "Select the key and copy it manually."; }
+      });
+    })();
+  </script>
+  <script>if(window.Logger){Logger.info("PAGE_LOAD","Route accessed",{path:window.location.pathname});}</script>
+</body>
+</html>

@@ -236,10 +236,12 @@ test("public boundary copy states non-custodial software provider, not CASP/VASP
     assert.match(terms, /does not custody fiat or crypto assets/i);
 });
 
-test("public payment copy advertises only the live rail", () => {
+test("public payment copy advertises only configured rails", () => {
     for (const file of ["console/index.html", "pricing/index.html", "research/index.html"]) {
         const html = read(file);
-        assert.ok(!/Paystack|Strike|awaiting verification/i.test(html), `${file} must not advertise a pending rail`);
+        // Paystack is the live hosted card rail. Strike and "awaiting
+        // verification" are not implemented and must stay out of public copy.
+        assert.ok(!/Strike|awaiting verification/i.test(html), `${file} must not advertise a pending rail`);
     }
 });
 
@@ -274,7 +276,7 @@ test("self-serve plan ids match the server's managed plan catalogue", () => {
     for (const file of ["get-started/index.html", "console/index.html", "pricing/index.html"]) {
         const html = read(file);
         const values = new Set(
-            [...html.matchAll(/<option value="([a-z]+)"|<input[^>]*type="radio"[^>]*value="([a-z]+)"/g)]
+            [...html.matchAll(/<option value="([a-z]+)"|<input[^>]*type="radio"[^>]*name="plan"[^>]*value="([a-z]+)"/g)]
                 .map(m => m[1] || m[2])
         );
         for (const value of values) {
