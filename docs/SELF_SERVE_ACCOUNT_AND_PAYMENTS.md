@@ -17,6 +17,15 @@ The console and card return page are no-account surfaces. An invoice ID or a
 one-time card claim token is the bearer credential for that purchase. The
 account page is an optional convenience, not a gate on buying a gateway.
 
+## Pricing
+
+The managed base fee ($200/mo + usage) and the subscription ladder are
+separate. The gateway quotes the ladder in sats (`starter` 0, `indie` 37,700,
+`business` 128,000, `enterprise` 1,000,000) and sets the invoice amount. USD is
+the cost basis; sats are the settlement unit. The site does not convert, invent
+a rate, or accept an amount from the browser. The declared BTC/USD reference and
+volatility policy live with the business unit economics.
+
 ## Payment trust boundaries
 
 ### Lightning
