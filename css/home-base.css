@@ -1,0 +1,148 @@
+/* Homepage-only base layer.
+ *
+ * Replaces the Tailwind preflight and the handful of utility classes the
+ * homepage used. The Ivory Foundation palette still lives once in css/site.css;
+ * this file only provides the reset and the .cx-home-* helpers.
+ *
+ * Load order: fonts -> common.css -> home-base.css -> site.css ->
+ * sovereign-synergy.css. The reset comes before site.css so the .cx-* component
+ * rules keep control of their own margins and spacing.
+ */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.cx-labs-home {
+    background: var(--cx-bg);
+    color: var(--cx-ink);
+}
+
+body.cx-labs-home ::selection {
+    background: var(--cx-accent);
+    color: var(--cx-on-accent);
+}
+
+body.cx-labs-home *,
+body.cx-labs-home *::before,
+body.cx-labs-home *::after {
+    box-sizing: border-box;
+}
+
+body.cx-labs-home,
+body.cx-labs-home h1,
+body.cx-labs-home h2,
+body.cx-labs-home h3,
+body.cx-labs-home h4,
+body.cx-labs-home p,
+body.cx-labs-home ul,
+body.cx-labs-home ol,
+body.cx-labs-home figure,
+body.cx-labs-home blockquote,
+body.cx-labs-home dl,
+body.cx-labs-home dd {
+    margin: 0;
+}
+
+body.cx-labs-home ul,
+body.cx-labs-home ol {
+    padding: 0;
+    list-style: none;
+}
+
+body.cx-labs-home img,
+body.cx-labs-home svg,
+body.cx-labs-home video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+body.cx-labs-home a {
+    color: inherit;
+    text-decoration: inherit;
+}
+
+body.cx-labs-home button,
+body.cx-labs-home input,
+body.cx-labs-home select,
+body.cx-labs-home textarea {
+    font: inherit;
+    color: inherit;
+}
+
+.cx-home-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem 1rem;
+    margin-bottom: 2rem;
+    background: var(--cx-surface-low);
+    border-radius: 9999px;
+}
+
+.cx-home-pill-icon {
+    color: var(--cx-primary);
+    font-size: 1.1rem;
+}
+
+.cx-home-eyebrow {
+    color: var(--cx-dim);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.cx-home-h1 {
+    margin-bottom: 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.25rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+}
+
+@media (min-width: 640px) {
+    .cx-home-h1 { font-size: 3rem; }
+}
+
+@media (min-width: 768px) {
+    .cx-home-h1 { font-size: 3.75rem; }
+}
+
+.cx-home-lead {
+    max-width: 42rem;
+    margin-bottom: 2.5rem;
+    color: var(--cx-dim);
+    font-size: 1.25rem;
+    font-weight: 300;
+    line-height: 1.625;
+}
+
+.cx-home-meta {
+    color: var(--cx-dim);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.cx-home-meta--xs {
+    font-size: 0.65rem;
+}
+
+.cx-home-icon-sm {
+    font-size: 0.75rem;
+}
+
+body.cx-labs-home .cx-navlink {
+  font-family: var(--cx-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body.cx-labs-home .cx-search-input {
+  font-size: 0.7rem;
+}

@@ -24,11 +24,16 @@
         .back-link{text-transform:uppercase;letter-spacing:0.1em;font-size:0.75rem;font-weight:600;color:var(--text-main,#121212);text-decoration:none;border:1px solid var(--text-main,#121212);padding:12px 24px;border-radius:4px;transition:all 0.2s}
         .back-link:hover{background:var(--text-main,#121212);color:var(--bg,#FDFBF7)}
     </style>
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="404 // Route Not Found | Conxian Labs">
+    <meta name="twitter:description" content="The requested route does not exist on this terminal.">
+    <meta name="twitter:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
 </head>
 <body>
     <header id="cx-nav"></header>
-    <div class="error-wrap"><div style="text-align:center"><div class="error-code">404</div><div class="error-msg">Route Terminal Unavailable</div><a href="/" class="back-link">Return to Dashboard</a></div></div>
+    <div class="error-wrap"><div style="text-align:center"><div class="error-code">404</div><h1 class="error-msg">Route Terminal Unavailable</h1><a href="/" class="back-link">Return to Dashboard</a></div></div>
     <footer id="cx-footer"></footer>
+    <script src="./surfaces.js"></script>
     <script src="nav.js"></script>
     <script>Logger.warn("ROUTING","404 Route Not Found",{path:window.location.pathname});</script>
 </body>

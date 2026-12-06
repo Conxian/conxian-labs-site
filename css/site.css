@@ -1,5 +1,5 @@
 /* Conxian site shell: header, footer, status pill, and conversion sections.
- * Scoped to .cx-* classes so it composes with both the Tailwind homepage and
+ * Scoped to .cx-* classes so it composes with both the homepage base layer and
  * the package-page stylesheet without collisions.
  */
 
@@ -48,6 +48,11 @@ body {
   font-family: var(--cx-mono);
   -webkit-font-smoothing: antialiased;
 }
+
+/* The hidden attribute must beat component display rules such as
+ * .cx-invoice { display: flex }. Without this, invoice and key boxes render
+ * before the gateway has returned real data. */
+[hidden] { display: none !important; }
 
 .cx-skip {
   position: absolute;
@@ -119,6 +124,7 @@ body {
   padding: 0.55rem 0.7rem;
   border-radius: 6px;
   text-decoration: none;
+  white-space: nowrap;
 }
 .cx-navlink:hover { color: var(--cx-ink); background: var(--cx-surface-low); }
 .cx-caret { font-size: 0.6rem; opacity: 0.6; }
@@ -178,7 +184,7 @@ body {
 .cx-mi-desc { font-size: 0.72rem; color: var(--cx-dim); }
 
 .cx-actions { margin-left: auto; display: flex; align-items: center; gap: 0.6rem; }
-.cx-search-wrap { position: relative; }
+.cx-search-wrap { position: relative; flex-shrink: 0; }
 .cx-search-input {
   background: var(--cx-surface-low);
   border: 1px solid var(--cx-line);
@@ -187,7 +193,7 @@ body {
   font-family: var(--cx-mono);
   font-size: 0.7rem;
   color: var(--cx-ink);
-  width: 170px;
+  width: 190px;
   outline: none;
 }
 .cx-search-input:focus { border-color: var(--cx-accent); }
@@ -239,6 +245,7 @@ body {
   color: var(--cx-ink);
   text-decoration: none;
   padding: 0.55rem 0.7rem;
+  white-space: nowrap;
 }
 .cx-signin:hover { color: var(--cx-accent); }
 .cx-cta {
@@ -372,6 +379,7 @@ body {
   border: 1px solid transparent;
   cursor: pointer;
 }
+.cx-btn:disabled { opacity: 0.55; cursor: not-allowed; pointer-events: none; }
 .cx-btn--primary { background: var(--cx-accent); color: var(--cx-on-accent); }
 .cx-btn--primary:hover { background: var(--cx-accent-dim); }
 .cx-btn--dark { background: var(--cx-ink); color: var(--cx-on-accent); }
@@ -416,6 +424,13 @@ body {
 .cx-status-warn { color: var(--cx-warn); }
 .cx-status-err { color: var(--cx-bad); }
 
+@media (max-width: 1360px) {
+  .cx-nav-inner { gap: 0.75rem; padding: 0 1rem; }
+  .cx-navlink { padding-inline: 0.5rem; }
+}
+@media (max-width: 1279px) {
+  .cx-status-pill { display: none; }
+}
 @media (max-width: 1100px) {
   .cx-links { display: none; }
   .cx-burger { display: block; }

@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 import path from 'path';
 import { pathToFileURL } from 'url';
 
+// @ts-expect-error Node's CommonJS require is available in the Playwright runner.
+const registry = require('../surfaces.js');
+
 const HOME_URL = pathToFileURL(path.resolve('index.html')).href;
 
 // The desktop menus previously closed the instant the pointer left the trigger,
@@ -79,6 +82,46 @@ test.describe('Primary navigation dropdowns', () => {
                 els => els.map(el => (el as HTMLAnchorElement).getAttribute('href')),
             );
             expect(new Set(hrefs).size, `menu ${i} repeats a destination`).toBe(hrefs.length);
+        }
+    });
+
+    test('Products menu matches the surface registry', async ({ page }) => {
+        const expected = registry.surfaces
+            .filter((surface: { menu: string }) => surface.menu === 'products')
+            .map((surface: { route: string }) => surface.route);
+        const actual = await page.locator('#cx-nav .cx-menu').first().locator('.cx-menu-item').evaluateAll(
+            els => els.map(el => (el as HTMLAnchorElement).getAttribute('href')),
+        );
+        expect(actual).toEqual(expected);
+    });
+
+    test('no destination is repeated across the primary menus', async ({ page }) => {
+        // Products, Solutions and Company previously repeated the same target
+        // (e.g. /sdk#integration-scope in Products and Developers, /commercial in
+        // Solutions and Company). A visitor should not see the same destination
+        // under two labels.
+        const hrefs = await page.locator('#cx-nav .cx-menu-item').evaluateAll(
+            els => els.map(el => (el as HTMLAnchorElement).getAttribute('href')),
+        );
+        const seen = new Set<string>();
+        const duplicates = hrefs.filter(href => {
+            if (!href) return false;
+            if (seen.has(href)) return true;
+            seen.add(href);
+            return false;
+        });
+        expect(duplicates, `repeated destinations: ${duplicates.join(', ')}`).toEqual([]);
+    });
+
+    test('footer columns do not repeat a destination', async ({ page }) => {
+        const cols = page.locator('#cx-footer .cx-foot-col');
+        const count = await cols.count();
+        expect(count).toBeGreaterThan(0);
+        for (let i = 0; i < count; i++) {
+            const hrefs = await cols.nth(i).locator('a').evaluateAll(
+                els => els.map(el => (el as HTMLAnchorElement).getAttribute('href')),
+            );
+            expect(new Set(hrefs).size, `footer column ${i} repeats a destination`).toBe(hrefs.length);
         }
     });
 

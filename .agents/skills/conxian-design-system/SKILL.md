@@ -33,7 +33,7 @@ tokens, not the pages, and never hardcode a color that a token already owns.
   cards, pricing tiers, forms. **This is the source of truth for shared chrome.**
 - `css/sovereign-synergy.css` — additive homepage-only treatment (`body.cx-labs-home`).
 - `package-page.css` — sub-page layout (`package-page.css` imports the two above).
-- `css/tailwind.css` — prebuilt utility classes used only by `index.html`.
+- `css/home-base.css` — homepage-only reset and `cx-home-*` helpers. No Tailwind.
 
 ## Rules
 
