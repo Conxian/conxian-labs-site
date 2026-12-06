@@ -113,6 +113,10 @@ app.get("/.well-known/security.txt", (req, res) => {
   res.type("text/plain").sendFile(path.join(__dirname, ".well-known", "security.txt"), { dotfiles: "allow" });
 });
 
+app.get("/.well-known/agent-card.json", (req, res) => {
+  res.type("application/json").sendFile(path.join(__dirname, ".well-known", "agent-card.json"), { dotfiles: "allow" });
+});
+
 // The repository root also holds server code, tests, CI configuration and
 // internal operations documents (AGENTS.md, progress.md, DOMAIN_CUTOVER.md).
 // Serving the directory wholesale published those files, including internal
