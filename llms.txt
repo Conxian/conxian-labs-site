@@ -6,11 +6,17 @@
 
 Conxian Labs is a non-custodial software infrastructure provider. It does not custody funds, hold private keys, or act as a crypto asset service provider (CASP) or virtual asset service provider (VASP). Fiat conversion and settlement, where offered, are performed by external licensed payment providers; Conxian Labs does not handle fiat. Public pages advertise only live rails.
 
+## Verified delivery
+
+- Commercial evidence is reproducible: a claim, a public artefact, the exact command, the expected result, and the observed result, rerun by an independent verifier.
+- A commercial proof pack requires at least three independent verifications per module, at least one independent expert, a 14-day challenge window, and no open disputes.
+- Verified delivery is evidence, not an instrument: no token, bond, transferable receipt, custody, client PII, or public offer.
+
 ## Core pages
 
 - [Home](https://www.conxian-labs.com/): Product overview and entry point.
-- [Get Started](https://www.conxian-labs.com/get-started): Gated access request and onboarding journey.
-- [Console](https://www.conxian-labs.com/console): Self-serve managed gateway checkout (Lightning), key claim, and subscription lookup; full accounts for keys, usage, billing, and cancellation are provisioned on request.
+- [Get Started](https://www.conxian-labs.com/get-started): Self-serve managed gateway checkout (hosted card checkout; Lightning is a pilot when its backend is connected) and onboarding journey.
+- [Console](https://www.conxian-labs.com/console): Self-serve managed gateway checkout (hosted card checkout; Lightning is a pilot when its backend is connected), key claim, and subscription lookup; full accounts for keys, usage, billing, and cancellation are provisioned on request.
 - [Pricing](https://www.conxian-labs.com/pricing): Commercial packaging and plan matrix (packaging guidance, not a live rate card).
 - [Status](https://www.conxian-labs.com/status): Live reachability of the public Conxian service surfaces.
 - [Docs](https://www.conxian-labs.com/docs): Quickstart, public API reference, and architecture notes.

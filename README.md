@@ -45,6 +45,19 @@ The ecosystem enforces a strict two-tier domain posture:
 - **`conxian.org` (Protocol & Developer Surface)**: Technical references, public governance identity, reusable primitives and independently evidenced verification. Each repository's license is authoritative; Nexus is AGPL-3.0 licensed, so the ecosystem is not uniformly MIT licensed.
 - **`conxian-labs.com` (Corporate & B2B Operations Surface)**: Builder/operator information, managed-service discovery and scoped enterprise evaluation. Actual managed availability, entitlement and SLA commitments require separate operational acceptance.
 
+## Verified delivery
+
+Commercial claims are backed by reproducible evidence. A verification records a narrow claim, a
+public artefact, the exact command, the expected result, and the observed result; an independent
+verifier reruns it and publishes their transcript. A commercial proof pack requires at least three
+independent verifications per module, at least one independent expert, a 14-day challenge window,
+and no open disputes. Verified delivery is evidence, not an instrument: it creates no token, bond,
+transferable receipt, custody, client PII, or public offer.
+
+- Buyer view: [`/commercial#verified-delivery`](https://www.conxian-labs.com/commercial#verified-delivery)
+- Technical notes: [`/docs#verification`](https://www.conxian-labs.com/docs#verification)
+- Machine-readable boundary: [`/llms.txt`](https://www.conxian-labs.com/llms.txt)
+
 ## 2026 Core Execution Targets
 
 - **`conxian-nexus` (Verification Engine)**: State observation/proof and administrative workflow interfaces. SP1/RISC Zero are research directions; this site does not establish a deployed universal zkVM verifier.
