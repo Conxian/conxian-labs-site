@@ -112,6 +112,20 @@ test("probeStatus distinguishes a throttle from an unreachable runtime", async (
   assert.equal(body.probeSummary.rateLimited, 1);
   assert.equal(body.probeSummary.unreachable, 0);
 });
+
+test("one unreachable runtime is a partial outage, not a major outage", async () => {
+  reset();
+  process.env.STATUS_PRODUCTION_SERVICES = "";
+  responses[hosts[0]] = mock(503, "conxian-business");
+  responses[hosts[1]] = mock(200, "conxian-gateway");
+  responses[hosts[2]] = mock(200, "conxian-nexus");
+  const body = await (await realFetch(base + "/api/status")).json();
+  // Two runtimes answered with their expected identity; one did not. The
+  // banner must not say "All probed runtimes unreachable".
+  assert.equal(body.probeStatus, "partial-outage");
+  assert.equal(body.probeSummary.unreachable, 1);
+  assert.equal(body.probeSummary.verified, 2);
+});
 test("HTTP 200 from wrong runtime is unverified, not green", async () => {
   reset();
   process.env.STATUS_PRODUCTION_SERVICES = "gateway";
