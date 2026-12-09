@@ -91,8 +91,8 @@ targeted Playwright specs.
 - **Server:** Express.js (Node.js) — dynamic web service with static file serving
 - **Templates:** HTML5/CSS3/Vanilla JS — server-side routing, client-side interactivity
 - **Homepage** (`index.html`): `css/home-base.css` (small reset + `cx-home-*` utilities, no Tailwind, no CDN)
-- **Sub-pages** (19 pages under route directories): shared `package-page.css`
-- **Standalone pages** (`404.html`): own design with shared tokens from `css/common.css`
+- **Sub-pages** (21 pages under route directories): shared `package-page.css`
+- **Standalone pages** (`404.html`, `privacy.html`): own design with shared tokens from `css/common.css`
 - **Shared logging:** `logger.js` (IIFE singleton)
 - **Fonts:** Self-hosted JetBrains Mono in `fonts/` (660K, 6 weights) — no Google Fonts CDN
 - **Shared CSS:** `css/common.css` — design tokens, body reset, logo, utility classes
@@ -127,7 +127,7 @@ helpers) and `css/sovereign-synergy.css`; neither is a second token source.
 - **Border radius:** 4px (sharp institutional)
 - **Logos:** black background, grayscale + brightness filter
 
-## Page Inventory (20 routes)
+## Page Inventory (22 routes, 24 HTML surfaces)
 Every page renders the shared header (`#cx-nav`) and footer (`#cx-footer`) via
 `nav.js`; the "Nav?" column marks whether the page also appears in the primary
 desktop menus.
@@ -154,7 +154,12 @@ desktop menus.
 | `/get-started` | `get-started/index.html` | ✅ (via Developers) |
 | `/get-started/signup` | `get-started/signup/index.html` | — (linked from Get Started) |
 | `/console` | `console/index.html` | ✅ (direct link) |
+| `/account` | `account/index.html` | — (linked from Console) |
+| `/console/card-return` | `console/card-return/index.html` | — (card return handler) |
 | `/404.html` | `404.html` | — |
+
+- **24 HTML surfaces = 22 routes + 2 standalone pages.** `privacy.html` is a standalone redirect; `404.html` is the error page. Neither is a primary route.
+- **Verified delivery (public-safe):** `/commercial#verified-delivery` and `/docs#verification` describe reproducible evidence: claim, artefact, command, expected/observed result, independent rerun, 14-day challenge window, and a commercial proof pack with at least three independent verifications per module. It is evidence, not an instrument: no token, bond, transferable receipt, custody, client PII, or public offer.
 
 - **Buyer-page split (decided 2026-12-06):** `/commercial` is the buyer and executive brief (surface readiness, evidence, pilot path). `/enterprise` is the deployment and capabilities page (procurement, governance, written scope). Both stay canonical and cross-link; neither redirects to the other. Do not merge them to reduce the route count.
 
