@@ -292,8 +292,8 @@
             const attention = services.filter(function (s) { return s.state !== 'operational'; });
             return services.length === 0 ? 'unverified'
                 : attention.length === 0 ? 'operational'
-                : attention.every(function (s) { return s.state === 'unreachable'; }) ? 'major-outage'
-                : attention.some(function (s) { return s.state === 'unreachable'; }) ? 'partial-outage'
+                : services.every(function (s) { return s.state === 'unreachable'; }) ? 'major-outage'
+                : services.some(function (s) { return s.state === 'unreachable'; }) ? 'partial-outage'
                 : 'degraded';
         }
 
