@@ -434,8 +434,8 @@ function buildSnapshot(results, production, productionKey, routes = []) {
   const probeNeedsAttention = results.filter(r => r.state !== "operational");
   const probeStatus = results.length === 0 ? "unverified" :
     probeNeedsAttention.length === 0 ? "operational" :
-    probeNeedsAttention.every(r => r.state === "unreachable") ? "major-outage" :
-    probeNeedsAttention.some(r => r.state === "unreachable") ? "partial-outage" : "degraded";
+    results.every(r => r.state === "unreachable") ? "major-outage" :
+    results.some(r => r.state === "unreachable") ? "partial-outage" : "degraded";
   const probeSummary = {
     total: results.length,
     verified: results.filter(r => r.state === "operational").length,
