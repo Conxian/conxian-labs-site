@@ -284,3 +284,35 @@ test("self-serve plan ids match the server's managed plan catalogue", () => {
         }
     }
 });
+
+test("commercial brief describes verified delivery without value-bearing language", () => {
+    // The commercial proof pack is evidence, not an instrument. Keep the
+    // public explanation narrow: reproducible work, independent reruns, and a
+    // boundary that excludes tokens, bonds, custody, client PII, and offers.
+    const html = read("commercial/index.html");
+    assert.match(html, /id="verified-delivery"/, "commercial brief needs a verified-delivery anchor");
+    assert.match(html, /at least three independent verifications per module/);
+    assert.match(html, /no token, bond, transferable receipt, custody, client PII, or public offer/);
+    assert.ok(
+        !/guaranteed return|token sale|investment opportunity|profit share/i.test(html),
+        "verified delivery must not drift into a value-bearing offer",
+    );
+});
+
+test("docs explain verification with a resolvable anchor", () => {
+    const docs = read("docs/index.html");
+    assert.match(docs, /id="verification"/, "docs need a verification anchor");
+    assert.match(docs, /independent verifier reruns it/);
+});
+
+test("AGENTS.md page inventory matches the shipped HTML surface count", () => {
+    // The inventory drifted from 20 routes to the shipped 24 HTML files.
+    // Count the real files so the next page addition cannot leave it stale.
+    const count = walkHtml(root).length;
+    const agents = read("AGENTS.md");
+    assert.match(
+        agents,
+        new RegExp(`${count} HTML surfaces`),
+        `AGENTS.md must state ${count} HTML surfaces`,
+    );
+});

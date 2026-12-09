@@ -319,7 +319,7 @@ test.describe('Conxian Labs Comprehensive Site Verification', () => {
         });
     });
 
-    test("sitemap.xml has valid formatting and covers all 20 surfaces", async () => {
+    test("sitemap.xml has valid formatting and covers all 21 surfaces", async () => {
         const sitemapContent = fs.readFileSync(path.join(process.cwd(), "sitemap.xml"), "utf8");
         expect(sitemapContent).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
         expect(sitemapContent).toContain("<loc>https://www.conxian-labs.com/commercial/pilot</loc>");
@@ -328,9 +328,10 @@ test.describe('Conxian Labs Comprehensive Site Verification', () => {
         expect(sitemapContent).toContain("<loc>https://www.conxian-labs.com/get-started</loc>");
         expect(sitemapContent).toContain("<loc>https://www.conxian-labs.com/get-started/signup</loc>");
         expect(sitemapContent).toContain("<loc>https://www.conxian-labs.com/console</loc>");
+        expect(sitemapContent).toContain("<loc>https://www.conxian-labs.com/account</loc>");
         expect(sitemapContent).toContain("<loc>https://www.conxian-labs.com/changelog</loc>");
         expect(sitemapContent).toContain("<lastmod>2026-08-27</lastmod>");
         const urlCount = (sitemapContent.match(/<url>/g) || []).length;
-        expect(urlCount).toBe(20);
+        expect(urlCount).toBe(21);
     });
 });
