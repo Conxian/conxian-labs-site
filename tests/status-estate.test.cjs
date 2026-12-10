@@ -138,6 +138,15 @@ test("/api/status lists every surface that is not probed, with a reason", async 
   }
 });
 
+test("platform.conxian.org lands on the operators surface", async () => {
+  const response = await fetch(`${base}/`, {
+    headers: { "x-forwarded-host": "platform.conxian.org" },
+    redirect: "manual",
+  });
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get("location"), "/operators");
+});
+
 test("/api/status reports every advertised route with a measured resolution", async () => {
   const status = await getJson("/api/status");
   assert.ok(Array.isArray(status.routes));

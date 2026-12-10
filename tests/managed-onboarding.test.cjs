@@ -165,6 +165,7 @@ test("a billing base with platform evidence is a complete offer, endpoint defaul
 });
 test("a fully configured deployment relays a Lightning invoice without claiming entitlement", async () => {
   useOffer("available");
+  process.env.LIGHTNING_BACKEND_AVAILABLE = "true";
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
   process.env.MANAGED_GATEWAY_ENDPOINT = "https://api.conxian-labs.com/api/v1/agent";
   const pricing = await (await fetch(`${base}/api/pricing/managed`)).json();
@@ -172,6 +173,7 @@ test("a fully configured deployment relays a Lightning invoice without claiming 
   assert.equal(pricing.availability, "available");
   assert.equal(pricing.paymentRail, "card");
   assert.deepEqual(pricing.paymentRails, ["card", "lightning-pilot"]);
+  assert.equal(pricing.lightningAvailable, true);
   assert.equal(pricing.checkoutUrl, null);
 
   const realFetch = global.fetch;
@@ -195,7 +197,29 @@ test("a fully configured deployment relays a Lightning invoice without claiming 
   } finally {
     global.fetch = realFetch;
     delete process.env.MANAGED_GATEWAY_ENDPOINT;
+    delete process.env.LIGHTNING_BACKEND_AVAILABLE;
   }
+});
+
+test("Lightning is not advertised when the gateway backend is not funded", async () => {
+  delete process.env.LIGHTNING_BACKEND_AVAILABLE;
+  useOffer("available");
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  const pricing = await (await fetch(`${base}/api/pricing/managed`)).json();
+  assert.equal(pricing.paymentRail, "card");
+  assert.deepEqual(pricing.paymentRails, ["card"]);
+  assert.equal(pricing.lightningAvailable, false);
+});
+
+test("invoice QR endpoint returns SVG for a BOLT11 invoice and rejects junk", async () => {
+  const invoice = "lnbc2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4jsxqzpuaztrnwngzn3kdzw5hydlzf03qdgm2hdq27cqv3agm2awhz5se903vruatfhq77w3ls4evs3ch9zw97j25emudupq63nyw24cg27h2rspfj9srp";
+  const ok = await fetch(`${base}/api/onboarding/invoice-qr?invoice=${encodeURIComponent(invoice)}`);
+  assert.equal(ok.status, 200);
+  assert.match(ok.headers.get("content-type"), /image\/svg\+xml/);
+  assert.match(await ok.text(), /^<svg/);
+  const bad = await fetch(`${base}/api/onboarding/invoice-qr?invoice=not-an-invoice`);
+  assert.equal(bad.status, 400);
+  assert.equal((await bad.json()).code, "invalid_invoice");
 });
 
 const postAccess = body => fetch(`${base}/api/onboarding/request-access`, {
