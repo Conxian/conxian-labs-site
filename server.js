@@ -1005,6 +1005,19 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
       });
     }
     const invoice = await response.json();
+    const amountSats = Number(invoice.amount_sats);
+    if (
+      typeof invoice.invoice_id !== "string" || invoice.invoice_id.length === 0 ||
+      typeof invoice.payment_request !== "string" || invoice.payment_request.length < 10 ||
+      !Number.isSafeInteger(amountSats) || amountSats <= 0
+    ) {
+      return res.status(502).json({
+        error: "The billing rail returned an unusable invoice",
+        code: "invoice_unavailable",
+        plan: selected,
+        next: "Try again shortly, or contact the commercial team",
+      });
+    }
     return res.status(200).json({
       tier: MANAGED_TIER.id,
       plan: selected,
@@ -1015,7 +1028,7 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
       // Lightning wallet. `invoice_id` is what the gateway verifies against.
       invoiceId: invoice.invoice_id,
       paymentRequest: invoice.payment_request,
-      amountSats: invoice.amount_sats,
+      amountSats,
       expiresAt: invoice.expires_at,
       term: invoice.term,
       entitlement: "pending-payment",
