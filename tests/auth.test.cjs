@@ -99,3 +99,48 @@ test("managed-key relays stay honest when the rail is not configured", async () 
   assert.equal(response.status, 200);
   assert.equal((await response.json()).availability, "unavailable");
 });
+
+test("account usage is hidden when the gateway has no authorized usage view", async () => {
+  const response = await fetch(`${base}/api/account/usage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ apiKey: "cxn_agent_" + "a".repeat(32) }),
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).available, false);
+});
+
+test("account usage reads only the tenant bound to the key", async () => {
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  const realFetch = global.fetch;
+  const seen = [];
+  global.fetch = async (url, opts) => {
+    const target = String(url);
+    seen.push(target);
+    if (target.endsWith("/api/v1/agent/account")) {
+      return { ok: true, json: async () => ({ tenant_id: "tenant_1", tier: "managed" }) };
+    }
+    if (target.endsWith("/api/v1/billing/usage/tenant_1")) {
+      return { ok: true, json: async () => ({
+        managed_requests: 3, relay_messages: 2, rwa_verifications: 1,
+        settlement_ops: 0, rated: false,
+      }) };
+    }
+    return realFetch(url, opts);
+  };
+  try {
+    const response = await fetch(`${base}/api/account/usage`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ apiKey: "cxn_agent_" + "a".repeat(32) }),
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.available, true);
+    assert.equal(body.managed_requests, 3);
+    assert.ok(seen.some(url => url.endsWith("/api/v1/billing/usage/tenant_1")));
+  } finally {
+    global.fetch = realFetch;
+    delete process.env.MANAGED_BILLING_BASE_URL;
+  }
+});

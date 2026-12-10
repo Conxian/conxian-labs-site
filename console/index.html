@@ -439,10 +439,14 @@
         }
         if (submitBtn) submitBtn.textContent = rail === "card" ? "Continue to card checkout" : "Pay with Lightning";
         var note = document.getElementById("ss-rail-note");
+        var lightningLabel = document.querySelector('[data-rail="lightning"]');
+        var lightningReady = lightningLabel && lightningLabel.getAttribute("data-available") === "true";
         if (note) {
           note.textContent = rail === "card"
             ? "You will continue to Paystack’s hosted checkout. Conxian never sees or stores your card details."
-            : "Lightning is a pilot and only works when its backend is connected. Use card checkout if it is unavailable.";
+            : (lightningReady
+              ? "Lightning is a pilot; the gateway returns a real invoice before payment."
+              : "Lightning is unavailable until its backend is connected. Use card checkout.");
         }
         syncPlanState();
       }
@@ -511,14 +515,33 @@
       fetch("/api/pricing/managed").then(function (r) { return r.json(); }).then(function (p) {
         var tier = document.getElementById("tier-status");
         if (!p || !tier) return;
+        // Lightning is enabled only when the server says a funded backend is
+        // connected. The radio stays disabled by default, so a failed fetch
+        // cannot open a rail that is not live.
+        var lightningInput = document.querySelector('input[name="rail"][value="lightning"]');
+        var lightningLabel = document.querySelector('[data-rail="lightning"]');
+        var lightningReady = p.lightningAvailable === true
+          && Array.isArray(p.paymentRails)
+          && p.paymentRails.indexOf("lightning-pilot") !== -1;
+        if (lightningInput) lightningInput.disabled = !lightningReady;
+        if (lightningLabel) {
+          lightningLabel.classList.toggle("cx-plan--disabled", !lightningReady);
+          lightningLabel.setAttribute("aria-disabled", lightningReady ? "false" : "true");
+          lightningLabel.setAttribute("data-available", lightningReady ? "true" : "false");
+        }
         if (p.pilot === true) {
-          O.setState(tier, "warn", "Early access pilot — production attestation is still pending. Card checkout is live; Lightning is unavailable until a funded backend is connected.");
+          O.setState(tier, "warn", lightningReady
+            ? "Early access pilot — production attestation is still pending. Card and Lightning are both available."
+            : "Early access pilot — production attestation is still pending. Card checkout is live; Lightning is unavailable until a funded backend is connected.");
         } else if (p.availability === "available" || p.productionSupported === true) {
-          O.setState(tier, "ok", "Managed tier is live. Card checkout is available; Lightning requires a connected backend.");
+          O.setState(tier, "ok", lightningReady
+            ? "Managed tier is live. Card and Lightning are both available."
+            : "Managed tier is live. Card checkout is available; Lightning requires a connected backend.");
         } else {
           O.setState(tier, "error", "Managed checkout is not available right now. Request access and the team will scope it.");
           if (submitBtn) submitBtn.disabled = true;
         }
+        markRail();
       }).catch(function () {
         var tier = document.getElementById("tier-status");
         O.setState(tier, "warn", "Could not confirm managed-tier availability. Checkout will fail closed if the rail is not configured.");

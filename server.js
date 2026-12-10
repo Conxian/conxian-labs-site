@@ -8,6 +8,7 @@ const dns = require("node:dns").promises;
 // Loaded once at startup so the request handler does no file-system access.
 const agentCard = require("./.well-known/agent-card.json");
 const auth = require("./auth");
+const qrcode = require("./qrcode.min.js");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -854,12 +855,18 @@ function managedTierView() {
   // test). This stops gating all revenue on perfection while competitors ship.
   const pilot = process.env.PILOT_ENABLED === "true" && railConfigured;
   const sellable = available || pilot;
+  // Lightning is a real rail only when the gateway reports a connected, funded
+  // backend. The operator sets this flag after the invoice-create and
+  // invoice-check endpoints pass a live 1-sat diagnostic. Keeping it separate
+  // from `sellable` means the card rail can be live while Lightning is not.
+  const lightningAvailable = sellable && process.env.LIGHTNING_BACKEND_AVAILABLE === "true";
   return {
     ...MANAGED_TIER,
     pricingStatus: available ? "live" : pilot ? "pilot" : "reference-only",
     availability: available ? "available" : pilot ? "pilot" : "unavailable",
     productionSupported: available,
     pilot,
+    lightningAvailable,
     blockedBy: available ? null : pilot ? null : railConfigured ? "platform-offer-unavailable" : "billing-rail-unconfigured",
     platformOffer: {
       id: MANAGED_OFFER_ID,
@@ -879,7 +886,7 @@ function managedTierView() {
     // invoice rail is a pilot that only works with a connected, funded backend.
     checkoutUrl: null,
     paymentRail: sellable ? "card" : null,
-    paymentRails: sellable ? ["card", "lightning-pilot"] : [],
+    paymentRails: sellable ? ["card", ...(lightningAvailable ? ["lightning-pilot"] : [])] : [],
     plans: sellable ? Object.keys(MANAGED_PLANS) : [],
     x402PaymentPointer: null,
     qualificationRequired: sellable ? ["payment", "entitlement"] : ["payment", "entitlement", "runtime-provisioning"],
@@ -1020,6 +1027,25 @@ app.post("/api/onboarding/subscribe", onboardingLimiter, async (req, res) => {
       plan: selected,
       next: "Try again shortly, or contact the commercial team",
     });
+  }
+});
+
+// Server-side SVG QR for a BOLT11 invoice. The console renders the same payload
+// client-side; this endpoint is the stable image for partners and the public
+// acceptance test. It never creates or stores an invoice.
+app.get("/api/onboarding/invoice-qr", onboardingLimiter, (req, res) => {
+  const invoice = typeof req.query.invoice === "string" ? req.query.invoice.trim() : "";
+  if (!/^ln[a-z0-9]{50,2000}$/i.test(invoice)) {
+    return res.status(400).json({ error: "invalid_invoice", code: "invalid_invoice" });
+  }
+  try {
+    const qr = qrcode(0, "M");
+    qr.addData(invoice);
+    qr.make();
+    res.set("Cache-Control", "no-store");
+    res.type("image/svg+xml").send(qr.createSvgTag(4, 8));
+  } catch {
+    res.status(400).json({ error: "invalid_invoice", code: "invalid_invoice" });
   }
 });
 
@@ -1350,6 +1376,49 @@ app.post("/api/account/key-status", onboardingLimiter, (req, res) =>
 app.post("/api/account/key-rotate", onboardingLimiter, (req, res) =>
   relayManagedKey(req, res, "/api/v1/agent/keys/rotate", "POST"),
 );
+
+// Usage is operator-scoped at the gateway. The site asks the gateway for the
+// tenant bound to the presented key, then reads that tenant's counters. A key
+// the gateway does not authorize gets `available:false`, so the page hides the
+// section instead of showing a placeholder or another tenant's numbers.
+app.post("/api/account/usage", onboardingLimiter, async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const apiKey = typeof (req.body || {}).apiKey === "string" ? req.body.apiKey.trim() : "";
+  if (!MANAGED_KEY_RE.test(apiKey)) {
+    return res.status(400).json({ error: "A valid managed key is required", code: "invalid_key" });
+  }
+  const base = billingBase();
+  if (!base) return res.status(200).json({ available: false, code: "usage_unavailable" });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const accountResponse = await fetch(`${base}/api/v1/agent/account`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: controller.signal,
+    });
+    if (!accountResponse.ok) {
+      return res.status(200).json({ available: false, code: "usage_unavailable" });
+    }
+    const account = await accountResponse.json();
+    const tenantId = typeof account.tenant_id === "string" ? account.tenant_id.trim() : "";
+    if (!tenantId) {
+      return res.status(200).json({ available: false, code: "usage_unavailable" });
+    }
+    const usageResponse = await fetch(`${base}/api/v1/billing/usage/${encodeURIComponent(tenantId)}`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: controller.signal,
+    });
+    if (!usageResponse.ok) {
+      return res.status(200).json({ available: false, code: "usage_unavailable" });
+    }
+    const usage = await usageResponse.json();
+    return res.status(200).json({ ...usage, available: true });
+  } catch {
+    return res.status(200).json({ available: false, code: "usage_unavailable" });
+  } finally {
+    clearTimeout(timer);
+  }
+});
 
 // Look up the live state of a managed subscription by the invoice id the buyer
 // already holds. Same-origin relay to the gateway: the site holds no state and
