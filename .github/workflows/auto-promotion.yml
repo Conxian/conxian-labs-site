@@ -181,18 +181,19 @@ jobs:
         if: steps.details.outputs.skip != 'true'
         id: token
         env:
-          RECONCILE_PAT: ${{ secrets.ORG_RECONCILE_PAT }}
+          RECONCILE_PAT: ${{ secrets.ORG_RECONCILE_PAT || secrets.PERSONAL_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
           # A promotion PR must trigger workflow runs, so it needs a token other
-          # than the job token. Validate the org secret once and report a clear,
-          # actionable message instead of a raw 401 deep in a later step
-          # (conxian-labs-site#388).
+          # than the job token. Validate the effective token once and report a
+          # clear, actionable message instead of a raw 401 deep in a later step
+          # (conxian-labs-site#388). PERSONAL_ACCESS_TOKEN is the documented
+          # fallback when the org PAT has expired.
           if [ -n "${RECONCILE_PAT:-}" ] && GH_TOKEN="${RECONCILE_PAT}" gh auth status >/dev/null 2>&1; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::ORG_RECONCILE_PAT is absent or invalid. The immutable candidate ref will still be published; automatic PR creation and merge are skipped until the org secret is rotated (conxian-labs-site#388)."
+            echo "::warning::ORG_RECONCILE_PAT and PERSONAL_ACCESS_TOKEN are absent or invalid. The immutable candidate ref will still be published; automatic PR creation and merge are skipped until one token is rotated (conxian-labs-site#388)."
           fi
 
       - name: Detect exact existing candidate PR
@@ -341,14 +342,14 @@ jobs:
       - name: Open promotion PR (ready, auto-merge)
         if: steps.details.outputs.skip != 'true' && steps.existing.outputs.number == ''
         env:
-          GH_TOKEN: ${{ secrets.ORG_RECONCILE_PAT }}
+          GH_TOKEN: ${{ secrets.ORG_RECONCILE_PAT || secrets.PERSONAL_ACCESS_TOKEN }}
           TARGET: ${{ steps.branches.outputs.target }}
           PROMO_BRANCH: ${{ steps.details.outputs.promo_branch }}
           SOURCE_SHA: ${{ steps.details.outputs.source_sha }}
         run: |
           set -euo pipefail
           if [ "${{ steps.token.outputs.ok }}" != "true" ]; then
-            echo "::error::Cannot open the promotion PR: ORG_RECONCILE_PAT is absent or invalid (401). The immutable candidate ref ${PROMO_BRANCH} is published at ${SOURCE_SHA}. Rotate the org secret and re-run, or open a manual promotion PR from ${PROMO_BRANCH} to ${TARGET} using pr_body.md without rewriting the ref. See conxian-labs-site#388."
+            echo "::error::Cannot open the promotion PR: ORG_RECONCILE_PAT and PERSONAL_ACCESS_TOKEN are absent or invalid (401). The immutable candidate ref ${PROMO_BRANCH} is published at ${SOURCE_SHA}. Rotate the org secret and re-run, or open a manual promotion PR from ${PROMO_BRANCH} to ${TARGET} using pr_body.md without rewriting the ref. See conxian-labs-site#388."
             exit 1
           fi
           if ! gh pr create \
@@ -364,7 +365,7 @@ jobs:
       - name: Drive promotion PR to merge (auto-merge once checks green)
         if: steps.details.outputs.skip != 'true' && steps.token.outputs.ok == 'true'
         env:
-          GH_TOKEN: ${{ secrets.ORG_RECONCILE_PAT }}
+          GH_TOKEN: ${{ secrets.ORG_RECONCILE_PAT || secrets.PERSONAL_ACCESS_TOKEN }}
           SOURCE: ${{ steps.branches.outputs.source }}
           TARGET: ${{ steps.branches.outputs.target }}
           SOURCE_SHA: ${{ steps.details.outputs.source_sha }}

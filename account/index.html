@@ -82,6 +82,10 @@
                 <p class="cx-form-note">Tier: <code id="key-tier"></code></p>
                 <p class="cx-form-note">Balance: <code id="key-balance"></code> sats</p>
                 <p class="cx-form-note">Endpoint: <code id="key-endpoint"></code></p>
+                <div id="key-usage" hidden>
+                  <p class="cx-form-note">Usage this period: <code id="key-usage-managed">0</code> managed requests · <code id="key-usage-relay">0</code> relay messages · <code id="key-usage-rwa">0</code> RWA verifications · <code id="key-usage-settlement">0</code> settlement ops.</p>
+                  <p class="cx-form-note" id="key-usage-note"></p>
+                </div>
                 <div class="cx-field" id="new-key-field" hidden>
                   <label for="new-key">New key (shown once)</label>
                   <div class="cx-btn-row">
@@ -178,6 +182,23 @@
           document.getElementById("key-tier").textContent = res.body.tier || "";
           document.getElementById("key-balance").textContent = String(res.body.balance_sats || 0);
           document.getElementById("key-endpoint").textContent = res.body.endpoint_url || "";
+          var effectiveKey = res.body.api_key || key;
+          var usage = document.getElementById("key-usage");
+          if (usage) usage.hidden = true;
+          fetch("/api/account/usage", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ apiKey: effectiveKey }),
+          }).then(function (r) { return r.json(); }).then(function (u) {
+            if (!u || u.available !== true || !usage) return;
+            document.getElementById("key-usage-managed").textContent = String(u.managed_requests || 0);
+            document.getElementById("key-usage-relay").textContent = String(u.relay_messages || 0);
+            document.getElementById("key-usage-rwa").textContent = String(u.rwa_verifications || 0);
+            document.getElementById("key-usage-settlement").textContent = String(u.settlement_ops || 0);
+            var note = document.getElementById("key-usage-note");
+            if (note) note.textContent = u.rated === false ? "Counts only; the gateway prices usage at invoice time." : "";
+            usage.hidden = false;
+          }).catch(function () {});
           if (res.body.api_key) {
             newKey.value = res.body.api_key;
             keyInput.value = res.body.api_key;

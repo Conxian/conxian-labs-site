@@ -46,3 +46,22 @@ test("auto-promotion validates the token and fails with an actionable message", 
         "detecting an existing candidate PR must use the job token"
     );
 });
+
+test("auto-promotion falls back to PERSONAL_ACCESS_TOKEN when the org PAT is dead", () => {
+    const yml = workflow("auto-promotion.yml");
+    assert.match(
+        yml,
+        /secrets\.ORG_RECONCILE_PAT \|\| secrets\.PERSONAL_ACCESS_TOKEN/,
+        "the workflow must use the documented fallback token"
+    );
+    assert.match(
+        yml,
+        /name: Validate the promotion token[\s\S]*?PERSONAL_ACCESS_TOKEN/,
+        "the token preflight must validate the effective token"
+    );
+    assert.match(
+        yml,
+        /name: Open promotion PR[\s\S]*?PERSONAL_ACCESS_TOKEN/,
+        "PR creation must use the effective token"
+    );
+});

@@ -86,7 +86,7 @@ test("a delivery endpoint alone does not make the tier available", async () => {
   assert.equal(body.endpoint, null);
 });
 
-test("both settings configured makes the tier live on the Lightning rail", async () => {
+test("both settings configured makes the tier live on the card rail", async () => {
   useOffer("available");
   process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
   process.env.MANAGED_GATEWAY_ENDPOINT = "https://gateway.conxian.org/v1/managed";
@@ -96,10 +96,25 @@ test("both settings configured makes the tier live on the Lightning rail", async
   // No static checkout URL: the invoice is created per request.
   assert.equal(body.checkoutUrl, null);
   assert.equal(body.paymentRail, "card");
-  assert.deepEqual(body.paymentRails, ["card", "lightning-pilot"]);
+  assert.deepEqual(body.paymentRails, ["card"]);
+  assert.equal(body.lightningAvailable, false);
   assert.equal(body.endpoint, "https://gateway.conxian.org/v1/managed");
   assert.deepEqual(body.plans, ["starter", "indie", "business", "enterprise"]);
   assert.deepEqual(body.qualificationRequired, ["payment", "entitlement"]);
+});
+
+test("Lightning is advertised only when the funded-backend flag is on", async () => {
+  useOffer("available");
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  process.env.MANAGED_GATEWAY_ENDPOINT = "https://gateway.conxian.org/v1/managed";
+  process.env.LIGHTNING_BACKEND_AVAILABLE = "true";
+  try {
+    const body = await managed();
+    assert.deepEqual(body.paymentRails, ["card", "lightning-pilot"]);
+    assert.equal(body.lightningAvailable, true);
+  } finally {
+    delete process.env.LIGHTNING_BACKEND_AVAILABLE;
+  }
 });
 
 test("an unsafe billing base keeps the tier unavailable", async () => {
