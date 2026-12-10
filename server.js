@@ -38,6 +38,7 @@ app.use((req, res, next) => {
 // homepage.
 const HOST_LANDING_ROUTES = {
   "sdk.conxian.org": "/sdk",
+  "platform.conxian.org": "/operators",
   "market.conxian.org": "/commercial",
   "wallet.conxian.org": "/enterprise",
   "docs.conxian.org": "/docs",
