@@ -201,6 +201,31 @@ test("a fully configured deployment relays a Lightning invoice without claiming 
   }
 });
 
+test("a zero or unusable invoice is refused, not relayed", async () => {
+  useOffer("available");
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  const realFetch = global.fetch;
+  const payloads = [
+    { invoice_id: "inv_zero", payment_request: "lnbc1u1p...", amount_sats: 0, expires_at: 1893456000, term: "monthly" },
+    { invoice_id: "inv_empty", payment_request: "", amount_sats: 37700, expires_at: 1893456000, term: "monthly" },
+  ];
+  try {
+    for (const payload of payloads) {
+      global.fetch = async (url, opts) => String(url).includes("/api/v1/billing/subscribe")
+        ? { ok: true, json: async () => payload }
+        : realFetch(url, opts);
+      const response = await post({ tier: "managed", email: "buyer@example.invalid" });
+      assert.equal(response.status, 502);
+      const body = await response.json();
+      assert.equal(body.code, "invoice_unavailable");
+      assert.equal(body.paymentRequest, undefined);
+    }
+  } finally {
+    global.fetch = realFetch;
+    delete process.env.MANAGED_BILLING_BASE_URL;
+  }
+});
+
 test("Lightning is not advertised when the gateway backend is not funded", async () => {
   delete process.env.LIGHTNING_BACKEND_AVAILABLE;
   useOffer("available");
