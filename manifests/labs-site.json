@@ -1,0 +1,19 @@
+{
+  "manifestVersion": "1.0.0",
+  "repo": "Conxian/conxian-labs-site",
+  "version": "1.1.0",
+  "environment": "production",
+  "timestamp": "2026-12-12T10:06:16Z",
+  "commitSha": "6028452121d4db091aed29ad194b335ba1850c3f",
+  "trigger": "push",
+  "status": "succeeded",
+  "artifacts": [
+    {
+      "type": "static-site",
+      "name": "conxian-labs-site",
+      "reference": "digitalocean-app 423578d1-b07c-4418-b2d2-3c5205274064 deployment 4259d3b2-428d-4cd2-b8a1-c8e175465628",
+      "checksum": "f07d1edc0cafb99e93ddd7eea774e4c425af5c2fb2890dddd17cd5f1b10bb478"
+    }
+  ],
+  "verificationRef": "labs-site.verification.json"
+}
