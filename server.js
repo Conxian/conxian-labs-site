@@ -66,6 +66,7 @@ const pageMetadata = [
   { route: "get-started/signup", title: "Create a free sandbox", desc: "Self-serve sign-up for a free sandbox tenant and API key", priority: 0.9 },
   { route: "console", title: "Console", desc: "Provision a managed gateway self-serve, claim your key, and look up a subscription", priority: 0.9 },
   { route: "console/card-return", title: "Card payment return", desc: "Claim the managed API key after a hosted card checkout", priority: 0.3 },
+  { route: "console/payfast-return", title: "Payfast payment return", desc: "Claim the managed API key after a hosted Payfast checkout", priority: 0.3 },
   { route: "account", title: "Account", desc: "Sign in with Google or Microsoft and recover your gateway subscription", priority: 0.7 },
   { route: 'commercial', title: "Commercial Brief", desc: "Executive buyer brief and ecosystem readiness", priority: 0.8 },
   { route: 'commercial/pilot', title: "Scoped Pilot Brief", desc: "Bounded pilot narrative and evaluation criteria", priority: 0.8 },
@@ -131,7 +132,7 @@ app.get("/.well-known/agent-card.json", (req, res) => {
 // accidental hammering.
 const onboardingLimiter = rateLimit({
   windowMs: 60_000,
-  limit: 20,
+  limit: Number(process.env.ONBOARDING_RATE_LIMIT) || 20,
   standardHeaders: "draft-7",
   legacyHeaders: false,
   message: { error: "Too many requests", code: "rate_limited" },
@@ -1264,6 +1265,156 @@ app.post("/api/onboarding/card/recover", onboardingLimiter, async (req, res) => 
     });
   } catch (error) {
     return res.status(502).json({ error: "The key recovery service could not be reached", code: "recovery_unreachable" });
+  }
+});
+
+// Payfast rail: the South African counterpart to the Paystack card checkout.
+// The gateway returns a signed form; the site relays the fields to the browser
+// and never sees the payment. The claim token is single-use and short-lived.
+app.post("/api/onboarding/payfast", onboardingLimiter, async (req, res) => {
+  const { tier, email, tenant_id, name_first, name_last } = req.body || {};
+  if (tier !== "managed") {
+    return res.status(400).json({ error: "Unsupported tier", code: "unsupported_tier" });
+  }
+  if (!email || typeof email !== "string" || !email.includes("@")) {
+    return res.status(400).json({ error: "A valid email is required", code: "invalid_email" });
+  }
+
+  res.setHeader("Cache-Control", "no-store");
+  await ensureOfferEvidence();
+  const view = managedTierView();
+  const base = billingBase();
+  if ((!view.productionSupported && !view.pilot) || !base) {
+    return unavailable(res, {
+      error: "Payfast checkout is not available",
+      code: "payfast_unavailable",
+      next: "Contact the commercial team for a scoped evaluation",
+    });
+  }
+  const tenant = (typeof tenant_id === "string" && tenant_id.trim().length > 0)
+    ? tenant_id.trim().slice(0, 128)
+    : "web-" + Math.random().toString(36).slice(2, 10);
+  const first = boundedField(name_first, 80);
+  const last = boundedField(name_last, 80);
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch(`${base}/api/v1/billing/payfast/checkout`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          tenant_id: tenant,
+          email,
+          ...(first ? { name_first: first } : {}),
+          ...(last ? { name_last: last } : {}),
+          callback_url: `${siteBaseUrl(req)}/console/payfast-return/`,
+        }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!response.ok) {
+      return res.status(502).json({
+        error: "The Payfast rail did not start a checkout",
+        code: "checkout_unavailable",
+        next: "Try again shortly, or use the card checkout",
+      });
+    }
+    const checkout = await response.json();
+    const fields = Array.isArray(checkout.fields)
+      ? checkout.fields
+          .filter((field) => field && typeof field.name === "string" && typeof field.value === "string")
+          .map((field) => ({ name: field.name, value: field.value }))
+      : [];
+    let actionUrl = null;
+    try {
+      actionUrl = new URL(checkout.action_url);
+    } catch (error) {
+      actionUrl = null;
+    }
+    if (!actionUrl || actionUrl.protocol !== "https:" || !/(^|\.)payfast\.co\.za$/i.test(actionUrl.hostname)) {
+      return res.status(502).json({
+        error: "The Payfast rail returned an untrusted checkout URL",
+        code: "checkout_unavailable",
+      });
+    }
+    if (!checkout.m_payment_id || fields.length === 0) {
+      return res.status(502).json({
+        error: "The Payfast rail returned an incomplete checkout",
+        code: "checkout_unavailable",
+      });
+    }
+    return res.status(200).json({
+      tier: MANAGED_TIER.id,
+      availability: view.pilot ? "pilot" : "available",
+      pilot: view.pilot,
+      paymentRail: "payfast",
+      tenantId: tenant,
+      actionUrl: actionUrl.toString(),
+      fields,
+      mPaymentId: checkout.m_payment_id,
+      claimToken: checkout.claim_token || null,
+      entitlement: "pending-payment",
+      next: "Complete the Payfast payment, then return here to claim your managed API key",
+    });
+  } catch (error) {
+    return res.status(502).json({
+      error: "The Payfast rail could not be reached",
+      code: "billing_unreachable",
+      next: "Try again shortly, or use the card checkout",
+    });
+  }
+});
+
+// Claim the key for a completed Payfast checkout. The gateway checks that the
+// ITN marked the claim paid, consumes it once, and returns a fresh key.
+app.post("/api/onboarding/payfast/claim", onboardingLimiter, async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const claimToken = boundedField((req.body || {}).claimToken, 128);
+  const mPaymentId = boundedField((req.body || {}).mPaymentId, 128);
+  if (!/^[A-Za-z0-9_-]{16,128}$/.test(claimToken) || !/^[A-Za-z0-9_-]{4,128}$/.test(mPaymentId)) {
+    return res.status(400).json({ error: "A valid claim token and payment id are required", code: "invalid_claim" });
+  }
+  const base = billingBase();
+  if (base === null) {
+    return unavailable(res, { error: "Payfast claims are not available", code: "claim_unavailable" });
+  }
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch(`${base}/api/v1/billing/payfast/claim`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ claim_token: claimToken, m_payment_id: mPaymentId }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (response.status === 404) {
+      return res.status(404).json({ error: "That claim was not found, unpaid, or has expired", code: "claim_not_found" });
+    }
+    if (!response.ok) {
+      return res.status(502).json({ error: "The key claim could not be completed", code: "claim_failed" });
+    }
+    const claim = await response.json();
+    if (!claim.api_key) {
+      return res.status(502).json({ error: "The gateway did not return a key", code: "claim_failed" });
+    }
+    return res.status(200).json({
+      tenantId: claim.tenant_id || null,
+      endpoint: claim.endpoint_url || null,
+      apiKey: claim.api_key,
+      next: "Store this key now — it is shown once.",
+    });
+  } catch (error) {
+    return res.status(502).json({ error: "The key claim service could not be reached", code: "claim_unreachable" });
   }
 });
 
