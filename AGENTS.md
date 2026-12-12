@@ -127,7 +127,7 @@ helpers) and `css/sovereign-synergy.css`; neither is a second token source.
 - **Border radius:** 4px (sharp institutional)
 - **Logos:** black background, grayscale + brightness filter
 
-## Page Inventory (22 routes, 24 HTML surfaces)
+## Page Inventory (23 routes, 25 HTML surfaces)
 Every page renders the shared header (`#cx-nav`) and footer (`#cx-footer`) via
 `nav.js`; the "Nav?" column marks whether the page also appears in the primary
 desktop menus.
@@ -156,9 +156,10 @@ desktop menus.
 | `/console` | `console/index.html` | ✅ (direct link) |
 | `/account` | `account/index.html` | — (linked from Console) |
 | `/console/card-return` | `console/card-return/index.html` | — (card return handler) |
+| `/console/payfast-return` | `console/payfast-return/index.html` | — (Payfast return handler) |
 | `/404.html` | `404.html` | — |
 
-- **24 HTML surfaces = 22 routes + 2 standalone pages.** `privacy.html` is a standalone redirect; `404.html` is the error page. Neither is a primary route.
+- **25 HTML surfaces = 23 routes + 2 standalone pages.** `privacy.html` is a standalone redirect; `404.html` is the error page. Neither is a primary route.
 - **Verified delivery (public-safe):** `/commercial#verified-delivery` and `/docs#verification` describe reproducible evidence: claim, artefact, command, expected/observed result, independent rerun, 14-day challenge window, and a commercial proof pack with at least three independent verifications per module. It is evidence, not an instrument: no token, bond, transferable receipt, custody, client PII, or public offer.
 
 - **Buyer-page split (decided 2026-12-06):** `/commercial` is the buyer and executive brief (surface readiness, evidence, pilot path). `/enterprise` is the deployment and capabilities page (procurement, governance, written scope). Both stay canonical and cross-link; neither redirects to the other. Do not merge them to reduce the route count.

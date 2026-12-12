@@ -11,6 +11,7 @@ does not collect. It is written against the code in `server.js`, `auth.js`,
 | Free sandbox | `/get-started/signup` | Relays a sandbox sign-up to the gateway. Returns a working key; no card. |
 | Console | `/console` | Creates a Lightning invoice, verifies settlement, and returns the managed key once. Also offers a hosted Paystack card checkout. |
 | Card return | `/console/card-return` | Exchanges the one-time claim token for a managed key after Paystack confirms the transaction. |
+| Payfast return | `/console/payfast-return` | Exchanges the one-time claim token for a managed key after Payfast confirms the transaction. |
 | Account | `/account` | Optional Google/Microsoft OIDC sign-in, plus API-key check and rotation for any managed tenant. |
 
 The console and card return page are no-account surfaces. An invoice ID or a
@@ -65,6 +66,26 @@ amount from the browser.
 The claim token is single-use, expires after 30 minutes, and is stored only as a
 hash. A copied callback URL without the token cannot claim the key.
 
+### Hosted Payfast
+
+1. The browser posts `{ tier, email }` to `/api/onboarding/payfast` and reuses the
+   browser-local tenant id.
+2. The site relays to the gateway's `/api/v1/billing/payfast/checkout` with the
+   validated return URL (`SITE_BASE_URL` + `/console/payfast-return/`).
+3. The gateway stores a one-time claim and returns a signed Payfast form
+   (`actionUrl`, ordered `fields`), the payment id, and the claim token. The site
+   rejects any action URL that is not HTTPS on `payfast.co.za`.
+4. The browser posts the signed form to Payfast. No card details are rendered on
+   a Conxian page.
+5. Payfast posts the ITN to the gateway and redirects the browser to
+   `/console/payfast-return?m_payment_id=…`.
+6. The return page posts the payment id and claim token to
+   `/api/onboarding/payfast/claim`. The gateway checks that the ITN marked the
+   claim paid, consumes it once, and mints the managed key.
+7. If the browser never returns, the paid claim remains available for the claim
+   window (24 hours) but no key is minted server-side; the customer must return
+   with the same browser session or start a new checkout.
+
 ## Configuration
 
 The account page stays dark until a complete provider pair exists. Empty
@@ -78,6 +99,11 @@ provider values are not an error; they mean "show no sign-in buttons".
 | `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | Microsoft OIDC pair. Redirect URI: `${SITE_BASE_URL}/auth/microsoft/callback`. |
 | `MICROSOFT_OIDC_ISSUER` | Optional; defaults to the multi-tenant `common` issuer. |
 | `PAYSTACK_ALLOWED_CALLBACK_ORIGINS` | Gateway-side allowlist for the card return origin. Defaults to `https://www.conxian-labs.com`. |
+| `PAYFAST_MERCHANT_ID` / `PAYFAST_MERCHANT_KEY` | Gateway-side Payfast merchant credentials. |
+| `PAYFAST_PASSPHRASE` | Optional Payfast signature salt; set it in production. |
+| `PAYFAST_AMOUNT_MINOR` | Gateway-side Payfast price in cents (ZAR). |
+| `PAYFAST_CHECKOUT_ENABLED` | Gateway-side flag; `1`/`true` enables the Payfast rail. |
+| `PAYFAST_SANDBOX` | Gateway-side flag; defaults to `true`. Set `false` for live. |
 
 `auth.js` is server-side code and is denied by the static-asset allowlist. It
 is never served as a public file.
@@ -90,8 +116,9 @@ is never served as a public file.
 - Upgrade, downgrade, and billing cancellation still need a customer-to-provider
   binding (Paystack subscription code/email token). The console does not render
   fake controls for them.
-- Card payments are available only when the gateway has
-  `PAYSTACK_SECRET_KEY` plus either `PAYSTACK_PLAN_CODE` or
-  `PAYSTACK_AMOUNT_MINOR`, and a durable `MOR_WEBHOOK_DATABASE_URL`. The gateway
-  fails closed (503) rather than taking a card payment it cannot deliver a key
-  for.
+- Card and Payfast payments are available only when the gateway has the
+  matching provider credentials and price (`PAYSTACK_SECRET_KEY` plus
+  `PAYSTACK_PLAN_CODE`/`PAYSTACK_AMOUNT_MINOR`, or `PAYFAST_MERCHANT_ID`/
+  `PAYFAST_MERCHANT_KEY` plus `PAYFAST_AMOUNT_MINOR`), the rail is enabled, and
+  a durable `MOR_WEBHOOK_DATABASE_URL` exists. The gateway fails closed (503)
+  rather than taking a payment it cannot deliver a key for.
