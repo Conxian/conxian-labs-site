@@ -260,6 +260,13 @@
                     <span class="cx-plan-note">Hosted by Paystack. Conxian never sees or stores your card details.</span>
                   </span>
                 </label>
+                <label class="cx-plan" data-rail="payfast">
+                  <input type="radio" name="rail" value="payfast">
+                  <span class="cx-plan-body">
+                    <span class="cx-plan-name">Pay with Payfast <span class="cx-plan-tag cx-plan-tag--muted">South Africa</span></span>
+                    <span class="cx-plan-note">Hosted by Payfast. Card, Instant EFT, and wallet methods appear on the Payfast page.</span>
+                  </span>
+                </label>
                 <label class="cx-plan cx-plan--disabled" data-rail="lightning" aria-disabled="true">
                   <input type="radio" name="rail" value="lightning" disabled>
                   <span class="cx-plan-body">
@@ -275,12 +282,12 @@
                   <span class="cx-card-summary__value">Managed gateway</span>
                 </div>
                 <div class="cx-card-summary__row">
-                  <span class="cx-card-summary__label">Card price</span>
-                  <span class="cx-card-summary__value">Confirmed on Paystack</span>
+                  <span class="cx-card-summary__label" id="ss-price-label">Card price</span>
+                  <span class="cx-card-summary__value" id="ss-price-value">Confirmed on Paystack</span>
                 </div>
                 <div class="cx-card-summary__row">
                   <span class="cx-card-summary__label">Payment rail</span>
-                  <span class="cx-card-summary__value">Hosted card checkout</span>
+                  <span class="cx-card-summary__value" id="ss-rail-value">Hosted card checkout</span>
                 </div>
               </div>
 
@@ -418,15 +425,21 @@
         return selectedRail() === "card";
       }
 
+      function isPayfast() {
+        return selectedRail() === "payfast";
+      }
+
       function syncPlanState() {
-        var card = isCard();
+        var fixed = isCard() || isPayfast();
         var inputs = document.querySelectorAll('input[name="plan"]');
-        for (var i = 0; i < inputs.length; i++) inputs[i].disabled = card;
+        for (var i = 0; i < inputs.length; i++) inputs[i].disabled = fixed;
         var note = document.getElementById("plan-scope-note");
         if (note) {
-          note.textContent = card
+          note.textContent = isCard()
             ? "Card checkout is priced by the configured plan; the exact amount is shown on Paystack before you pay. These tiers are the Lightning pilot reference."
-            : "Lightning invoices use the selected tier. The gateway returns the exact amount before payment.";
+            : (isPayfast()
+              ? "Payfast checkout is priced by the configured amount; the exact amount is shown on Payfast before you pay. These tiers are the Lightning pilot reference."
+              : "Lightning invoices use the selected tier. The gateway returns the exact amount before payment.");
         }
       }
 
@@ -437,31 +450,45 @@
           var input = cards[i].querySelector("input");
           cards[i].classList.toggle("cx-plan--selected", !!(input && input.checked));
         }
-        if (submitBtn) submitBtn.textContent = rail === "card" ? "Continue to card checkout" : "Pay with Lightning";
+        if (submitBtn) {
+          submitBtn.textContent = rail === "card"
+            ? "Continue to card checkout"
+            : (rail === "payfast" ? "Continue to Payfast" : "Pay with Lightning");
+        }
         var note = document.getElementById("ss-rail-note");
         var lightningLabel = document.querySelector('[data-rail="lightning"]');
         var lightningReady = lightningLabel && lightningLabel.getAttribute("data-available") === "true";
         if (note) {
           note.textContent = rail === "card"
             ? "You will continue to Paystack’s hosted checkout. Conxian never sees or stores your card details."
-            : (lightningReady
-              ? "Lightning is a pilot; the gateway returns a real invoice before payment."
-              : "Lightning is unavailable until its backend is connected. Use card checkout.");
+            : (rail === "payfast"
+              ? "You will continue to Payfast’s hosted checkout. Conxian never sees or stores your card details."
+              : (lightningReady
+                ? "Lightning is a pilot; the gateway returns a real invoice before payment."
+                : "Lightning is unavailable until its backend is connected. Use card or Payfast checkout."));
         }
+        var priceLabel = document.getElementById("ss-price-label");
+        var priceValue = document.getElementById("ss-price-value");
+        var railValue = document.getElementById("ss-rail-value");
+        if (priceLabel) priceLabel.textContent = rail === "card" ? "Card price" : (rail === "payfast" ? "Payfast price" : "Plan price");
+        if (priceValue) priceValue.textContent = rail === "card" ? "Confirmed on Paystack" : (rail === "payfast" ? "Confirmed on Payfast" : "Selected on this page");
+        if (railValue) railValue.textContent = rail === "card" ? "Hosted card checkout" : (rail === "payfast" ? "Hosted Payfast checkout" : "Lightning invoice");
         syncPlanState();
       }
 
       function markSelected() {
-        var card = isCard();
+        var fixed = isCard() || isPayfast();
         var plans = document.querySelectorAll(".cx-plan[data-plan]");
         for (var i = 0; i < plans.length; i++) {
           var input = plans[i].querySelector("input");
-          plans[i].classList.toggle("cx-plan--selected", !card && !!(input && input.checked));
-          plans[i].classList.toggle("cx-plan--reference", card);
+          plans[i].classList.toggle("cx-plan--selected", !fixed && !!(input && input.checked));
+          plans[i].classList.toggle("cx-plan--reference", fixed);
         }
         if (amountEl) {
-          if (card) {
+          if (isCard()) {
             amountEl.textContent = "Amount confirmed on Paystack";
+          } else if (isPayfast()) {
+            amountEl.textContent = "Amount confirmed on Payfast";
           } else {
             var plan = PLANS[selectedPlan()];
             if (plan) amountEl.textContent = plan.sats.toLocaleString("en-US") + " sats / mo";
@@ -552,6 +579,42 @@
           e.preventDefault();
           var addr = O.validEmail(email && email.value);
           if (!addr) { O.setState(status, "error", "Enter a valid email address."); return; }
+          if (isPayfast()) {
+            O.setState(status, "", "Starting the hosted Payfast checkout…");
+            O.postJson("/api/onboarding/payfast", {
+              tier: "managed",
+              email: addr,
+              tenant_id: cardTenantId(),
+            }).then(function (res) {
+              if (res.ok && res.body.actionUrl && Array.isArray(res.body.fields)) {
+                try {
+                  window.sessionStorage.setItem("cx_payfast_checkout", JSON.stringify({
+                    tenantId: res.body.tenantId,
+                    mPaymentId: res.body.mPaymentId,
+                    claimToken: res.body.claimToken || "",
+                  }));
+                } catch (err) {}
+                var form = document.createElement("form");
+                form.method = "post";
+                form.action = res.body.actionUrl;
+                for (var i = 0; i < res.body.fields.length; i++) {
+                  var field = res.body.fields[i];
+                  var input = document.createElement("input");
+                  input.type = "hidden";
+                  input.name = field.name;
+                  input.value = field.value;
+                  form.appendChild(input);
+                }
+                document.body.appendChild(form);
+                form.submit();
+                return;
+              }
+              O.setState(status, "error", res.body.next || res.body.error || "Payfast checkout is not available right now.");
+            }).catch(function () {
+              O.setState(status, "error", "Could not reach the Payfast rail. Please try again later.");
+            });
+            return;
+          }
           if (isCard()) {
             O.setState(status, "", "Starting the hosted card checkout…");
             O.postJson("/api/onboarding/card", {

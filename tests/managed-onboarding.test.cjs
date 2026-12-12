@@ -1,6 +1,8 @@
 // Keep unit tests off the network: the artifact reader would otherwise fetch the
 // platform's published derivation on first request.
 process.env.OFFERS_ARTIFACT_PATH = require("node:path").join(__dirname, "fixtures/derived-offers.json");
+// This suite exercises more onboarding routes than the default per-minute cap.
+process.env.ONBOARDING_RATE_LIMIT = "1000";
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
@@ -284,6 +286,117 @@ test("a configured deployment relays a Paystack card checkout without claiming e
   } finally {
     global.fetch = realFetch;
   }
+});
+
+test("a configured deployment relays a Payfast signed form without claiming entitlement", async () => {
+  useOffer("available");
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  const postPayfast = body => fetch(`${base}/api/onboarding/payfast`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  const realFetch = global.fetch;
+  let seenBody = null;
+  global.fetch = async (url, opts) => {
+    if (String(url).includes("/api/v1/billing/payfast/checkout")) {
+      seenBody = JSON.parse(opts.body);
+      return { ok: true, json: async () => ({
+        action_url: "https://sandbox.payfast.co.za/eng/process",
+        fields: [
+          { name: "merchant_id", value: "10000100" },
+          { name: "signature", value: "f103e22c0418655fb03991538c51bfd5" },
+        ],
+        m_payment_id: "cxpf_test",
+        claim_token: "ct_test",
+        mode: "oneoff",
+      }) };
+    }
+    return realFetch(url, opts);
+  };
+  try {
+    const response = await postPayfast({ tier: "managed", email: "buyer@example.invalid" });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.paymentRail, "payfast");
+    assert.equal(body.actionUrl, "https://sandbox.payfast.co.za/eng/process");
+    assert.equal(body.mPaymentId, "cxpf_test");
+    assert.equal(body.entitlement, "pending-payment");
+    assert.equal(seenBody.amount, undefined, "the site never sends an amount");
+    assert.equal(seenBody.tenant_id, body.tenantId);
+    assert.match(seenBody.callback_url, /\/console\/payfast-return\/$/);
+    for (const field of ["apiKey", "license", "provisioned"]) assert.equal(body[field], undefined);
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+test("Payfast checkout rejects an untrusted action URL", async () => {
+  useOffer("available");
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  const realFetch = global.fetch;
+  global.fetch = async (url, opts) => {
+    if (String(url).includes("/api/v1/billing/payfast/checkout")) {
+      return { ok: true, json: async () => ({
+        action_url: "https://evil.example/eng/process",
+        fields: [{ name: "merchant_id", value: "10000100" }],
+        m_payment_id: "cxpf_test",
+        claim_token: "ct_test",
+      }) };
+    }
+    return realFetch(url, opts);
+  };
+  try {
+    const response = await fetch(`${base}/api/onboarding/payfast`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ tier: "managed", email: "buyer@example.invalid" }),
+    });
+    assert.equal(response.status, 502);
+    const body = await response.json();
+    assert.equal(body.code, "checkout_unavailable");
+    assert.equal(body.apiKey, undefined);
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+test("Payfast claim relays the one-time token and payment id", async () => {
+  process.env.MANAGED_BILLING_BASE_URL = "https://gateway.conxian.org";
+  const realFetch = global.fetch;
+  let seenBody = null;
+  global.fetch = async (url, opts) => {
+    if (String(url).includes("/api/v1/billing/payfast/claim")) {
+      seenBody = JSON.parse(opts.body);
+      return { ok: true, status: 200, json: async () => ({
+        tenant_id: "web-123",
+        api_key: "cxn_agent_live_once",
+        endpoint_url: "https://api.conxian-labs.com/api/v1/agent?tenant=web-123",
+      }) };
+    }
+    return realFetch(url, opts);
+  };
+  try {
+    const response = await fetch(`${base}/api/onboarding/payfast/claim`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ claimToken: "abcdefghijklmnopqrstuvwx", mPaymentId: "cxpf_test" }),
+    });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const body = await response.json();
+    assert.equal(body.tenantId, "web-123");
+    assert.equal(body.apiKey, "cxn_agent_live_once");
+    assert.equal(seenBody.claim_token, "abcdefghijklmnopqrstuvwx");
+    assert.equal(seenBody.m_payment_id, "cxpf_test");
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+test("Payfast claim rejects a malformed token before any provider call", async () => {
+  const response = await fetch(`${base}/api/onboarding/payfast/claim`, {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ claimToken: "short", mPaymentId: "cxpf_test" }),
+  });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).code, "invalid_claim");
 });
 
 test("card recovery relays the receipt reference and email without holding the key", async () => {
