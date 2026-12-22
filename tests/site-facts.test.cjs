@@ -161,13 +161,16 @@ test("no page carries an unbounded availability or SLA promise", () => {
     assert.deepEqual(offenders, [], "availability/SLA claims must be engagement-defined, not printed");
 });
 
-test("no page prints the retired 80/10/10 yield split", () => {
-    // ADR-007 (Accepted 2026-11-14) retired the 80/10/10 builder matrix: a
-    // matched job is now a 10% take with a single 50/30/20 split of the take.
-    // The pricing page carried "80/10/10 BOS yield split" — the retired model.
-    const offenders = markup().filter(({ html }) => /80\/10\/10/.test(html));
-    assert.deepEqual(offenders.map(o => o.file), [], "the 80/10/10 split is retired by ADR-007");
-    assert.ok(read("pricing/index.html").includes("ADR-007"), "pricing must state the current fee model");
+test("no page prints a protocol take rate", () => {
+    // Root RP-9: service revenue, not rent. The old ADR-007 take model is
+    // superseded; public pages must describe service fees, not a settlement take.
+    const banned = [/80\/10\/10/, /10% take/i, /matched-job take/i, /50\/30\/20 of the platform take/i, /ADR-007 fee model/i];
+    const offenders = [];
+    for (const { file, html } of markup()) {
+        for (const re of banned) if (re.test(html)) offenders.push(`${file}: ${re}`);
+    }
+    assert.deepEqual(offenders, [], "public pages must not print a protocol take rate");
+    assert.ok(read("pricing/index.html").includes("No protocol take rate"), "pricing must state the no-take boundary");
 });
 
 test("no machine-readable surface calls Market a live settlement engine", () => {
