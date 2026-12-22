@@ -1,5 +1,7 @@
 # Conxian Labs Site Remediation & Ecosystem Alignment Progress
 
+> **Historical progress log.** The ADR-007 take model recorded below is superseded by the Conxian root primitives (RP-9) and #2893/#2898. Current public pricing states **no protocol take rate**; managed services are quoted as service fees.
+
 ## Fee-model alignment to ADR-007 (2026-11-15)
 - **Trigger**: ADR-007 (two-product rate model, Accepted 2026-11-14) retired the 80/10/10
   builder matrix. The public pricing page still printed the retired split.
