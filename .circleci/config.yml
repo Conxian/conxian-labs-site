@@ -23,7 +23,6 @@ jobs:
   tests:
     docker:
       - image: cimg/node:26.13.1
-    parallelism: 2
     resource_class: medium
     steps:
       - checkout
@@ -37,13 +36,12 @@ jobs:
           name: install chromium
           command: npx playwright install --with-deps chromium
       - run:
-          name: install the Smarter Testing CLI
+          name: end-to-end tests (results to the Tests tab)
           command: |
-            curl -fLSs https://circle.ci/cli | sudo bash
-            circleci extension install testsuite
-      - run:
-          name: end-to-end tests (split by timing across nodes)
-          command: circleci testsuite run "tests"
+            mkdir -p test-results
+            PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/playwright.xml npx playwright test --reporter=junit
+      - store_test_results:
+          path: test-results
 workflows:
   ci:
     jobs: [verify, tests]
