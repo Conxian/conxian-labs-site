@@ -1,49 +1,25 @@
-# CircleCI lane: activates as soon as the project is set up in CircleCI.
+# CircleCI lane.
+#
+# Shared logic lives in the conxian/ci orb, so a toolchain pin or a JUnit change is made
+# once and reaches every repository. Source: platform/ci/orb/conxian-ci.yml in
+# conxius-platform.
+#
+# This repository declares only what genuinely differs here: npm, the wallet API test, and the Playwright runner.
 version: 2.1
-jobs:
-  verify:
-    docker:
-      - image: cimg/node:26.13.1
-    resource_class: medium
-    steps:
-      - checkout
-      - restore_cache:
-          keys:
-            - npm-{{ checksum "package-lock.json" }}
-      - run:
-          name: install
-          command: npm ci --no-audit --no-fund
-      - save_cache:
-          key: npm-{{ checksum "package-lock.json" }}
-          paths:
-            - node_modules
-      - run:
-          name: test
-          command: npm run test:api
-  tests:
-    docker:
-      - image: cimg/node:26.13.1
-    parallelism: 2
-    resource_class: medium
-    steps:
-      - checkout
-      - restore_cache:
-          keys:
-            - npm-{{ checksum "package-lock.json" }}
-      - run:
-          name: install
-          command: npm ci --no-audit --no-fund
-      - run:
-          name: install chromium
-          command: npx playwright install --with-deps chromium
-      - run:
-          name: install the Smarter Testing CLI
-          command: |
-            curl -fLSs https://circle.ci/cli | sudo bash
-            circleci extension install testsuite
-      - run:
-          name: end-to-end tests (split by timing across nodes)
-          command: circleci testsuite run "tests"
+
+orbs:
+  conxian: conxian/ci@0.1.1
+
 workflows:
   ci:
-    jobs: [verify, tests]
+    jobs:
+      - conxian/node-verify:
+          name: verify
+          package_manager: npm
+          build_cmd: npm run test:api
+      - conxian/node-test:
+          name: tests
+          package_manager: npm
+          runner: playwright
+          browsers: true
+          requires: [verify]
