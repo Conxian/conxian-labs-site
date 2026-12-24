@@ -48,7 +48,7 @@ jobs:
 workflows:
   ci:
     jobs:
-      - promotion-policy:
+      - promotion-policy
       - conxian/node-verify:
           name: verify
           package_manager: npm
