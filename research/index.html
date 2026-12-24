@@ -4,51 +4,21 @@
     <script src="../logger.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Conxian Labs Research — protocol theory, CXIP-1317 refinement proposals, Business-as-a-Platform (BaaP) architecture, research integrity tiers, supply-chain security posture, threat models for custody and keys, open problems, and sovereign database topology.">
+    <meta name="description" content="Conxian Labs Research — protocol theory, active research domains, research integrity tiers, managed-tier enablement, supply-chain security posture, custody and key threat models, open problems, and governance standards.">
     <title>Conxian Labs | Research</title>
     <link rel="canonical" href="https://www.conxian-labs.com/research">
     <meta property="og:url" content="https://www.conxian-labs.com/research">
     <meta property="og:title" content="Conxian Labs | Research & Protocol Analysis">
-    <meta property="og:description" content="Protocol theory, research integrity tiers, supply-chain security posture, custody and key threat models, open problems, and Business-as-a-Platform (BaaP) specifications.">
+    <meta property="og:description" content="Protocol theory, active research domains, research integrity tiers, managed-tier enablement, supply-chain security posture, custody and key threat models, open problems, and governance standards.">
     <meta property="og:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../package-page.css">
     <script src="../surfaces.js"></script>
     <script src="../search.js"></script>
-    <style>
-
-        .proposal-card {
-            background: var(--surface, #FFFFFF);
-            border-left: 3px solid var(--accent, #C25E00);
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            border-radius: 4px;
-        }
-        .proposal-card h3 {
-            font-size: 1.1rem;
-            margin-bottom: 0.5rem;
-            color: var(--text-main);
-        }
-        .proposal-meta {
-            font-size: 0.75rem;
-            color: var(--text-dim);
-            margin-bottom: 1rem;
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-        .proposal-tag {
-            background: var(--surface-low, #F6F3F2);
-            color: var(--accent, #C25E00);
-            padding: 0.2rem 0.5rem;
-            border-radius: 3px;
-            font-weight: 600;
-        }
-    </style>
     <link rel="stylesheet" href="../css/site.css">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Conxian Labs | Research & Protocol Analysis">
-    <meta name="twitter:description" content="Protocol theory, research integrity tiers, supply-chain security posture, custody and key threat models, open problems, and Business-as-a-Platform (BaaP) specifications.">
+    <meta name="twitter:description" content="Protocol theory, active research domains, research integrity tiers, managed-tier enablement, supply-chain security posture, custody and key threat models, open problems, and governance standards.">
     <meta name="twitter:image" content="https://www.conxian-labs.com/Conxian-Labs_Logo.jpg">
     <script type="application/ld+json">
     {
@@ -68,156 +38,77 @@
         <section class="hero">
             <span class="kicker">Research + Analysis Surface</span>
             <h1>Protocol Theory and Sovereign Implementation</h1>
-            <p>Conxian Labs publishes deep-dive analysis on market execution, protocol coordination, cryptographic primitives, sovereign database topologies, and institutional settlement topology. Our research drives the evolution of the Conxian ecosystem, informing the design of the Conxius Enclave SDK, <code>conxian_market</code>, <code>conxian-gateway</code>, <code>conxian-nexus</code>, and <code>conxian-business</code>. Research references support reproducibility; each source and repository license governs reuse. Publication does not establish formal verification or production acceptance, and every claim is qualified by its evidence tier.</p>
+            <p>Conxian Labs publishes analysis on market execution, protocol coordination, cryptographic primitives, sovereign database topologies, and institutional settlement. The work informs the Conxian surfaces, and every claim is qualified by its evidence tier: publication is not formal verification, production acceptance, or an SLA.</p>
             <div class="hero-actions">
-                <a class="btn btn-primary" href="https://github.com/Conxian">Research Repositories</a>
-                <a class="btn btn-secondary" href="/docs">Technical Docs</a>
+                <a class="btn btn-primary" href="https://github.com/Conxian">Research repositories</a>
+                <a class="btn btn-secondary" href="/docs">Technical docs</a>
             </div>
         </section>
 
         <section class="section">
-            <h2>Core Mandate & Strategic Boundary</h2>
-            <div class="proposal-card">
-                <div class="proposal-meta">
-                    <span class="proposal-tag">Zero-Token Policy</span>
-                    <span><strong>Anchor:</strong> Bitcoin-referencing — <code>stacks-burn</code> (default) + <code>bitcoin-l1</code> (binding)</span>
-                    <span><strong>Boundary:</strong> .org Open Core vs .com Commercial</span>
-                </div>
-                <h3>Sovereign Bitcoin-rooted Architecture & Institutional Mandate</h3>
-                <p>The Conxian ecosystem is rooted in Bitcoin L1 as its finality root. Governance records reference Bitcoin through two anchor families — <code>stacks-burn</code> (Stacks burn-block height, the default for routine records) and <code>bitcoin-l1</code> (native Bitcoin height, required for high-value binding actions). Its <strong>Zero-Token Policy</strong> excludes a native Conxian token and native staking incentives. External assets, bridges and independently evidenced staking adapters remain in scope; each operation requires its own acceptance evidence.</p>
-                <div class="detail-grid" style="margin-top: 1.5rem;">
-                    <article class="detail-card">
-                        <h3>The Open Core (<code>conxian.org</code>)</h3>
-                        <p>Protocol references, verification research, routing and SDK primitives. Each repository license is authoritative; Nexus is AGPL-3.0 licensed, so this is not a uniformly MIT-licensed stack.</p>
-                    </article>
-                    <article class="detail-card">
-                        <h3>Commercial Surface (<code>conxian-labs.com</code>)</h3>
-                        <p>Managed-service discovery, ISO 20022 integration research and scoped enterprise evaluation. Availability, security acceptance and SLA commitments require independent operational evidence.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="section">
-            <h2>2026 Repository Execution Targets</h2>
-            <p class="section-intro">Four core repository targets drive the org-wide architecture alignment across verification, routing, hardware security, and enterprise orchestration.</p>
-            <div class="proposal-card" style="margin-bottom: 1rem;">
-                <h3>Target A: <code>conxian-nexus</code> (The Verification Engine)</h3>
-                <p>State observation, proof and administrative interfaces rooted in Bitcoin L1. <strong>SP1</strong> and <strong>RISC Zero</strong> remain research directions; this target does not establish a deployed universal zkVM verifier.</p>
-            </div>
-            <div class="proposal-card" style="margin-bottom: 1rem;">
-                <h3>Target B: <code>conxian-gateway</code> (The Commercial Bridge)</h3>
-                <p>Enterprise middleware translating ISO 20022 XML/JSON messaging formats directly to tokenless universal chain routing events. Features commercial rate-limiting, API key authentication middleware, and audit-logging hooks for high-volume banking compliance.</p>
-            </div>
-            <div class="proposal-card" style="margin-bottom: 1rem;">
-                <h3>Target C: <code>conxius-enclave-sdk</code> (Hardware Security)</h3>
-                <p>Non-custodial key-management, signing and attestation interfaces. Hardware support, provider trust, replay protection and independent security acceptance must be qualified for each operation.</p>
-            </div>
-            <div class="proposal-card">
-                <h3>Target D: <code>conxius-platform</code> (Enterprise Orchestration)</h3>
-                <p>Deployment scaffolding, dashboards and lifecycle contracts for evaluation. Builds do not establish accepted multi-cloud operations, high availability or managed-node SLAs.</p>
-            </div>
-        </section>
-
-        <section class="section">
-            <h2>Ecosystem Refinement & Governance Proposal</h2>
-            <div class="proposal-card">
-                <div class="proposal-meta">
-                    <span class="proposal-tag">CXIP-1317</span>
-                    <span><strong>Status:</strong> Active Proposal & Architecture Specification</span>
-                    <span><strong>Target:</strong> Org-Wide Protocol Upgrade & Refinement</span>
-                </div>
-                <h3>Conxian Org-Wide Upgrade and Refinement Proposal (CXIP-1317)</h3>
-                <p>CXIP-1317 codifies the structural transition from legacy monolithic architectures to a fully decoupled, high-performance Business-as-a-Platform (BaaP) ecosystem. It establishes formal rules for org-wide repository governance, security boundaries, and modular communication protocols across all active surfaces.</p>
-                <ul class="inline-list" style="margin-top: 1rem;">
-                    <li><strong>Monolith Purge & Decoupling:</strong> Complete retirement and org-wide purge of legacy monolith assets in favor of targeted domain micro-components.</li>
-                    <li><strong>Strict Domain Firewall:</strong> Strict operational separation between the open protocol surface (<code>conxian.org</code>) and corporate B2B services (<code>conxian-labs.com</code>).</li>
-                    <li><strong>Zero Secret Egress (ZSE):</strong> Enforcing compile-time secret isolation, immutable CI workflow scanning (Gitleaks), and fail-closed key management.</li>
-                    <li><strong>ISO 20022 Integration:</strong> Standardizing financial message transformation for seamless institutional settlement over Bitcoin L1 and Nakamoto Stacks L2.</li>
-                </ul>
-            </div>
-        </section>
-
-        <section class="section">
-            <h2>Governance Defaults &amp; Dynamic Parameters</h2>
-            <p class="section-intro">Recommended starting defaults for the Conxian governance model, published as <strong>v0 / recommended / not-live</strong>. They feed the <code>conxius-platform</code> boundary and the protocol handoff in <code>#1167</code>; none of them changes a contract by itself. The governance registry reports <strong>0 production-supported</strong> rows and the taxonomy lock is <strong>empty by design</strong> — these are decision inputs, not a claim that anything is switched on.</p>
-            <div class="proposal-card">
-                <h3>Six decision defaults at a glance</h3>
-                <ul class="inline-list" style="margin-top: 1rem;">
-                    <li><strong>Taxonomy publisher:</strong> a provider repository publishes <code>conxian.governance-taxonomy.v1</code>; the platform lock only <em>accepts</em> it. The lock is empty until a provider publishes — the platform never invents a version.</li>
-                    <li><strong>Anchoring:</strong> two Bitcoin-referencing families — <code>stacks-burn</code> (Stacks burn-block height, default for routine records, ≥1 Bitcoin confirmation) and <code>bitcoin-l1</code> (native Bitcoin height, high-value binding, ≥6 confirmations).</li>
-                    <li><strong>Community DAO ownership:</strong> input to <code>#1167</code>, not decided here. Recommended: bicameral (contributor + operator houses), proof-of-contribution franchise, founding docs in a community repository (not <code>conxian-business</code>).</li>
-                    <li><strong>Actor signature verification:</strong> <code>secp256k1-schnorr</code> (BIP-340) default, <code>ed25519</code> allowed, RFC-8785 JCS canonicalization, 15-minute binding expiry. <strong>Presence-only today</strong> — signatures are shape-checked, not yet cryptographically verified.</li>
-                    <li><strong>Live observe adapters:</strong> read-only, no vendor SDK. Snapshot is never promotable; Clarity is the only Bitcoin-anchored promotable path.</li>
-                    <li><strong>Lightning / bitcoin-rooted proof:</strong> a <code>bitcoinRooted:true</code> claim requires a fresh two-probe (bitcoind <code>verificationprogress ≥ 0.999</code> and lightningd <code>getinfo</code>). Until then those rows stay <strong>unavailable</strong>.</li>
-                </ul>
-            </div>
-            <div class="proposal-card" style="margin-top: 1rem;">
-                <h3>Dynamic parameter register (v0)</h3>
-                <p>Every economic number is named, bounded, oracle-driven and hysteretic, split into three classes: <strong>S</strong> (safety/finality — correctness the platform may enforce), <strong>C</strong> (client-owned policy — the platform ships no default), and <strong>M</strong> (market/dynamic — moves with supply and demand within bounds).</p>
-                <table class="pricing-table" aria-describedby="gov-param-caption" style="margin-top: 1rem;">
-                    <caption id="gov-param-caption">Verified defaults from <code>lib-conxian-core</code> and the platform schema (2026-11-30); recommended, not live.</caption>
-                    <thead>
-                        <tr><th>Parameter</th><th>Default</th><th>Class</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>Anchor family (routine / binding)</td><td><code>stacks-burn</code> ≥1 conf / <code>bitcoin-l1</code> ≥6 conf</td><td>S</td></tr>
-                        <tr><td>Evidence staleness (on-chain / off-chain)</td><td>30 min / 60 min</td><td>S</td></tr>
-                        <tr><td>Binding action expiry</td><td>15 min</td><td>S</td></tr>
-                        <tr><td>Signature algorithms</td><td><code>secp256k1-schnorr</code>, <code>ed25519</code></td><td>S</td></tr>
-                        <tr><td>Settlement fee tiers</td><td>50 / 25 / 15 / 10 bps (floor 10 bps)</td><td>M</td></tr>
-                        <tr><td>Managed gateway</td><td>$200/mo + $0.01 relay + $0.05 RWA + $0.10 settlement</td><td>M</td></tr>
-                        <tr><td>Nexus subscription ladder</td><td>Free 0 sats / Pro 100k / Enterprise 1M (50k / 500k / 5M signatures)</td><td>M</td></tr>
-                        <tr><td>Quorum, threshold, voting weight</td><td>no platform default (client-owned)</td><td>C</td></tr>
-                        <tr><td>Challenge window</td><td>72 h (bound 24–168 h)</td><td>M</td></tr>
-                    </tbody>
-                </table>
-                <p style="margin-top: 1rem;">Fee and ladder figures run in <strong>shadow mode</strong> — computed and logged, not applied — until there is real demand; the same fail-closed posture as the capability registry. Source: <code>GOVERNANCE_DEFAULTS_AND_DYNAMIC_PARAMETERS_2026_11_30.md</code>.</p>
-            </div>
-        </section>
-
-
-        <section class="section">
-            <h2 id="domains">Active Research Domains & Platform Pillars</h2>
+            <h2>Core Mandate &amp; Strategic Boundary</h2>
+            <p class="section-intro">The ecosystem is rooted in Bitcoin L1 as its finality root, excludes a native Conxian token and staking incentives, and separates the open protocol surface from the corporate one.</p>
             <div class="detail-grid">
                 <article class="detail-card">
-                    <h3>1. Business Operating System (BOS) Execution</h3>
-                    <p>Research into <code>conxian-business</code> state orchestration, Sovereign Autonomous Business (SAB) execution models, and automated enterprise workflow governance under strict audit constraints.</p>
+                    <span class="kicker">Bitcoin-referencing</span>
+                    <h3>Two anchor families</h3>
+                    <p>Governance records reference Bitcoin through <code>stacks-burn</code> (Stacks burn-block height, the default for routine records) and <code>bitcoin-l1</code> (native Bitcoin height, required for high-value binding actions).</p>
                 </article>
                 <article class="detail-card">
-                    <h3>2. Proof & Price Oracle Networks</h3>
-                    <p>Analysis of <code>conxian-nexus</code> decentralized oracle networks, real-time proof verification, compliance monitoring, and cross-chain state proof synchronization.</p>
+                    <span class="kicker">Zero-token policy</span>
+                    <h3>No native token</h3>
+                    <p>A native Conxian token and native staking incentives are excluded. External assets, bridges, and independently evidenced staking adapters remain in scope, each requiring its own acceptance evidence.</p>
                 </article>
                 <article class="detail-card">
-                    <h3>3. Middleware & Secret Filtering</h3>
-                    <p>Evaluating <code>conxian-gateway</code> high-throughput API routing, unified JWT/Enclave authentication via <code>Fusion</code>, and real-time secret sanitization via <code>Sentinel</code>.</p>
+                    <span class="kicker">Domain split</span>
+                    <h3>Open core vs commercial</h3>
+                    <p><code>conxian.org</code> carries protocol references, verification research, routing and SDK primitives. <code>conxian-labs.com</code> carries managed-service discovery, ISO 20022 integration research, and scoped enterprise evaluation.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 id="domains">Active Research Domains &amp; Platform Pillars</h2>
+            <p class="section-intro">Eight domains map one-to-one to the repositories they inform. Each names its 2026 target and the boundary that still qualifies it.</p>
+            <div class="detail-grid">
+                <article class="detail-card">
+                    <h3>1. Business Operating System (BOS)</h3>
+                    <p>State orchestration and Sovereign Autonomous Business execution under audit constraints. <strong>2026 target:</strong> a machine-readable knowledge graph and research-cycle operating model, public-safe by design.</p>
                 </article>
                 <article class="detail-card">
-                    <h3>4. Market Liquidity & Nakamoto Settlement</h3>
-                    <p>Research into <code>conxian_market</code> order matching algorithms, non-custodial asset exchange, sovereign liquidity pools, and BitVM zero-knowledge settlement.</p>
+                    <h3>2. Proof &amp; Price Oracle Networks</h3>
+                    <p>Decentralized oracle networks, real-time proof verification, and cross-chain state-proof synchronisation. <strong>2026 target:</strong> state observation and proof/administrative interfaces; SP1 and RISC Zero remain research directions.</p>
                 </article>
                 <article class="detail-card">
-                    <h3>5. Cross-Platform Enclaves & Signing</h3>
-                    <p>Hardware security abstractions in <code>conxius-enclave-sdk</code> spanning Android StrongBox TEE, Apple Secure Enclave, and WASM runtimes with MuSig2, FROST, and Taproot Schnorr signatures.</p>
+                    <h3>3. Middleware &amp; Secret Filtering</h3>
+                    <p>High-throughput API routing, unified authentication, and real-time secret sanitisation. <strong>2026 target:</strong> ISO 20022 message translation with rate limiting, API-key auth, and audit logging; beta/pilot-first.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>4. Market Liquidity &amp; Nakamoto Settlement</h3>
+                    <p>Order matching, non-custodial exchange, liquidity pools, and BitVM settlement research. <strong>2026 target:</strong> a settlement and fee-model SDK; execution and settlement are not yet live.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>5. Cross-Platform Enclaves &amp; Signing</h3>
+                    <p>Enclave, keystore, and key-lifecycle abstractions across hardware and WASM runtimes. <strong>2026 target:</strong> non-custodial signing and attestation interfaces; hardware-provider enablement is a qualification target, not production-supported signing.</p>
                 </article>
                 <article class="detail-card">
                     <h3>6. Core Cryptographic Primitives</h3>
-                    <p>Rust cryptographic primitives and shared type definitions in <code>lib-conxian-core</code>. Test results and individual proof artifacts qualify specific operations; this is not a blanket formal-verification claim.</p>
+                    <p>Rust primitives and shared type definitions. <strong>2026 target:</strong> stable APIs and fail-closed verification boundaries as the shared foundation; not a paid tier, and not a blanket formal-verification claim.</p>
                 </article>
                 <article class="detail-card">
                     <h3>7. Sovereign Database Topologies</h3>
-                    <p>Evaluating multi-region Neon serverless Postgres branch topologies and Supabase platform primitives for high-availability distributed ledger state execution.</p>
+                    <p>Multi-region serverless Postgres branch topologies for distributed ledger state. <strong>2026 target:</strong> reproducible topology research; accepted high-availability operation is not claimed.</p>
                 </article>
                 <article class="detail-card">
                     <h3>8. Sovereign Reference Client Architecture</h3>
-                    <p>Designing <code>conxius-wallet</code> as an uncompromised, zero-custody reference client interface for direct on-device transaction crafting and verification.</p>
+                    <p>An uncompromised, zero-custody reference client for direct on-device transaction crafting and verification. <strong>2026 target:</strong> a non-custodial, Android-first client; keys and signing stay on the device.</p>
                 </article>
             </div>
         </section>
 
         <section class="section">
             <h2>Research Integrity &amp; Evidence Tiers</h2>
-            <p class="section-intro">Publication is not acceptance. Every claim on this surface is qualified by the strongest evidence that actually exists for it, so a reader can separate what is proposed from what is demonstrated. No tier is inferred from a repository existing or a build succeeding.</p>
+            <p class="section-intro">Publication is not acceptance. Every claim is qualified by the strongest evidence that exists for it, so a reader can separate what is proposed from what is demonstrated.</p>
             <div class="detail-grid">
                 <article class="detail-card">
                     <h3>Proposed</h3>
@@ -234,85 +125,38 @@
             </div>
             <div class="proposal-card" style="margin-top: 2rem;">
                 <h3>Why the distinction matters</h3>
-                <p>A green CI run, a merged pull request, and a healthy status probe each answer a narrower question than a security or settlement claim. Research here is written to make that gap explicit rather than to collapse it: a passing test harness qualifies the operations it exercises and nothing further. Where a claim cannot be reproduced, it is recorded as an open problem rather than asserted.</p>
+                <p>A green CI run, a merged pull request, and a healthy status probe each answer a narrower question than a security or settlement claim. A passing test harness qualifies the operations it exercises and nothing further. Where a claim cannot be reproduced, it is recorded as an open problem rather than asserted.</p>
             </div>
         </section>
 
         <section class="section" id="managed-tier-enablement">
             <h2>Managed Tier Enablement</h2>
-            <p class="section-intro">Managed tiers activate once the payment rail is configured. Until then the tier is listed as unavailable and cannot take payment. This section documents the exact gate: what the site checks, why it fails closed, and what evidence must exist before a tier may take money.</p>
+            <p class="section-intro">A managed tier is derived from runtime configuration at request time, not from a static claim. It is for sale only when the payment rail is configured; otherwise it reports unavailable and cannot take payment.</p>
             <div class="proposal-card">
                 <h3>The activation gate</h3>
-                <p>The managed tier is derived from the runtime configuration at request time, not from a static claim. The gate is the payment rail: <code>MANAGED_BILLING_BASE_URL</code> must be a valid public HTTPS URL. The delivery endpoint defaults to that same host (the delivery host normally <em>is</em> the gateway host); <code>MANAGED_GATEWAY_ENDPOINT</code> is an optional override when the delivery host differs.</p>
+                <p>The gate is the payment rail: <code>MANAGED_BILLING_BASE_URL</code> must be a valid public HTTPS URL. The delivery endpoint defaults to that same host; <code>MANAGED_GATEWAY_ENDPOINT</code> is an optional override when delivery differs from billing.</p>
                 <ul class="inline-list" style="margin-top: 1rem;">
-                    <li><strong>Payment rail (<code>MANAGED_BILLING_BASE_URL</code>):</strong> the gateway's billing base. Per ADR-009 the gateway is the single monetization surface and the Lightning subscription rail is the live crypto-native checkout. Its absence means no payment path exists, so the tier is not for sale.</li>
+                    <li><strong>Payment rail (<code>MANAGED_BILLING_BASE_URL</code>):</strong> the gateway's billing base. Per ADR-009 the gateway is the single monetization surface and the Lightning subscription is the live crypto-native checkout. Its absence means no payment path exists, so the tier is not for sale.</li>
                     <li><strong>Delivery endpoint (<code>MANAGED_GATEWAY_ENDPOINT</code>, optional):</strong> overrides the delivery host when it differs from the billing base. Unset means the billing base is used.</li>
                 </ul>
-                <p style="margin-top: 1rem;">When the rail is configured, <code>GET /api/pricing/managed</code> reports <code>pricingStatus: "live"</code> and <code>availability: "available"</code>. Otherwise it reports <code>reference-only</code> / <code>unavailable</code>, and a subscription attempt returns <strong>HTTP 200</strong> with <code>availability: "unavailable"</code> and <code>code: "subscription_unavailable"</code> — a business-state answer, never a <code>503</code>, because the hosting ingress rewrites a <code>503</code> into its own HTML error page — with a null checkout URL and null x402 demand. The structured data mirrors this: the pricing page emits a schema.org <code>PreOrder</code> offer and no <code>BuyAction</code> until the tier is genuinely purchasable.</p>
+                <p style="margin-top: 1rem;">While unconfigured, <code>GET /api/pricing/managed</code> reports <code>reference-only</code> / <code>unavailable</code>, and a subscription attempt returns <strong>HTTP 200</strong> with <code>availability: "unavailable"</code> and <code>code: "subscription_unavailable"</code> — never a <code>503</code>, because the hosting ingress rewrites it into its own HTML error page. The structured data mirrors this: the pricing page emits a schema.org <code>PreOrder</code> offer and no checkout action until the tier is genuinely purchasable.</p>
             </div>
             <div class="proposal-card" style="margin-top: 1.5rem;">
                 <h3>The paid loop: pay, then claim</h3>
-                <p>Configuring the rail is necessary but not sufficient — a customer must be able to <em>receive</em> what they paid for. The site closes the loop in three steps and holds no payment state of its own:</p>
+                <p>Configuring the rail is necessary but not sufficient: a customer must be able to receive what they paid for. The site closes the loop in three steps and holds no payment state of its own.</p>
                 <ol class="inline-list" style="margin-top: 1rem;">
                     <li><strong>Quote &amp; subscribe:</strong> <code>POST /api/onboarding/subscribe</code> relays to the gateway's invoice rail and returns a real BOLT11 invoice with <code>entitlement: "pending-payment"</code>. It does not claim a purchase.</li>
                     <li><strong>Pay:</strong> the buyer pays the invoice from any Lightning wallet.</li>
-                    <li><strong>Claim:</strong> <code>POST /api/onboarding/verify</code> relays the invoice to the gateway's verify step. The gateway is the sole authority on settlement and mints the managed API key <em>only after</em> it confirms payment. Pre-settlement the gateway answers <strong>HTTP 402 <code>not_settled</code></strong> — never a key. The plaintext key is shown once.</li>
+                    <li><strong>Claim:</strong> <code>POST /api/onboarding/verify</code> relays the invoice to the gateway's verify step. The gateway is the sole authority on settlement and mints the managed API key <em>only after</em> it confirms payment. Pre-settlement it answers <strong>HTTP 402 <code>not_settled</code></strong> — never a key. The plaintext key is shown once.</li>
                 </ol>
                 <p class="note">The site never decides that a payment succeeded; it relays and reports the gateway's verdict. A buyer who paid but has not yet claimed holds an invoice id, not a key.</p>
             </div>
-            <div class="proposal-card" style="margin-top: 1.5rem;">
-                <h3>Live evidence (re-verifiable)</h3>
-                <p>These are the observable facts behind the model, each reproducible with one unauthenticated call against the gateway. They are recorded as observations with a date, not as a standing SLA — a healthy probe is not an entitlement.</p>
-                <ul class="inline-list" style="margin-top: 1rem;">
-                    <li><strong>Service identity:</strong> <code>GET /api/v1/health</code> returns <code>{"service":"conxian-gateway","status":"ok"}</code>; <code>GET /api/v1/version</code> returns the running version.</li>
-                    <li><strong>Rate card:</strong> <code>POST /api/v1/billing/quote {plan}</code> returns a real, plan-specific monthly price (verified 2026-11-14: <code>indie</code> → 37,700 sats/month). A quote creates nothing and reserves nothing.</li>
-                    <li><strong>Settlement authority:</strong> <code>POST /api/v1/billing/verify</code> for an unsettled invoice returns <strong>HTTP 402 "not settled"</strong> (verified 2026-11-14). A key is issued only after the gateway confirms payment.</li>
-                    <li><strong>Authenticated surface:</strong> <code>/api/v1/agent/*</code> and the private operator routes return <strong>HTTP 401</strong> without a managed key — the managed surface is gated, not public.</li>
-                </ul>
-                <p class="note">A bare <code>GET https://api.conxian-labs.com/</code> returns 404 by design: this is an API host, not a web surface. The resolvable discovery path is <code>GET /api/v1/health</code>.</p>
-                <p style="margin-top: 1rem;">The gateway's live monthly rate card (read 2026-11-14; <code>plan_by_id</code> in <code>internal/api/src/billing.rs</code> is the single surface, per ADR-009). This is a recorded observation of the deployed gateway, not a published offer: the site advertises a tier only when its rail is configured.</p>
-                <div class="pricing-table-scroll">
-                    <table class="pricing-table" aria-describedby="gateway-rate-card-caption">
-                        <caption id="gateway-rate-card-caption">Gateway Lightning rate card — observed 2026-11-14</caption>
-                        <thead>
-                            <tr><th scope="col">Plan</th><th scope="col">Price (sats/month)</th><th scope="col">Note</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>starter</td><td>0</td><td>Free / sandbox tier</td></tr>
-                            <tr><td>indie</td><td>37,700</td><td>Entry paid tier</td></tr>
-                            <tr><td>business</td><td>128,000</td><td>Managed production tier</td></tr>
-                            <tr><td>enterprise</td><td>1,000,000</td><td>Scoped / contract</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p class="note"><code>pro</code> is accepted as a legacy alias for <code>business</code>; it is not a separate price.</p>
-            </div>
-            <div class="proposal-card" style="margin-top: 1.5rem;">
-                <h3>Why it fails closed</h3>
-                <p>An environment checkout URL alone cannot qualify payment, entitlement verification, provisioning, or a managed service. Publishing a payment demand the operator cannot honour is a worse failure than showing nothing: it converts a research reference into an unmet promise. The gate therefore treats "not configured" as "not for sale" by default, and the qualification list reflects the difference — <code>payment</code> and <code>entitlement</code> once the rail is configured, plus <code>runtime-provisioning</code> while it is not.</p>
-            </div>
-            <div class="proposal-card" style="margin-top: 1.5rem;">
-                <h3>What activation requires</h3>
-                <p>The runtime gate requires a <strong>validated billing URL</strong> (and, if set, a validated delivery override). The billing base must parse as a public HTTPS URL without embedded credentials or reserved placeholder hosts; otherwise the tier remains <code>reference-only</code> and unavailable.</p>
-                <p style="margin-top: 1rem;">Those settings should only be set once the evidence behind them exists — that is what makes the switch safe to flip, not what the switch checks:</p>
-                <ul class="inline-list" style="margin-top: 1rem;">
-                    <li><strong>Verified payment rail:</strong> a configured invoice backend (Lightning) that can create and verify a real invoice, not a placeholder URL.</li>
-                    <li><strong>A nonzero resolved payment demand</strong> where one applies — the advertised price must be one the operator can actually charge.</li>
-                    <li><strong>Authenticated webhook and entitlement verification:</strong> payment events must be authenticated and mapped to a real entitlement, not trusted on the honour system.</li>
-                    <li><strong>Idempotent key lifecycle and provisioning:</strong> a settled payment must mint exactly one entitlement and one key, safely under retries.</li>
-                    <li><strong>Runtime and recovery evidence:</strong> the delivery path must be shown to work, and to recover, before it accepts money.</li>
-                </ul>
-                <p class="note">Until both settings are configured, the tier stays a design reference. Activation requires validated checkout and provisioning URLs after the evidence above holds; configuration presence alone is not qualification.</p>
-            </div>
-        </section>
-
-        <section class="section">
-            <h2>Managed Tier End-to-End Model</h2>
-            <p class="section-intro">Activation is a chain, not a switch. Each link below is a real component in the ecosystem, and the chain is only as strong as its weakest configured link. This is the org-wide map from a buyer seeing a price to a tenant holding a working key.</p>
+            <h3 style="margin-top: 2rem;">Managed Tier End-to-End Model</h3>
+            <p class="section-intro">Activation is a chain, not a switch: six links from a published price to a working key, each only as strong as its weakest configured link.</p>
             <div class="detail-grid">
                 <article class="detail-card">
                     <h3>1. Discover &amp; quote</h3>
-                    <p>The site advertises a tier only when it is purchasable; the gateway exposes a quote endpoint that returns a price without creating anything. A quote is a statement of intent, not a reservation.</p>
+                    <p>The site advertises a tier only when it is purchasable; the gateway returns a price without creating anything. A quote is a statement of intent, not a reservation.</p>
                 </article>
                 <article class="detail-card">
                     <h3>2. Checkout</h3>
@@ -320,71 +164,52 @@
                 </article>
                 <article class="detail-card">
                     <h3>3. Settlement</h3>
-                    <p>Payment settles at the provider. A Lightning invoice is created and polled to a settled state.</p>
+                    <p>Payment settles at the provider. The invoice is created and polled to a settled state.</p>
                 </article>
                 <article class="detail-card">
                     <h3>4. Webhook &amp; verification</h3>
-                    <p>The gateway verifies the webhook's HMAC signature over the raw body with a constant-time compare, and rejects unknown event types. A webhook that fails verification is not an entitlement.</p>
+                    <p>The gateway verifies the webhook's HMAC signature over the raw body with a constant-time compare and rejects unknown event types. A webhook that fails verification is not an entitlement.</p>
                 </article>
                 <article class="detail-card">
                     <h3>5. Entitlement</h3>
-                    <p>A verified, mapped event creates or updates a durable tenant record. The record names the tier, the endpoint, and the active key identifier — the receipt is the contract.</p>
+                    <p>A verified, mapped event creates or updates a durable tenant record naming the tier, endpoint, and active key identifier — the receipt is the contract.</p>
                 </article>
                 <article class="detail-card">
                     <h3>6. Key &amp; provisioning</h3>
-                    <p>A key is minted exactly once, stored as a hash (never the key itself), and handed to the same auth path that serves managed traffic. Provisioning is idempotent: a retry returns the existing receipt rather than a second tenant.</p>
+                    <p>A key is minted exactly once, stored as a hash, and handed to the same auth path that serves managed traffic. Provisioning is idempotent: a retry returns the existing receipt rather than a second tenant.</p>
                 </article>
             </div>
             <div class="proposal-card" style="margin-top: 2rem;">
                 <h3>Fail-closed is the through-line</h3>
-                <p>Every link refuses to advance on missing configuration or unverified input rather than guessing. The site will not advertise an unqualified offer; the webhook route does not mount without its provider, secret, and durable store; the onboarding lane does not mount without a database and a token; a webhook without a valid signature is rejected; and a subscription without settled payment never mints a key. The design chooses an honest "not available" over a plausible "yes" at every junction, because a false yes here means a buyer paid for something that does not exist.</p>
-            </div>
-            <div class="proposal-card" style="margin-top: 1.5rem;">
-                <h3>Component status</h3>
-                <p>Status reflects source presence, not runtime acceptance. A component can be implemented and still fail-closed in production until its configuration and evidence exist.</p>
-                <ul class="inline-list" style="margin-top: 1rem;">
-                    <li><strong>Site pricing gate</strong> — implemented. The tier is derived from configuration at request time; unconfigured means unavailable.</li>
-                    <li><strong>Payment webhook</strong> — implemented. Signature verification, event mapping, and durable key store are in source; the route mounts only when provider, secret, and database are all present.</li>
-                    <li><strong>Self-serve onboarding</strong> — implemented. An idempotent, multi-step provisioning lane (entitlement → endpoint → key → activation) with a receipt; mounts only when a durable store and token are present.</li>
-                    <li><strong>Lightning subscription billing</strong> — implemented and live, config-gated. Quote, subscribe, and verify are served by the gateway; invoice creation requires a configured invoice backend and is fail-closed without it.</li>
-                    <li><strong>Site claim relay</strong> — implemented. <code>POST /api/onboarding/verify</code> relays a paid invoice to the gateway's verify step; the site never decides settlement and never holds a key.</li>
-                    <li><strong>x402 pay-per-call</strong> — implemented on protected paths, config-gated. A live wallet backend must be wired before real settlement; until then the adapter reports unavailable rather than faking a payment.</li>
-                </ul>
-                <p class="note">Reachability is not entitlement, and a mounted route is not a completed sale. This map describes the implemented chain and the configuration it waits on — not a claim that any tier is currently taking payment.</p>
-            </div>
-            <div class="proposal-card" style="margin-top: 1.5rem;">
-                <h3>Pricing &amp; metering status</h3>
-                <p>Repository defaults and billing-engine fixtures describe implementation behaviour; they are not an adopted public rate card. No subscription amount, fiat equivalent, usage premium, discount, or enterprise commitment is published here until the applicable provider, cost, customer-cohort, tax, legal, entitlement, and recovery evidence has been accepted.</p>
-                <p style="margin-top: 1rem;">The technical model keeps subscription access, per-operation metering, settlement charges, and entitlement state separate so each can be tested and governed independently. A configured rail does not set a commercial price, and a source default does not authorize charging a customer.</p>
-                <p class="note">Current public terms remain unavailable. Any future rate must match the accepted commercial record and the deployed provider catalogue, then pass the same checkout, provisioning, rollback, and independent-acceptance gates described above.</p>
+                <p>Every link refuses to advance on missing configuration or unverified input rather than guessing. The site will not advertise an unqualified offer; the webhook route does not mount without its provider, secret, and durable store; the onboarding lane does not mount without a database and a token; a webhook without a valid signature is rejected; and a subscription without settled payment never mints a key. An honest "not available" beats a plausible "yes", because a false yes means a buyer paid for something that does not exist.</p>
             </div>
         </section>
 
         <section class="section">
             <h2>Supply-Chain &amp; Dependency Security Posture</h2>
-            <p class="section-intro">Sovereign infrastructure inherits the trust of everything it builds on. The ecosystem treats third-party dependencies as an attack surface with its own research and enforcement layer, applied across every active repository.</p>
-            <div class="inline-list">
+            <p class="section-intro">Sovereign infrastructure inherits the trust of everything it builds on, so third-party dependencies are treated as an attack surface with their own research and enforcement layer.</p>
+            <ul class="inline-list">
                 <li><strong>Dependency advisories:</strong> Rust crates are scanned against the RustSec advisory database, and JavaScript dependency trees against registry advisories. A finding is remediated by upgrading to a patched release or recorded with an explicit, reviewable exception — never silently suppressed.</li>
-                <li><strong>Software bills of materials:</strong> Dependency graphs are generated as SBOMs so a consumer can inspect exactly what a build pulls in and evaluate its own exposure.</li>
+                <li><strong>Software bills of materials:</strong> Dependency graphs are generated as SBOMs so a consumer can inspect exactly what a build pulls in.</li>
                 <li><strong>Secret egress scanning:</strong> Every change is scanned for credential material before it can land (Zero Secret Egress). A commit containing a secret is a build failure, not a review comment.</li>
                 <li><strong>Static analysis:</strong> Multi-language CodeQL analysis runs on every pull request and on the default branch, with required checks gating promotion.</li>
-                <li><strong>Pinned toolchains:</strong> Builds pin the runtime and compiler versions they are qualified against, so a "works locally" result and a CI result refer to the same toolchain.</li>
-                <li><strong>Licence and provenance:</strong> Dependency licences and artifact provenance are reviewed as part of promotion, because an OSI-approved licence is a hard gate for downstream reuse and funding.</li>
-            </div>
-            <p class="note">Dependency scanning reduces exposure; it does not establish that a system is free of vulnerabilities. A clean scan is evidence of the check having run, not proof of absence.</p>
+                <li><strong>Pinned toolchains:</strong> Builds pin the runtime and compiler versions they are qualified against, so a local result and a CI result refer to the same toolchain.</li>
+                <li><strong>Licence and provenance:</strong> Dependency licences and artifact provenance are reviewed as part of promotion, because an OSI-approved licence is a hard gate for downstream reuse.</li>
+            </ul>
+            <p class="note">Dependency scanning reduces exposure; it does not establish that a system is free of vulnerabilities. A clean scan is evidence that the check ran, not proof of absence.</p>
         </section>
 
         <section class="section">
             <h2>Threat Model: Custody, Keys, and Replay</h2>
-            <p class="section-intro">The security research programme is organised around the boundaries that matter most: who can move value, where key material can exist, and how a message is proven fresh. Each boundary is studied as a set of failure modes, not as a single control.</p>
+            <p class="section-intro">The security research programme is organised around the boundaries that matter most: who can move value, where key material can exist, and how a message is proven fresh.</p>
             <div class="detail-grid">
                 <article class="detail-card">
                     <h3>Custody boundary</h3>
-                    <p>Conxian Labs is not a custodian and holds no client funds. The research interest is in keeping signing authority with the key holder, so a compromise of an operator service cannot itself move value.</p>
+                    <p>Conxian Labs is not a custodian and holds no client funds. The research interest is keeping signing authority with the key holder, so a compromise of an operator service cannot itself move value.</p>
                 </article>
                 <article class="detail-card">
                     <h3>Key-material egress</h3>
-                    <p>Non-custodial signing assumes private keys never leave their hardware boundary. The research asks what a remote service can learn and influence — nonces, message construction, policy — without ever receiving key material.</p>
+                    <p>Non-custodial signing assumes private keys never leave their hardware boundary. The research asks what a remote service can learn and influence without ever receiving key material.</p>
                 </article>
                 <article class="detail-card">
                     <h3>Attestation and trust</h3>
@@ -400,56 +225,81 @@
                 </article>
                 <article class="detail-card">
                     <h3>Availability under degradation</h3>
-                    <p>Free-tier and best-effort runtimes cold-start and throttle. Research treats the honest reporting of reachability, rate limiting, and identity as part of the security posture rather than a cosmetic concern.</p>
+                    <p>Free-tier and best-effort runtimes cold-start and throttle. Research treats honest reporting of reachability, rate limiting, and identity as part of the security posture rather than a cosmetic concern.</p>
                 </article>
             </div>
         </section>
 
         <section class="section">
             <h2>Open Problems &amp; Research Roadmap</h2>
-            <p class="section-intro">Stating what is unsolved is part of the method. These are active research directions, listed as problems rather than as features, because none carries a verified solution today.</p>
+            <p class="section-intro">Stating what is unsolved is part of the method. These are active research directions, listed as problems rather than features, because none carries a verified solution today.</p>
             <ul class="inline-list">
                 <li><strong>Universal proof verification:</strong> A production zkVM verifier that accepts proofs across prover backends without per-backend trust assumptions is not established. SP1 and RISC Zero remain directions, not a deployed universal verifier.</li>
-                <li><strong>Oracle decentralisation measurement:</strong> How to measure and report the real independence of a proof-and-price oracle network — beyond node count — is an open question in the proof and price research track.</li>
+                <li><strong>Oracle decentralisation measurement:</strong> How to measure and report the real independence of a proof-and-price oracle network — beyond node count — is an open question.</li>
                 <li><strong>Cross-chain state finality:</strong> Reconciling Bitcoin L1 finality with L2 and external-chain state so a single settlement event is provably final, and not merely observed, remains unresolved.</li>
                 <li><strong>Multi-cloud operational acceptance:</strong> Deployment scaffolding exists; accepted multi-cloud operations, high availability, and managed-node service levels are not established and are not claimed.</li>
                 <li><strong>Attestation portability:</strong> A uniform way to validate device and provider attestation across Android, Apple, and cloud TEEs, and to fail safely where it cannot be validated, is still in design.</li>
-                <li><strong>Privacy of settlement metadata:</strong> Reducing the observable metadata around ISO 20022 bridging and machine-to-machine settlement without weakening auditability is an open research track.</li>
+                <li><strong>Privacy of settlement metadata:</strong> Reducing observable metadata around ISO 20022 bridging and machine-to-machine settlement without weakening auditability is an open track.</li>
             </ul>
         </section>
 
         <section class="section">
-            <h2>Org-Wide Standards Execution & Rules</h2>
-            <p class="section-intro">All engineering and research activities across the Conxian organization adhere strictly to enforced operational rules and architectural standards.</p>
-            <div class="inline-list">
-                <li><strong>Legacy Asset Governance:</strong> Legacy assets are permanently deprecated and purged across codebases, site surfaces, and documentation. All efforts focus exclusively on active modular components.</li>
-                <li><strong>Domain Posture Compliance:</strong> The intended protocol and corporate domain map requires verified provider bindings, authentication/state checks and rollback evidence. Conflicting Labs/control ownership remains tracked under Platform #1167 and Business #1349.</li>
-                <li><strong>Zero Secret Egress (ZSE) Enforcement:</strong> Strict <code>.gitignore</code> templates, automated secret scanning in GitHub Actions, and environment template whitelisting across all repositories.</li>
-                <li><strong>Institutional UX Standards:</strong> Adherence to the "Ivory Foundation" design system with 17.5:1 contrast ratios, JetBrains Mono typography, 4px institutional borders, and zero-line tonal shifts.</li>
+            <h2>Governance &amp; Engineering Standards</h2>
+            <p class="section-intro">One proposal and the operating rules it established. Both describe intent; neither is a claim that a control is live.</p>
+            <div class="proposal-card">
+                <div class="proposal-meta">
+                    <span class="proposal-tag">CXIP-1317</span>
+                    <span><strong>Status:</strong> active proposal and architecture specification</span>
+                </div>
+                <h3>Conxian org-wide upgrade and refinement</h3>
+                <p>CXIP-1317 codifies the transition from legacy monolithic architectures to a decoupled Business-as-a-Platform ecosystem. It sets rules for repository governance, security boundaries, and modular communication across the active surfaces.</p>
+                <ul class="inline-list" style="margin-top: 1rem;">
+                    <li><strong>Monolith purge &amp; decoupling:</strong> retirement of legacy monolith assets in favour of targeted domain components.</li>
+                    <li><strong>Strict domain firewall:</strong> operational separation between the open protocol surface (<code>conxian.org</code>) and corporate services (<code>conxian-labs.com</code>).</li>
+                    <li><strong>Zero Secret Egress (ZSE):</strong> compile-time secret isolation, immutable CI scanning, and fail-closed key management.</li>
+                    <li><strong>ISO 20022 integration:</strong> standardised message transformation for institutional settlement over Bitcoin L1 and Nakamoto Stacks L2.</li>
+                </ul>
+            </div>
+            <div class="proposal-card" style="margin-top: 1.5rem;">
+                <h3>Enforced operating rules</h3>
+                <ul class="inline-list">
+                    <li><strong>Legacy asset governance:</strong> legacy assets are deprecated and purged across codebases, site surfaces, and documentation; effort focuses on active modular components.</li>
+                    <li><strong>Domain posture:</strong> the protocol and corporate domain map requires verified provider bindings, authentication/state checks, and rollback evidence before it is claimed as live.</li>
+                    <li><strong>ZSE enforcement:</strong> <code>.gitignore</code> templates, automated secret scanning in CI, and environment template whitelisting across all repositories.</li>
+                    <li><strong>Design system:</strong> the Ivory Foundation system — JetBrains Mono typography, 4px institutional borders, and WCAG AAA contrast — applied across the public surfaces.</li>
+                </ul>
+            </div>
+            <div class="proposal-card" style="margin-top: 1.5rem;">
+                <h3>Governance registry state</h3>
+                <p>The governance registry reports <strong>0 production-supported</strong> rows, and the taxonomy lock is <strong>empty by design</strong>: a provider repository publishes <code>conxian.governance-taxonomy.v1</code> and the platform only accepts it, never inventing a version. Actor signatures are <strong>Presence-only today</strong> — shape-checked, not yet cryptographically verified.</p>
             </div>
         </section>
 
         <section class="section">
-            <h2>Publications & Output Artifacts</h2>
-            <p class="section-intro">Our research outputs are categorized by their application within the ecosystem lifecycle.</p>
-            <ul class="inline-list">
-                <li><strong>CXIP Specifications:</strong> Conxian Improvement Proposals detailing protocol upgrades, wire formats, and governance rules.</li>
-                <li><strong>Theoretical Papers:</strong> High-level protocol analysis, market liquidity proofs, and cryptographic verifications.</li>
-                <li><strong>Implementation Specs:</strong> Engineering-ready specifications for Market, SDK, Gateway, BOS, and Database integration components.</li>
-                <li><strong>Operating Models:</strong> Research into sovereign runtime governance, operator accountability, and modular core architecture.</li>
-            </ul>
-        </section>
-
-        <section class="section">
-            <h2>Open Research Posture</h2>
-            <p class="section-intro">We believe sovereign infrastructure must be built on a foundation of open, verifiable research. Peer alignment and institutional reproducibility are core to our engineering culture.</p>
-            <div class="inline-list">
-                <li><strong>Verification:</strong> All research is accompanied by deterministic testing harnesses and automated verification suites.</li>
-                <li><strong>Collaboration:</strong> We actively engage with academic and industry partners on protocol and market execution improvements.</li>
-                <li><strong>Standardization:</strong> Contributing to BIPs, Stacks SIPs, ISO 20022 extensions, and ecosystem-wide interoperability standards.</li>
+            <h2>Publications &amp; Open Research Posture</h2>
+            <p class="section-intro">Research outputs are categorised by where they apply in the lifecycle, and the posture behind them is open and reproducible.</p>
+            <div class="detail-grid">
+                <article class="detail-card">
+                    <h3>Outputs</h3>
+                    <ul>
+                        <li><strong>CXIP specifications:</strong> protocol upgrades, wire formats, and governance rules.</li>
+                        <li><strong>Theoretical papers:</strong> protocol analysis, liquidity proofs, and cryptographic verification.</li>
+                        <li><strong>Implementation specs:</strong> engineering-ready specifications for Market, SDK, Gateway, BOS, and database components.</li>
+                        <li><strong>Operating models:</strong> sovereign runtime governance and modular core architecture.</li>
+                    </ul>
+                </article>
+                <article class="detail-card">
+                    <h3>Posture</h3>
+                    <ul>
+                        <li><strong>Verification:</strong> deterministic testing harnesses and automated verification suites accompany the work.</li>
+                        <li><strong>Collaboration:</strong> engagement with academic and industry partners on protocol and market execution.</li>
+                        <li><strong>Standardization:</strong> contributions to BIPs, Stacks SIPs, ISO 20022 extensions, and interoperability standards.</li>
+                    </ul>
+                </article>
             </div>
         </section>
     </main>
+
 
     <footer id="cx-footer"></footer>
     <script>

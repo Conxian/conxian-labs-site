@@ -795,3 +795,32 @@ a, p, code, li, span, h1, h2, h3, h4 {
     border: 0;
     white-space: inherit;
 }
+
+/* Research proposal cards — formerly an inline block on research/index.html. */
+.proposal-card {
+    background: var(--surface, #FFFFFF);
+    border-left: 3px solid var(--accent, #C25E00);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border-radius: 4px;
+}
+.proposal-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-main);
+}
+.proposal-meta {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.proposal-tag {
+    background: var(--surface-low, #F6F3F2);
+    color: var(--accent, #C25E00);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    font-weight: 600;
+}
