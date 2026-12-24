@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://www.conxian-labs.com/sitemap.xml
+License: https://www.conxian-labs.com/rsl.xml
