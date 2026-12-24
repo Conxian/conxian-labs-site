@@ -239,13 +239,16 @@ test("public boundary copy states non-custodial software provider, not CASP/VASP
     assert.match(terms, /does not custody fiat or crypto assets/i);
 });
 
-test("public payment copy advertises only configured rails", () => {
-    for (const file of ["console/index.html", "pricing/index.html", "research/index.html"]) {
+test("public payment copy states the card rail is registered and awaiting verification", () => {
+    for (const file of ["console/index.html", "pricing/index.html"]) {
         const html = read(file);
-        // Paystack is the live hosted card rail. Strike and "awaiting
-        // verification" are not implemented and must stay out of public copy.
-        assert.ok(!/Strike|awaiting verification/i.test(html), `${file} must not advertise a pending rail`);
+        // Card checkout is registered but awaiting verification; it must be
+        // described as such and never as a live rail. Strike stays unadvertised.
+        assert.match(html, /awaiting verification/i, `${file} must state the card rail is awaiting verification`);
+        assert.ok(!/Strike/i.test(html), `${file} must not name the pending Strike wallet`);
+        assert.ok(!/card checkout is the live rail/i.test(html), `${file} must not call card checkout the live rail`);
     }
+    assert.ok(!/Strike|awaiting verification/i.test(read("research/index.html")), "research must not advertise a payment rail");
 });
 
 test("no public page or search entry calls Market an engine", () => {
