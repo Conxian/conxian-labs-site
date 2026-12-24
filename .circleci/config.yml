@@ -10,9 +10,45 @@ version: 2.1
 orbs:
   conxian: conxian/ci@0.1.1
 
+# The route rule (feature -> dev -> staged -> main) has to be produced by a lane that can
+# actually run. The Actions `pull_request_target` gate cannot: every job in this organisation
+# fails before its first step while the org is billing-locked, so requiring that context would
+# deadlock dev rather than protect it. This job is the producer that exists.
+#
+# It runs the policy from the *base* commit, fetched by SHA, not from the pull request head.
+# A PR that edits scripts/branch_promotion_policy.py therefore cannot loosen its own gate.
+# What it cannot defend against is a PR that edits this file: the job definition still comes
+# from the head. The durable fix is a `promotion-policy` command in the conxian/ci orb, which
+# a PR cannot edit; until that exists, the Actions gate stays in place as the trusted-source
+# copy for when the lock lifts.
+jobs:
+  promotion-policy:
+    docker:
+      - image: cimg/python:3.12
+    steps:
+      - run:
+          name: Enforce the route from the base commit
+          command: |
+            if [ -z "${CIRCLE_PULL_REQUEST}" ]; then
+              echo "Not a pull request; the route rule does not apply."
+              exit 0
+            fi
+            REPO="${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}"
+            PR="${CIRCLE_PULL_REQUEST##*/}"
+            # The event file is built rather than passed through, so the job works with the
+            # policy script as it exists on the base commit and does not depend on this PR.
+            curl -sSf -H 'Accept: application/vnd.github+json' \
+              "https://api.github.com/repos/${REPO}/pulls/${PR}" -o /tmp/pr.json
+            python3 -c 'import json; pr = json.load(open("/tmp/pr.json")); json.dump({"pull_request": pr, "repository": pr["base"]["repo"]}, open("/tmp/event.json", "w"))'
+            BASE_SHA=$(python3 -c 'import json; print(json.load(open("/tmp/pr.json"))["base"]["sha"])')
+            curl -sSf "https://raw.githubusercontent.com/${REPO}/${BASE_SHA}/scripts/branch_promotion_policy.py" \
+              -o /tmp/branch_promotion_policy.py
+            python3 /tmp/branch_promotion_policy.py --event-path /tmp/event.json
+
 workflows:
   ci:
     jobs:
+      - promotion-policy
       - conxian/node-verify:
           name: verify
           package_manager: npm

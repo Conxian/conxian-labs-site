@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -329,12 +331,42 @@ def context_from_event(event: dict[str, Any]) -> PullRequestContext:
     )
 
 
+def fetch_pull_request_event(repo: str, number: int) -> dict[str, Any]:
+    """Build the same event shape as GitHub from a public pull request.
+
+    The CircleCI lane has no event file, and the Actions lane cannot execute while the org is
+    billing-locked. Reading the PR from the public API keeps one mapping (context_from_event)
+    for both lanes instead of a second, drifting interpretation of the route.
+    """
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/pulls/{number}",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "conxian-promotion-gate",
+        },
+    )
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(request, timeout=30) as response:
+        pull_request = json.load(response)
+    return {"pull_request": pull_request, "repository": pull_request.get("base", {}).get("repo", {})}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--event-path", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--event-path", type=Path)
+    source.add_argument("--pr", type=int)
+    parser.add_argument("--repo", help="owner/name; required with --pr")
     args = parser.parse_args()
 
-    event = json.loads(args.event_path.read_text(encoding="utf-8"))
+    if args.pr is not None:
+        if not args.repo:
+            parser.error("--repo is required with --pr")
+        event = fetch_pull_request_event(args.repo, args.pr)
+    else:
+        event = json.loads(args.event_path.read_text(encoding="utf-8"))
     ctx = context_from_event(event)
     errors = validate_pull_request(ctx)
     print(

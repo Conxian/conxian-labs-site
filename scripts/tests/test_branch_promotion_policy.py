@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -8,6 +10,7 @@ from scripts.branch_promotion_policy import (
     BOOTSTRAP_EXCEPTION,
     BootstrapException,
     PullRequestContext,
+    context_from_event,
     validate_pull_request,
 )
 
@@ -346,6 +349,38 @@ class BranchPromotionWorkflowTrustBoundaryTests(unittest.TestCase):
         self.assertTrue(uses[0].startswith("actions/checkout@"))
         self.assertNotIn("path:", self.workflow)
 
+
+
+class PullRequestFetchTests(unittest.TestCase):
+    """The CircleCI lane has no event file, so the PR is read from the public API."""
+
+    def test_a_fetched_pull_request_maps_to_the_same_context_as_an_event(self) -> None:
+        # The API returns the pull request object itself, which carries every field
+        # context_from_event reads. This pins that shape: if the API field names ever move,
+        # the CircleCI gate fails loudly instead of silently passing every pull request.
+        pull_request = {
+            "number": 517,
+            "base": {"ref": "dev", "sha": "a" * 40, "repo": {"full_name": "Conxian/conxian-labs-site"}},
+            "head": {"ref": "feat/x", "sha": "b" * 40, "repo": {"full_name": "Conxian/conxian-labs-site"}},
+            "body": "<!-- PROMOTION:FEATURE->DEV -->",
+            "user": {"login": "someone"},
+        }
+        ctx = context_from_event({"pull_request": pull_request})
+        self.assertEqual(ctx.number, 517)
+        self.assertEqual(ctx.base_ref, "dev")
+        self.assertEqual(ctx.head_ref, "feat/x")
+        self.assertEqual(ctx.base_repo, "Conxian/conxian-labs-site")
+        self.assertTrue(ctx.same_repository)
+        self.assertEqual(validate_pull_request(ctx), [])
+
+    def test_pr_mode_requires_a_repository(self) -> None:
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "branch_promotion_policy.py"), "--pr", "517"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--repo is required with --pr", result.stderr)
 
 
 if __name__ == "__main__":
