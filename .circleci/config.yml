@@ -35,12 +35,35 @@ jobs:
             fi
             REPO="${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}"
             PR="${CIRCLE_PULL_REQUEST##*/}"
-            # The event file is built rather than passed through, so the job works with the
-            # policy script as it exists on the base commit and does not depend on this PR.
-            curl -sSf -H 'Accept: application/vnd.github+json' \
-              "https://api.github.com/repos/${REPO}/pulls/${PR}" -o /tmp/pr.json
-            python3 -c 'import json; pr = json.load(open("/tmp/pr.json")); json.dump({"pull_request": pr, "repository": pr["base"]["repo"]}, open("/tmp/event.json", "w"))'
-            BASE_SHA=$(python3 -c 'import json; print(json.load(open("/tmp/pr.json"))["base"]["sha"])')
+            # Build the event the Actions lane would have supplied. The file list is a second,
+            # paginated endpoint, and the gate refuses to run without it: an unknown list must
+            # not read as "no protected file changed".
+            REPO="${REPO}" PR="${PR}" python3 -c '
+            import json, os, urllib.request
+
+            def get(url):
+                request = urllib.request.Request(
+                    url, headers={"Accept": "application/vnd.github+json", "User-Agent": "conxian-gate"})
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    return json.load(response)
+
+            repo, number = os.environ["REPO"], int(os.environ["PR"])
+            files, page = [], 1
+            while True:
+                batch = get(f"https://api.github.com/repos/{repo}/pulls/{number}/files?per_page=100&page={page}")
+                files += [{"filename": entry["filename"]} for entry in batch]
+                if len(batch) < 100:
+                    break
+                page += 1
+            pull = get(f"https://api.github.com/repos/{repo}/pulls/{number}")
+            pull["files"] = files
+            with open("/tmp/event.json", "w") as handle:
+                json.dump({"pull_request": pull, "repository": pull["base"]["repo"]}, handle)
+            print(f"collected {len(files)} changed files for PR #{number}")
+            '
+            # The policy itself is read from the base commit, not the head, so a pull request
+            # cannot loosen the rule that judges it by editing the script.
+            BASE_SHA=$(python3 -c 'import json; print(json.load(open("/tmp/event.json"))["pull_request"]["base"]["sha"])')
             curl -sSf "https://raw.githubusercontent.com/${REPO}/${BASE_SHA}/scripts/branch_promotion_policy.py" \
               -o /tmp/branch_promotion_policy.py
             python3 /tmp/branch_promotion_policy.py --event-path /tmp/event.json
