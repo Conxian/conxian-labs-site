@@ -55,3 +55,4 @@ by the licensee. Conxian Labs is not a Crypto Asset Service Provider (CASP), Vir
 Provider (VASP), bank, or money transmitter.
 
 - [Agent card](https://www.conxian-labs.com/.well-known/agent-card.json): Machine-readable capability and regulatory status.
+- [AI licensing](https://www.conxian-labs.com/ai-licensing/): RSL 1.0 terms for training and crawling; document at /rsl.xml.
