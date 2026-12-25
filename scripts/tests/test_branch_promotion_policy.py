@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -8,6 +10,7 @@ from scripts.branch_promotion_policy import (
     BOOTSTRAP_EXCEPTION,
     BootstrapException,
     PullRequestContext,
+    context_from_event,
     validate_pull_request,
 )
 
@@ -98,6 +101,7 @@ def context(
     actor: str = "contributor",
     head_sha: str = SOURCE_SHA,
     base_sha: str = TARGET_SHA,
+    changed_files: tuple[str, ...] = ("docs/example.md",),
 ) -> PullRequestContext:
     return PullRequestContext(
         number=number,
@@ -107,6 +111,7 @@ def context(
         head_sha=head_sha,
         base_repo=REPO,
         head_repo=head_repo,
+        changed_files=changed_files,
         body=body,
         actor=actor,
     )
@@ -335,10 +340,19 @@ class BranchPromotionWorkflowTrustBoundaryTests(unittest.TestCase):
 
     def test_does_not_interpolate_pr_controlled_data_into_commands(self) -> None:
         self.assertNotIn("${{ github.event.pull_request", self.workflow)
+        # Pinned exactly, on purpose: a new command in this workflow must be a reviewed decision,
+        # not something that appears quietly. The first attaches the changed-file list, the second
+        # enforces the policy. Neither passes pull-request text as a shell argument; both read the
+        # event file, so a pull-request title or branch name cannot become a command.
         self.assertEqual(
-            ['python3 scripts/branch_promotion_policy.py --event-path "$GITHUB_EVENT_PATH"'],
+            [
+                "|",
+                'python3 scripts/branch_promotion_policy.py --event-path "$GITHUB_EVENT_PATH"',
+            ],
             re.findall(r"^\s+run:\s*(.+)$", self.workflow, re.MULTILINE),
         )
+        for block in re.findall(r"(?ms)^\s+run:\s*\|\n(.*?)(?=^\s{6}- |\Z)", self.workflow):
+            self.assertNotIn("${{", block)
 
     def test_enforcement_uses_no_pr_controlled_code(self) -> None:
         uses = re.findall(r"^\s+uses:\s*(\S+)", self.workflow, re.MULTILINE)
@@ -346,6 +360,84 @@ class BranchPromotionWorkflowTrustBoundaryTests(unittest.TestCase):
         self.assertTrue(uses[0].startswith("actions/checkout@"))
         self.assertNotIn("path:", self.workflow)
 
+
+
+class GateSelfProtectionTests(unittest.TestCase):
+    """A pull request must not be able to weaken the gate that judges it."""
+
+    def assertAccepted(self, ctx: PullRequestContext) -> None:
+        self.assertEqual(validate_pull_request(ctx), [])
+
+
+    def test_an_ordinary_pull_request_needs_no_marker(self) -> None:
+        self.assertAccepted(context("feat/x", "dev", FEATURE_BODY))
+
+    def test_editing_the_policy_script_requires_the_owner_marker(self) -> None:
+        errors = validate_pull_request(
+            context(
+                "feat/x",
+                "dev",
+                FEATURE_BODY,
+                changed_files=("scripts/branch_promotion_policy.py",),
+            )
+        )
+        self.assertTrue(any("GATE-CHANGE-APPROVED" in e for e in errors), errors)
+
+    def test_editing_the_circleci_config_requires_the_owner_marker(self) -> None:
+        errors = validate_pull_request(
+            context("feat/x", "dev", FEATURE_BODY, changed_files=(".circleci/config.yml",))
+        )
+        self.assertTrue(any(".circleci/config.yml" in e for e in errors), errors)
+
+    def test_the_marker_clears_a_gate_change(self) -> None:
+        self.assertAccepted(
+            context(
+                "feat/x",
+                "dev",
+                FEATURE_BODY + "\nGATE-CHANGE-APPROVED\n",
+                changed_files=(".circleci/config.yml",),
+            )
+        )
+
+    def test_an_unknown_file_list_fails_closed(self) -> None:
+        # "We were not told which files changed" must never read as "no protected file changed".
+        errors = validate_pull_request(context("feat/x", "dev", FEATURE_BODY, changed_files=()))
+        self.assertTrue(any("changed files were not supplied" in e for e in errors), errors)
+
+
+class PullRequestFetchTests(unittest.TestCase):
+    """The CircleCI lane has no event file, so the PR is read from the public API."""
+
+    def test_a_fetched_pull_request_maps_to_the_same_context_as_an_event(self) -> None:
+        # The API returns the pull request object itself, which carries every field
+        # context_from_event reads. This pins that shape: if the API field names ever move,
+        # the CircleCI gate fails loudly instead of silently passing every pull request.
+        pull_request = {
+            "number": 517,
+            "base": {"ref": "dev", "sha": "a" * 40, "repo": {"full_name": "Conxian/conxian-labs-site"}},
+            "head": {"ref": "feat/x", "sha": "b" * 40, "repo": {"full_name": "Conxian/conxian-labs-site"}},
+            "body": "<!-- PROMOTION:FEATURE->DEV -->",
+            "user": {"login": "someone"},
+            # The files endpoint is a second call; the workflow writes the result into the event.
+            # A fetched pull request without them fails closed, by design.
+            "files": [{"filename": "docs/example.md"}],
+        }
+        ctx = context_from_event({"pull_request": pull_request})
+        self.assertEqual(ctx.number, 517)
+        self.assertEqual(ctx.base_ref, "dev")
+        self.assertEqual(ctx.head_ref, "feat/x")
+        self.assertEqual(ctx.base_repo, "Conxian/conxian-labs-site")
+        self.assertTrue(ctx.same_repository)
+        self.assertEqual(validate_pull_request(ctx), [])
+
+    def test_pr_mode_requires_a_repository(self) -> None:
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "branch_promotion_policy.py"), "--pr", "517"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--repo is required with --pr", result.stderr)
 
 
 if __name__ == "__main__":

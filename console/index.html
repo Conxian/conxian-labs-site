@@ -166,14 +166,14 @@
       <div class="cx-wrap cx-console-hero">
         <span class="cx-console-kicker">Console</span>
         <h1 class="cx-console-title">Provision, manage, and scale your gateway.</h1>
-        <p class="cx-console-lead">Self-serve managed gateway infrastructure. Pay by card on Paystack’s hosted checkout, claim your API key when payment settles, and look up a subscription by invoice ID. Lightning is a pilot and appears only when the gateway has a connected, funded backend.</p>
+        <p class="cx-console-lead">Managed gateway provisioning and subscription lookup. Managed access is available on request; Lightning is a pilot and appears only when the gateway has a connected, funded backend, and card checkout is registered and awaiting verification.</p>
         <div class="cx-console-actions">
           <a class="cx-btn cx-btn--primary" href="#console-serve">Provision gateway</a>
           <a class="cx-btn cx-btn--ghost" href="#console-lookup">Look up subscription</a>
           <a class="cx-btn cx-btn--ghost" href="/get-started/signup">Start free sandbox</a>
           <a class="cx-btn cx-btn--ghost" href="/account">Sign in</a>
         </div>
-        <p class="cx-form-note cx-console-rail-note">Card checkout is the live rail when the managed tier is available; the status below is authoritative. No card details are entered on this page.</p>
+        <p class="cx-form-note cx-console-rail-note">Card checkout is registered and awaiting verification; it is not yet offered. The status below is authoritative. No card details are entered on this page.</p>
       </div>
     </section>
 
@@ -185,7 +185,7 @@
           <article class="cx-console-cap">
             <span class="cx-console-cap-num">01 / Provision</span>
             <h3>Instant endpoint setup</h3>
-            <p>Pick a reference tier and provision a managed gateway endpoint. Your key is issued once payment settles.</p>
+            <p>Request access and the team scopes a managed gateway endpoint. Your key is issued once an approved rail settles.</p>
           </article>
           <article class="cx-console-cap">
             <span class="cx-console-cap-num">02 / Manage</span>
@@ -205,17 +205,17 @@
       <div class="cx-wrap">
         <div class="cx-console-studio">
           <div class="cx-console-studio__config">
-            <div class="cx-console-step">Step 1 · Configure &amp; pay</div>
-            <h2 class="cx-console-h2">Self-serve provisioning studio</h2>
+            <div class="cx-console-step">Step 1 · Request access</div>
+            <h2 class="cx-console-h2">Request managed access</h2>
 
             <div class="cx-pilot-banner" role="note">
               <span class="cx-pilot-mark" aria-hidden="true">i</span>
-              <p><strong>Early access pilot.</strong> Production attestation is still pending. Settlement is proposal-only; the gateway never moves funds. Card checkout is the live rail when available; Lightning is a pilot and is currently unavailable until a funded backend is connected.</p>
+              <p><strong>Early access pilot.</strong> Production attestation is still pending. Settlement is proposal-only; the gateway never moves funds. Card checkout is registered and awaiting verification; Lightning is a pilot and is currently unavailable until a funded backend is connected.</p>
             </div>
 
             <p class="cx-form-status" id="tier-status" role="status" aria-live="polite">Checking managed-tier availability…</p>
 
-            <form class="cx-access-form" id="serve-form" novalidate style="max-width:none;margin-top:0">
+            <div class="cx-access-form" id="serve-form" style="max-width:none;margin-top:0">
               <fieldset class="cx-console-plans" id="plan-fieldset" aria-describedby="plan-scope-note">
                 <legend class="cx-console-legend">Reference tiers</legend>
                 <label class="cx-plan cx-plan--reference" data-plan="indie">
@@ -242,7 +242,7 @@
                     <span class="cx-plan-price">1,000,000 sats / mo</span>
                   </span>
                 </label>
-                <p class="cx-form-note" id="plan-scope-note">Card checkout is priced by the configured plan; the exact amount is shown on Paystack before you pay. These tiers are the Lightning pilot reference.</p>
+                <p class="cx-form-note" id="plan-scope-note">Card checkout is registered and awaiting verification; it is not yet offered. These tiers are the Lightning pilot reference.</p>
               </fieldset>
 
               <div class="cx-field">
@@ -253,18 +253,18 @@
 
               <fieldset class="cx-console-plans">
                 <legend class="cx-console-legend">Payment method</legend>
-                <label class="cx-plan cx-plan--selected" data-rail="card">
-                  <input type="radio" name="rail" value="card" checked>
+                <label class="cx-plan cx-plan--disabled" data-rail="card" aria-disabled="true">
+                  <input type="radio" name="rail" value="card" disabled>
                   <span class="cx-plan-body">
-                    <span class="cx-plan-name">Pay by card <span class="cx-plan-tag">Live</span></span>
-                    <span class="cx-plan-note">Hosted by Paystack. Conxian never sees or stores your card details.</span>
+                    <span class="cx-plan-name">Pay by card <span class="cx-plan-tag cx-plan-tag--muted">Registered · awaiting verification</span></span>
+                    <span class="cx-plan-note">Hosted by Paystack. Registered and awaiting verification; not yet offered.</span>
                   </span>
                 </label>
-                <label class="cx-plan" data-rail="payfast">
-                  <input type="radio" name="rail" value="payfast">
+                <label class="cx-plan cx-plan--disabled" data-rail="payfast" aria-disabled="true">
+                  <input type="radio" name="rail" value="payfast" disabled>
                   <span class="cx-plan-body">
-                    <span class="cx-plan-name">Pay with Payfast <span class="cx-plan-tag cx-plan-tag--muted">South Africa</span></span>
-                    <span class="cx-plan-note">Hosted by Payfast. Card, Instant EFT, and wallet methods appear on the Payfast page.</span>
+                    <span class="cx-plan-name">Pay with Payfast <span class="cx-plan-tag cx-plan-tag--muted">Registered · awaiting verification</span></span>
+                    <span class="cx-plan-note">Hosted by Payfast. Registered and awaiting verification; not yet offered.</span>
                   </span>
                 </label>
                 <label class="cx-plan cx-plan--disabled" data-rail="lightning" aria-disabled="true">
@@ -282,29 +282,28 @@
                   <span class="cx-card-summary__value">Managed gateway</span>
                 </div>
                 <div class="cx-card-summary__row">
-                  <span class="cx-card-summary__label" id="ss-price-label">Card price</span>
-                  <span class="cx-card-summary__value" id="ss-price-value">Confirmed on Paystack</span>
+                  <span class="cx-card-summary__label" id="ss-price-label">Plan price</span>
+                  <span class="cx-card-summary__value" id="ss-price-value">Request access</span>
                 </div>
                 <div class="cx-card-summary__row">
                   <span class="cx-card-summary__label">Payment rail</span>
-                  <span class="cx-card-summary__value" id="ss-rail-value">Hosted card checkout</span>
+                  <span class="cx-card-summary__value" id="ss-rail-value">Request access</span>
                 </div>
               </div>
 
               <div class="cx-btn-row">
-                <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Continue to card checkout</button>
-                <a class="cx-btn cx-btn--ghost" href="/get-started#request-access">Request access</a>
+                <a class="cx-btn cx-btn--primary" href="/get-started#request-access">Request access</a>
               </div>
-              <p class="cx-form-note" id="ss-rail-note">You will continue to Paystack’s hosted checkout. Conxian never sees or stores your card details.</p>
+              <p class="cx-form-note" id="ss-rail-note">Card checkout is registered and awaiting verification; request access to be scoped.</p>
               <p class="cx-form-status" id="ss-status" role="status" aria-live="polite"></p>
-            </form>
+            </div>
           </div>
 
           <div class="cx-console-studio__invoice">
             <div class="cx-console-step">Step 2 · Invoice &amp; key issuance</div>
 
             <div class="cx-invoice" id="ss-placeholder">
-              <p class="cx-form-note">Your invoice, invoice ID, and API key appear here only after the gateway returns a real invoice. Card checkout continues on Paystack; nothing is fabricated on this page.</p>
+              <p class="cx-form-note">Your invoice, invoice ID, and API key appear here only after the gateway returns a real invoice. Nothing is fabricated on this page.</p>
             </div>
 
             <div class="cx-card-summary">
@@ -436,9 +435,9 @@
         var note = document.getElementById("plan-scope-note");
         if (note) {
           note.textContent = isCard()
-            ? "Card checkout is priced by the configured plan; the exact amount is shown on Paystack before you pay. These tiers are the Lightning pilot reference."
+            ? "Card checkout is registered and awaiting verification; it is not yet offered. These tiers are the Lightning pilot reference."
             : (isPayfast()
-              ? "Payfast checkout is priced by the configured amount; the exact amount is shown on Payfast before you pay. These tiers are the Lightning pilot reference."
+              ? "Payfast checkout is registered and awaiting verification; it is not yet offered. These tiers are the Lightning pilot reference."
               : "Lightning invoices use the selected tier. The gateway returns the exact amount before payment.");
         }
       }
@@ -451,28 +450,26 @@
           cards[i].classList.toggle("cx-plan--selected", !!(input && input.checked));
         }
         if (submitBtn) {
-          submitBtn.textContent = rail === "card"
-            ? "Continue to card checkout"
-            : (rail === "payfast" ? "Continue to Payfast" : "Pay with Lightning");
+          submitBtn.textContent = "Request access";
         }
         var note = document.getElementById("ss-rail-note");
         var lightningLabel = document.querySelector('[data-rail="lightning"]');
         var lightningReady = lightningLabel && lightningLabel.getAttribute("data-available") === "true";
         if (note) {
           note.textContent = rail === "card"
-            ? "You will continue to Paystack’s hosted checkout. Conxian never sees or stores your card details."
+            ? "Card checkout is registered and awaiting verification; request access to be scoped."
             : (rail === "payfast"
-              ? "You will continue to Payfast’s hosted checkout. Conxian never sees or stores your card details."
+              ? "Payfast checkout is registered and awaiting verification; request access to be scoped."
               : (lightningReady
                 ? "Lightning is a pilot; the gateway returns a real invoice before payment."
-                : "Lightning is unavailable until its backend is connected. Use card or Payfast checkout."));
+                : "Lightning is unavailable until its backend is connected. Request access to be scoped."));
         }
         var priceLabel = document.getElementById("ss-price-label");
         var priceValue = document.getElementById("ss-price-value");
         var railValue = document.getElementById("ss-rail-value");
-        if (priceLabel) priceLabel.textContent = rail === "card" ? "Card price" : (rail === "payfast" ? "Payfast price" : "Plan price");
-        if (priceValue) priceValue.textContent = rail === "card" ? "Confirmed on Paystack" : (rail === "payfast" ? "Confirmed on Payfast" : "Selected on this page");
-        if (railValue) railValue.textContent = rail === "card" ? "Hosted card checkout" : (rail === "payfast" ? "Hosted Payfast checkout" : "Lightning invoice");
+        if (priceLabel) priceLabel.textContent = "Plan price";
+        if (priceValue) priceValue.textContent = "Request access";
+        if (railValue) railValue.textContent = "Request access";
         syncPlanState();
       }
 
@@ -486,7 +483,7 @@
         }
         if (amountEl) {
           if (isCard()) {
-            amountEl.textContent = "Amount confirmed on Paystack";
+            amountEl.textContent = "Request access";
           } else if (isPayfast()) {
             amountEl.textContent = "Amount confirmed on Payfast";
           } else {

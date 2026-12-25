@@ -73,7 +73,7 @@
         <section class="section" id="plans" aria-labelledby="plans-title">
             <h2 id="plans-title">Plans</h2>
             <p class="section-intro">Start free and scale to managed or dedicated infrastructure. The monthly amounts below are design references from the service catalogue, not a live rate card: managed tiers are only purchasable once checkout and provisioning are configured, and metered usage is billed on top of the base. Where a managed tier is not yet purchasable, it is marked unavailable rather than accepting payment.</p>
-            <p class="section-note">The $200 figure is the managed base fee, not the Indie/Business subscription price. The gateway's Lightning pilot quotes the subscription ladder in sats when its backend is connected (<code>starter</code>, <code>indie</code>, <code>business</code>, <code>enterprise</code>) and the <a href="/console">console</a> shows the current plan list. Card checkout prices the configured plan; USD costs and BTC volatility are reviewed in the pricing policy. See <a href="/research#managed-tier-enablement">the activation gate</a>.</p>
+            <p class="section-note">The $200 figure is the managed base fee, not the Indie/Business subscription price. The gateway's Lightning pilot quotes the subscription ladder in sats when its backend is connected (<code>starter</code>, <code>indie</code>, <code>business</code>, <code>enterprise</code>) and the <a href="/console">console</a> shows the current plan list. Card checkout is registered and awaiting verification; USD costs and BTC volatility are reviewed in the pricing policy. See <a href="/research#managed-tier-enablement">the activation gate</a>.</p>
             <div class="cx-pricing">
                 <div class="cx-tier">
                     <span class="cx-tier-name">Community</span>
@@ -149,9 +149,9 @@
                     <p>Institutional message and settlement domains, private deployments, admin surfaces, compliance or support terms, and any availability commitment are scoped by contract or invoice.</p>
                 </article>
                 <article class="payment-card">
-                    <span class="status-pill status-metered">Live</span>
-                    <h3>Lightning and hosted card subscription</h3>
-                    <p>A hosted card checkout is the live rail for managed gateway subscriptions. A Lightning invoice rail is available when the gateway has a connected, funded Lightning backend; until then the console defaults to card and says so. The gateway verifies the Paystack transaction or invoice; the site never holds the payment, and card details are entered only on Paystack’s page.</p>
+                    <span class="status-pill status-scoped">On request</span>
+                    <h3>Subscription rails</h3>
+                    <p>Managed gateway subscriptions are available on request. A Lightning invoice rail is available when the gateway has a connected, funded Lightning backend; until then it is a pilot. Card checkout is registered and awaiting verification and is not yet offered. The gateway verifies settlement; the site never holds the payment, and no card details are entered on this page.</p>
                 </article>
             </div>
         </section>
@@ -277,10 +277,10 @@
                             <span class="package-code">Self-host via conxian-cli</span>
                         </div>
                         <h4>Open tier</h4>
-                        <p>Self-host the Gateway with <code>conxian-cli</code>. Transactions route through public relays under the published protocol fee model (ADR-007): a dynamic rail fee and a matched-job take, with a single 50/30/20 split of the platform take.</p>
+                        <p>Self-host the Gateway with <code>conxian-cli</code>. The open layer is software and public relays only: no protocol take rate, no custody, and no settlement execution.</p>
                         <ul class="feature-list">
                             <li>Public protocol relays</li>
-                            <li>Published ADR-007 fee model (50/30/20 of the platform take)</li>
+                            <li>No protocol take rate; no custody</li>
                             <li>Bring your own keys (BYOK)</li>
                         </ul>
                     </article>
@@ -299,7 +299,7 @@
                         <p class="package-cta">
                             <a class="btn btn-secondary" href="/sdk">Onboard an agent</a>
                         </p>
-                        <form class="managed-purchase" data-managed-purchase novalidate>
+                        <div class="managed-purchase" data-managed-purchase>
                             <label for="managed-email">Request managed access</label>
                             <div class="managed-purchase-row">
                                 <select id="managed-plan" name="plan" aria-label="Plan">
@@ -308,7 +308,7 @@
                                     <option value="enterprise">Enterprise</option>
                                 </select>
                                 <input id="managed-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" required>
-                                <button class="btn btn-primary" type="submit">Continue to card checkout</button>
+                                <a class="btn btn-primary" href="/get-started#request-access">Request access</a>
                             </div>
                             <p class="managed-purchase-status" data-managed-status role="status" aria-live="polite"></p>
                             <div class="managed-invoice" data-managed-invoice hidden>
@@ -323,7 +323,7 @@
                                     <input id="managed-apikey" data-claim-apikey type="text" readonly>
                                 </div>
                             </div>
-                        </form>
+                        </div>
                     </article>
                 </div>
             </section>
@@ -612,7 +612,7 @@
                 </details>
                 <details class="faq-item">
                     <summary>What payment rail is live?</summary>
-                    <p>Card checkout is the live rail for managed subscriptions. Lightning is a pilot for managed subscriptions and route-level settlement; it works only when the gateway has a connected, funded backend. The gateway confirms the Paystack transaction or invoice; the site only relays it, so payment never passes through the site.</p>
+                    <p>Managed subscriptions are available on request. Lightning is a pilot for managed subscriptions and route-level settlement; it works only when the gateway has a connected, funded backend. Card checkout is registered and awaiting verification and is not yet offered. The gateway confirms settlement; the site only relays it, so payment never passes through the site.</p>
                 </details>
                 <details class="faq-item">
                     <summary>What support is included?</summary>

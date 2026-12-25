@@ -1,4 +1,5 @@
 name: Deploy (post-merge)
+# blocked-provider: digitalocean — DigitalOcean API returns 401 for the account. The site is served by an Express process on tenant0, so the App Platform deploy cannot run and is not the delivery mechanism in use.
 
 # Automated production deploy: every push to `main` triggers a DigitalOcean App
 # Platform deployment, waits for it, then asserts the live surface answers
