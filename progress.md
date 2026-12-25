@@ -16,8 +16,13 @@
     checks, no bypass actor.**
   - `29454253` `dev`, `29454254` `staged`, `29666829` `main-required-checks` — each requires the same
     five contexts: `ci/circleci: verify`, `ci/circleci: tests`, `ci/circleci: promotion-policy`,
-    `GitGuardian Security Checks`, `Socket Security: Pull Request Alerts`. Each carries one bypass
-    actor: `RepositoryRole` 5 (Admin), `bypass_mode: pull_request`.
+    `GitGuardian Security Checks`, `Socket Security: Pull Request Alerts`. At read-back each
+    carried one bypass actor: `RepositoryRole` 5 (Admin), `bypass_mode: pull_request`.
+  - **Later the same day** the role-wide bypass was replaced everywhere with an
+    `OrganizationAdmin` break-glass on the rulesets that carry required checks only; `main`
+    (`23017156`) and every review-only ruleset now carry none, so the pull request requirement
+    is hard. Measured after the change: `dev`, `staged` and `main-required-checks` each show
+    `bypass_actors: [{actor_type: OrganizationAdmin, bypass_mode: pull_request}]`.
 - **Org-wide check (12 readable repositories)**: `Enforce branch promotion rules` is required in
   **2** — `.github` (`29666826`) and `conxian-org-site` (`29666843`). It is required in **none** of
   the other 10, which include every product repository. `dual-spiral-research-extension` has no
