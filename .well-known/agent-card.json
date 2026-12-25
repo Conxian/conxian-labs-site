@@ -2,7 +2,7 @@
   "name": "Conxian Labs",
   "description": "Bitcoin-native, non-custodial infrastructure: an enclave SDK, a wallet, a gateway and verification nodes. Software only; no custody, exchange or fiat settlement.",
   "url": "https://www.conxian-labs.com",
-  "version": "2026.12.06",
+  "version": "2026.12.24",
   "protocolVersion": "0.3.0",
   "preferredTransport": "HTTP+JSON",
   "provider": {
@@ -14,29 +14,66 @@
     "pushNotifications": false,
     "stateTransitionHistory": false
   },
-  "defaultInputModes": ["text/plain", "application/json"],
-  "defaultOutputModes": ["text/plain", "application/json"],
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
   "skills": [
     {
       "id": "status",
       "name": "Estate status",
       "description": "Reachability and commissioning state of the public Conxian surfaces.",
-      "tags": ["status", "observability"],
-      "examples": ["Is gateway.conxian.org reachable?", "Which surfaces are unprobed?"]
+      "tags": [
+        "status",
+        "observability"
+      ],
+      "examples": [
+        "Is gateway.conxian.org reachable?",
+        "Which surfaces are unprobed?"
+      ]
     },
     {
       "id": "pricing",
       "name": "Managed gateway pricing",
       "description": "Packaging guidance for the optional managed gateway tier.",
-      "tags": ["pricing", "managed"],
-      "examples": ["What does the managed tier cost?"]
+      "tags": [
+        "pricing",
+        "managed"
+      ],
+      "examples": [
+        "What does the managed tier cost?"
+      ]
     },
     {
       "id": "security",
       "name": "Security disclosure",
       "description": "Coordinated vulnerability disclosure policy and contact.",
-      "tags": ["security", "disclosure"],
-      "examples": ["How do I report a vulnerability?"]
+      "tags": [
+        "security",
+        "disclosure"
+      ],
+      "examples": [
+        "How do I report a vulnerability?"
+      ]
+    },
+    {
+      "id": "paid-verification",
+      "name": "Pay-per-call attestation verification",
+      "description": "Verify a settlement-trigger attestation (ECDSA or zkML) for 1,000 sats per call over L402. Pure verification: no value moves and no state is written.",
+      "tags": [
+        "payments",
+        "l402",
+        "verification",
+        "metered"
+      ],
+      "examples": [
+        "Verify this ECDSA attestation, paying 1,000 sats",
+        "How do I get an L402 challenge?"
+      ]
     }
   ],
   "documentationUrl": "https://www.conxian-labs.com/llms.txt",
@@ -52,5 +89,17 @@
     "entityRegistration": "2026/884014/07",
     "reviewedBy": "pending-counsel-review",
     "asOf": "2026-12-06"
+  },
+  "payments": {
+    "rail": "l402",
+    "network": "lightning",
+    "asset": "sBTC",
+    "perCallSatoshi": 1000,
+    "discovery": "https://gateway.conxian.org/.well-known/l402",
+    "paidResources": [
+      "https://gateway.conxian.org/api/v1/verify"
+    ],
+    "settlement": "pay the server-issued invoice, then send Authorization: L402 <macaroon>:<preimage>",
+    "availability": "fail-closed: 503 while the Lightning backend is unavailable"
   }
 }
