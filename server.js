@@ -119,6 +119,13 @@ app.get("/llms.txt", (req, res) => {
   res.type("text/plain").sendFile(path.join(__dirname, "llms.txt"));
 });
 
+// RSL licensing terms: the directory URL is what /rsl.xml and llms.txt point
+// at, and the gated static handler only resolves file paths, not directory
+// indexes, so both forms are served explicitly.
+app.get(["/ai-licensing", "/ai-licensing/"], (req, res) => {
+  res.type("html").sendFile(path.join(__dirname, "ai-licensing", "index.html"));
+});
+
 app.get("/.well-known/security.txt", (req, res) => {
   res.type("text/plain").sendFile(path.join(__dirname, ".well-known", "security.txt"), { dotfiles: "allow" });
 });
