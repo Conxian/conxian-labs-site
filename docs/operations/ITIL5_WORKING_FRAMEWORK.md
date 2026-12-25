@@ -78,8 +78,10 @@ next action; privacy class; evidence link or opaque restricted reference.
 | Emergency | incident mitigation, rollback, security fix | hotfix -> `main`, or fast-track through `dev` | incident commander + owner; retrospective |
 
 Every PR records: change type, service(s) affected, risk and blast radius,
-rollback, verification evidence, and the linked issue. The promotion gate
-(`Enforce branch promotion rules`) is the machine control; the PR record is the
+rollback, verification evidence, and the linked issue. The promotion gate is the
+required status contexts on `dev`, `staged` and `main` — `ci/circleci: verify`,
+`ci/circleci: tests`, `ci/circleci: promotion-policy`, `GitGuardian Security Checks`
+and `Socket Security: Pull Request Alerts` — and the PR record is the
 human-readable change record.
 
 State distinctions are mandatory: merged is not deployed; deployed is not healthy;

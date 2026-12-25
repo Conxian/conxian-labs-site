@@ -2,6 +2,38 @@
 
 > **Historical progress log.** The ADR-007 take model recorded below is superseded by the Conxian root primitives (RP-9) and #2893/#2898. Current public pricing states **no protocol take rate**; managed services are quoted as service fees.
 
+## Ruleset API read-back — the gate is CircleCI, not the Actions job (2026-12-25)
+- **Trigger**: `AGENTS.md`, `CONTRIBUTING.md` and the 2026-11-13 entry below all described the
+  promotion gate as the Actions job `Enforce branch promotion rules` on the `main` ruleset
+  `23017156`. That is wrong for this repository.
+- **Method**: `GET /repos/Conxian/conxian-labs-site/rulesets` then `/rulesets/{id}`. Both the
+  fine-grained `GITHUB_TOKEN` and the classic PAT can read this endpoint — the earlier assumption
+  that it needed org administration was wrong. Rulesets for the three **private** repositories
+  (`.github-private`, `conxian-business`, `conxian-tenant0-access`) return **403** even with the
+  classic PAT, so their gate state is unverified, not absent.
+- **Verified**:
+  - `23017156` `main` — rules `deletion`, `non_fast_forward`, `pull_request`. **No required status
+    checks, no bypass actor.**
+  - `29454253` `dev`, `29454254` `staged`, `29666829` `main-required-checks` — each requires the same
+    five contexts: `ci/circleci: verify`, `ci/circleci: tests`, `ci/circleci: promotion-policy`,
+    `GitGuardian Security Checks`, `Socket Security: Pull Request Alerts`. At read-back each
+    carried one bypass actor: `RepositoryRole` 5 (Admin), `bypass_mode: pull_request`.
+  - **Later the same day** the role-wide bypass was replaced everywhere with an
+    `OrganizationAdmin` break-glass on the rulesets that carry required checks only; `main`
+    (`23017156`) and every review-only ruleset now carry none, so the pull request requirement
+    is hard. Measured after the change: `dev`, `staged` and `main-required-checks` each show
+    `bypass_actors: [{actor_type: OrganizationAdmin, bypass_mode: pull_request}]`.
+- **Org-wide check (12 readable repositories)**: `Enforce branch promotion rules` is required in
+  **2** — `.github` (`29666826`) and `conxian-org-site` (`29666843`). It is required in **none** of
+  the other 10, which include every product repository. `dual-spiral-research-extension` has no
+  rulesets at all, so it has no required checks and no force-push protection.
+- **Corrected**: `AGENTS.md` (#528), `CONTRIBUTING.md` and
+  `docs/operations/ITIL5_WORKING_FRAMEWORK.md`.
+- **Correction to the 2026-11-13 entry below**: its claim that the `main` ruleset "does require
+  `Enforce branch promotion rules`" was never true for `23017156`. Left in place as history, not as
+  current fact.
+
+
 ## Fee-model alignment to ADR-007 (2026-11-15)
 - **Trigger**: ADR-007 (two-product rate model, Accepted 2026-11-14) retired the 80/10/10
   builder matrix. The public pricing page still printed the retired split.
