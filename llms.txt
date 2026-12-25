@@ -55,3 +55,15 @@ by the licensee. Conxian Labs is not a Crypto Asset Service Provider (CASP), Vir
 Provider (VASP), bank, or money transmitter.
 
 - [Agent card](https://www.conxian-labs.com/.well-known/agent-card.json): Machine-readable capability and regulatory status.
+- [AI licensing](https://www.conxian-labs.com/ai-licensing/): RSL 1.0 terms for training and crawling; document at /rsl.xml.
+
+## Paid, machine-payable surface
+
+- `POST https://gateway.conxian.org/api/v1/verify` — attestation verification, **1,000 sats per
+  call**, settled over L402 (Lightning, sBTC). No API key needed: call it without a credential and
+  the gateway returns a `402` with a server-issued invoice and macaroon; pay, then resend with
+  `Authorization: L402 <macaroon>:<preimage>`.
+- Discovery: `https://gateway.conxian.org/.well-known/l402`. The `/.well-known/x402` document is a
+  deprecation pointer; no stablecoin rail is implemented.
+- Current availability: the route fails closed with `503` while the Lightning backend is
+  unavailable. A `503` is not a payment failure — nothing was charged.
