@@ -12,8 +12,9 @@ session; GitHub is the only durable record. Every change must be pushed to
    `origin`. Do not leave local-only work.
 3. **Open or update the PR now.** A branch without a PR is unfinished work.
    Feature/fix/docs PRs target `dev` and include the
-   `<!-- PROMOTION:FEATURE->DEV -->` marker. The required check is
-   `Enforce branch promotion rules`.
+   `<!-- PROMOTION:FEATURE->DEV -->` marker. The required checks are
+   `ci/circleci: verify`, `ci/circleci: tests`, `ci/circleci: promotion-policy`,
+   `GitGuardian Security Checks` and `Socket Security: Pull Request Alerts`.
 4. **Re-sync before pushing.** The owner merges PRs concurrently. Fetch
    `origin/dev` and rebase or merge it into your branch before pushing again.
 5. **Re-sync after the owner merges.** Fetch `origin/dev` and fast-forward local
@@ -72,7 +73,7 @@ targeted Playwright specs.
 - `scripts/branch_promotion_policy.py` validates the route, immutable promotion source/target/window, and the machine-checkable Mainnet Acceptance Evidence Pack. No bootstrap exception is configured for this repository.
 - `ci.yml` runs `python3 -m unittest scripts.tests.test_branch_promotion_policy`.
 - A staged-to-main candidate must have a completed evidence pack, exact-head required checks, genuine independent review, and the configured required status check. Do not infer acceptance from a green homepage or deployment signal.
-- **Promotion gate is enforced (verified by read-back):** the `main` ruleset (`23017156`, active) requires `Enforce branch promotion rules` alongside the scan/build contexts. Issue #233 is closed. The policy is fail-closed — no bootstrap exception is configured.
+- **Promotion gate is enforced by CircleCI, not by the Actions job (verified by read-back 2026-12-25).** Rulesets `29454253` (`dev`), `29454254` (`staged`) and `29666829` (`main-required-checks`) all require the same five contexts: `ci/circleci: verify`, `ci/circleci: tests`, `ci/circleci: promotion-policy`, `GitGuardian Security Checks`, `Socket Security: Pull Request Alerts`. The `main` ruleset (`23017156`) only requires a pull request (0 approvals, no status checks). `Enforce branch promotion rules` is **not** a required context anywhere — it was moved onto CircleCI by #518 because the Actions lane cannot run while the org is billing-locked. Issue #233 is closed; the policy is fail-closed with no bootstrap exception. Each status ruleset carries one bypass actor: RepositoryRole Admin, `bypass_mode: pull_request` — treat a bypass merge as an incident, not a route.
 
 ## Deployment Environments
 
@@ -175,8 +176,9 @@ desktop menus.
 - **Crypto-only / zero-fiat-custody boundary:** Conxian Labs is a non-custodial software infrastructure provider, not a CASP/VASP. Do not add fiat handling, PII storage, or custodial key control to `conxian-nexus`, `conxian-gateway`, `conxius-enclave-sdk`, or `conxius-wallet`. Fiat conversion/settlement is an external licensed PSP/CASP adapter. Public pages, `llms.txt`, and terms must state this boundary and advertise only live rails.
 
 ## Known Issues
-- **CI billing lock: CLEARED (verified 2026-12-03).** The org-wide *"job was not started because your account is locked due to a billing issue"* condition described here is no longer present: `conxian-labs-site` runs complete normally (`CI`, `Deploy (post-merge)`, `Code Quality: Push on main` all `completed/success` at 2026-12-03T18:32Z). Required checks can therefore go green and `staged→main` can produce genuine CI evidence again. Kept as dated history because the billing state is an owner-side condition that could recur.
-- **Promotion gate is enforced:** `main` requires `Enforce branch promotion rules` (ruleset `23017156`); issue #233 is closed. The gate is fail-closed from first install — the CI lock above, not a missing gate, is what blocks a genuine `staged→main` acceptance.
+- **CI billing lock: RECURRED (observed 2026-12-24T23:21Z).** Every Actions job on `dev` head `73ec8ba` (`CI`, `Push on dev`, `Auto-Promotion`) failed with zero steps and the annotation *"The job was not started because your account is locked due to a billing issue."* It was clear on 2026-12-03 (`CI`, `Deploy (post-merge)`, `Code Quality: Push on main` all `completed/success`), so this is a recurrence, not a new condition. While it holds: the Actions lane is noise, `Auto-Promotion` cannot open a `dev→staged` candidate, CodeQL and `dependency-review` cannot run, and a `staged→main` evidence pack **cannot** be honestly produced because it requires a green `https://github.com/.../actions/runs/<id>` URL. Do not debug code against these runs, and do not fill the evidence pack from a failing run.
+- **Promotion gate is enforced by CircleCI:** see the Promotion and release controls section. The required contexts are the five listed there; the gate is fail-closed from first install.
+- **Required check vs. branch config (deadlock, fixed 2026-12-25):** `ci/circleci: promotion-policy` is required on `dev`, `staged` and `main`, but the job exists only in the `.circleci/config.yml` on `dev` (#518). A PR into `staged` or `main` whose head derives from those branches cannot produce the context, so it can never satisfy its own ruleset — this blocked the `main→staged` backmerge (#524). Resolution: promote `dev→staged` first (#525, the candidate carries the config), then backmerge (#526, #527). If the CircleCI config is ever changed again, land it on `dev` and promote before relying on the check on another branch.
 - **No CSS build step** — all styles are hand-authored `css/*.css` files; no Tailwind, no generated CSS
 - **Custom domain ownership split** — `www.conxian-labs.com` (proxied CNAME) and the apex (proxied CNAME, redirects to `www`) both resolve to `conxian-labs-yiu6o.ondigitalocean.app` (DigitalOcean App Platform; the earlier `conxian-labs-site.onrender.com` target is retired); `control.conxian-labs.com` is now a Cloudflare 301 redirect to `bos.conxian-labs.com` (Vercel removed 2026-11-03).
 
