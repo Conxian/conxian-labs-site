@@ -8,66 +8,9 @@
 version: 2.1
 
 orbs:
-  conxian: conxian/ci@0.1.1
+  conxian: conxian/ci@0.2.0
 
-# The route rule (feature -> dev -> staged -> main) has to be produced by a lane that can
-# actually run. The Actions `pull_request_target` gate cannot: every job in this organisation
-# fails before its first step while the org is billing-locked, so requiring that context would
-# deadlock dev rather than protect it. This job is the producer that exists.
-#
-# It runs the policy from the *base* commit, fetched by SHA, not from the pull request head.
-# A PR that edits scripts/branch_promotion_policy.py therefore cannot loosen its own gate.
-# What it cannot defend against is a PR that edits this file: the job definition still comes
-# from the head. The durable fix is a `promotion-policy` command in the conxian/ci orb, which
-# a PR cannot edit; until that exists, the Actions gate stays in place as the trusted-source
-# copy for when the lock lifts.
 jobs:
-  promotion-policy:
-    docker:
-      - image: cimg/python:3.12
-    steps:
-      - run:
-          name: Enforce the route from the base commit
-          command: |
-            if [ -z "${CIRCLE_PULL_REQUEST}" ]; then
-              echo "Not a pull request; the route rule does not apply."
-              exit 0
-            fi
-            REPO="${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}"
-            PR="${CIRCLE_PULL_REQUEST##*/}"
-            # Build the event the Actions lane would have supplied. The file list is a second,
-            # paginated endpoint, and the gate refuses to run without it: an unknown list must
-            # not read as "no protected file changed".
-            REPO="${REPO}" PR="${PR}" python3 -c '
-            import json, os, urllib.request
-
-            def get(url):
-                request = urllib.request.Request(
-                    url, headers={"Accept": "application/vnd.github+json", "User-Agent": "conxian-gate"})
-                with urllib.request.urlopen(request, timeout=30) as response:
-                    return json.load(response)
-
-            repo, number = os.environ["REPO"], int(os.environ["PR"])
-            files, page = [], 1
-            while True:
-                batch = get(f"https://api.github.com/repos/{repo}/pulls/{number}/files?per_page=100&page={page}")
-                files += [{"filename": entry["filename"]} for entry in batch]
-                if len(batch) < 100:
-                    break
-                page += 1
-            pull = get(f"https://api.github.com/repos/{repo}/pulls/{number}")
-            pull["files"] = files
-            with open("/tmp/event.json", "w") as handle:
-                json.dump({"pull_request": pull, "repository": pull["base"]["repo"]}, handle)
-            print(f"collected {len(files)} changed files for PR #{number}")
-            '
-            # The policy itself is read from the base commit, not the head, so a pull request
-            # cannot loosen the rule that judges it by editing the script.
-            BASE_SHA=$(python3 -c 'import json; print(json.load(open("/tmp/event.json"))["pull_request"]["base"]["sha"])')
-            curl -sSf "https://raw.githubusercontent.com/${REPO}/${BASE_SHA}/scripts/branch_promotion_policy.py" \
-              -o /tmp/branch_promotion_policy.py
-            python3 /tmp/branch_promotion_policy.py --event-path /tmp/event.json
-
   # CircleCI Smarter Testing (Playwright, chromium). The `tests` suite
   # (.circleci/test-suites.yml) discovers *.spec.* under tests/. CLI + testsuite
   # extension are pre-installed in the container; do not install the local extension.
@@ -91,7 +34,7 @@ jobs:
 workflows:
   ci:
     jobs:
-      - promotion-policy
+      - conxian/promotion-policy
       - conxian/node-verify:
           name: verify
           package_manager: npm
