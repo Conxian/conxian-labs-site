@@ -322,3 +322,32 @@ test("AGENTS.md page inventory matches the shipped HTML surface count", () => {
         `AGENTS.md must state ${count} HTML surfaces`,
     );
 });
+
+test("no public surface may claim managed checkout is live", () => {
+    // `GET /api/pricing/managed` answers `availability: "unavailable"`,
+    // `blockedBy: "billing-rail-unconfigured"`, `checkoutUrl: null`, and
+    // `POST /api/onboarding/card` answers `200 card_unavailable`. The copy on every page already
+    // says so. The guard is the negative direction: the pricing spec asserts the honest sentence is
+    // present, which an additional contradictory sentence would not fail. This fails on the claim
+    // itself, so the wording cannot drift back ahead of the rail.
+    for (const file of ["index.html", "get-started/index.html", "console/index.html"]) {
+        const html = read(file);
+        assert.ok(
+            !/card checkout is live/i.test(html) && !/card checkout is the live rail/i.test(html),
+            `${file} must not claim card checkout is live while the tier reports itself unavailable`,
+        );
+    }
+    for (const file of ["index.html", "get-started/index.html"]) {
+        assert.match(
+            read(file),
+            /card checkout (?:is )?registered and awaiting verification/i,
+            `${file} must state that the card rail is registered and awaiting verification`,
+        );
+    }
+    const pricing = read("pricing/index.html");
+    assert.ok(
+        !/is the live rail/i.test(pricing),
+        "pricing must not describe a payment rail as the live rail",
+    );
+    assert.match(pricing, /not a live rate card/i, "pricing must keep its non-rate-card boundary");
+});
