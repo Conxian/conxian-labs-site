@@ -63,6 +63,16 @@ body.cx-labs-home a {
     text-decoration: inherit;
 }
 
+/* Component links carry their own colour. The generic reset above is more
+ * specific than a single class selector, so without these restatements the nav
+ * CTA and primary buttons inherited body ink and rendered dark-on-dark. */
+body.cx-labs-home .cx-cta,
+body.cx-labs-home .cx-btn--primary,
+body.cx-labs-home .cx-btn--dark { color: var(--cx-on-accent); }
+body.cx-labs-home .cx-btn--ghost { color: var(--cx-ink); }
+body.cx-labs-home .cx-navlink,
+body.cx-labs-home .cx-signin { color: var(--cx-dim); }
+
 body.cx-labs-home button,
 body.cx-labs-home input,
 body.cx-labs-home select,

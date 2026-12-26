@@ -33,10 +33,12 @@ test("console never fabricates a key, invoice, or raw card form", () => {
     assert.ok(!/lnbc[0-9a-z]+1p/i.test(html), "console must not hardcode a BOLT11 invoice");
     // Card checkout is allowed only as a redirect to the provider's hosted page;
     // the site must never render its own card fields.
-    assert.ok(/data-rail="card"/.test(html), "console must expose the hosted card rail");
-    assert.ok(/\/api\/onboarding\/card/.test(html), "console must call the card checkout relay");
-    assert.ok(/Paystack/.test(html), "console must name the hosted card provider");
-    assert.ok(!/Strike|awaiting verification/i.test(html), "console must not advertise an unimplemented rail");
+    assert.ok(/data-rail="card"/.test(html), "console must show the registered card rail");
+    assert.ok(/\/api\/onboarding\/card/.test(html), "console must keep the registered card checkout relay");
+    assert.ok(/Paystack/.test(html), "console must name the card provider");
+    assert.match(html, /awaiting verification/i, "console must state the card rail is awaiting verification");
+    assert.ok(!/Strike/i.test(html), "console must not name the pending Strike wallet");
+    assert.match(html, /data-rail="card"[^>]*aria-disabled="true"/, "the card rail must be disabled while awaiting verification");
 });
 
 test("the self-serve pages share the onboarding client", () => {
@@ -52,7 +54,7 @@ test("console keeps card checkout server-priced and the Lightning pilot unavaila
     // #423: the card rail prices one configured Paystack plan. The console must
     // not present a tier amount as the card charge until the gateway returns it.
     assert.ok(html.includes("Reference tiers"), "tier cards must be labelled as reference, not a card selection");
-    assert.match(html, /Card checkout is priced by the configured plan/i);
+    assert.match(html, /card checkout is registered and awaiting verification/i);
     assert.ok(!/\$29|\$99|\$790/.test(html), "console must not invent USD tier prices");
     assert.ok(!/Unlimited endpoints/i.test(html), "console must not promise an uncatalogued entitlement");
     // #422 / #407: the Lightning backend is not connected. Keep the pilot

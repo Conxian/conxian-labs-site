@@ -5,7 +5,7 @@
   <script src="../qrcode.min.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Get started with Conxian: compare managed gateway plans, request a console account, and run the open-source SDK locally. Self-serve card checkout is live; Lightning is a pilot when its backend is connected.">
+  <meta name="description" content="Get started with Conxian: compare managed gateway plans, request a console account, and run the open-source SDK locally. Managed gateway access is available on request; Lightning is a pilot when its backend is connected, and card checkout is registered and awaiting verification.">
   <title>Get Started | Conxian Labs</title>
   <link rel="canonical" href="https://www.conxian-labs.com/get-started">
   <meta property="og:title" content="Get Started | Conxian Labs">
@@ -38,7 +38,7 @@
       <div class="cx-wrap">
         <span class="cx-kicker">Get started</span>
         <h1 class="cx-h2">From request to a running service.</h1>
-        <p class="cx-lead">The managed gateway is self-serve by design: choose a plan, pay by hosted card checkout, and your API key is issued when the payment settles. Lightning is a pilot for when its backend is connected; otherwise, request a console account and the team will scope access. Where a step depends on a capability that is not yet generally available, the page says so rather than implying it works.</p>
+        <p class="cx-lead">The managed gateway is available on request: the team scopes access and the gateway issues your API key once an approved rail settles. Lightning checkout appears only when its backend is connected; card checkout is registered and awaiting verification. Where a step depends on a capability that is not yet generally available, the page says so rather than implying it works.</p>
         <div class="cx-btn-row">
           <a class="cx-btn cx-btn--primary" href="#self-serve">Start now</a>
           <a class="cx-btn cx-btn--primary" href="/get-started/signup">Create a free sandbox</a>
@@ -58,8 +58,8 @@
             <p>Pick a managed tier below, or start on the free open-source software. See <a href="/pricing">pricing</a> for units, terms, and boundaries.</p>
           </div>
           <div class="cx-step">
-            <h3>Pay by card</h3>
-            <p>We start a hosted Paystack checkout. Conxian never sees your card details; the gateway issues your key after settlement.</p>
+            <h3>Request access</h3>
+            <p>Request a managed gateway and the team scopes access. Lightning checkout appears when its backend is connected; card checkout is registered and awaiting verification.</p>
           </div>
           <div class="cx-step">
             <h3>Claim your key</h3>
@@ -75,37 +75,14 @@
 
     <section class="cx-band" id="self-serve">
       <div class="cx-wrap">
-        <span class="cx-kicker">Self-serve</span>
-        <h2 class="cx-h2">Buy a managed gateway now.</h2>
-        <p class="cx-lead">Pick a plan and pay by card. The gateway issues your managed API key when the payment settles. If the card rail is not live yet, use the request path below.</p>
-        <form class="cx-access-form" id="serve-form" novalidate>
-          <div class="cx-field">
-            <label for="ss-plan">Plan</label>
-            <select id="ss-plan" name="plan">
-              <option value="indie">Indie — 37,700 sats / month</option>
-              <option value="business">Business — 128,000 sats / month</option>
-              <option value="enterprise">Enterprise — 1,000,000 sats / month</option>
-            </select>
-          </div>
-          <div class="cx-field">
-            <label for="ss-email">Email</label>
-            <input id="ss-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@company.com">
-          </div>
-          <button class="cx-btn cx-btn--primary" type="submit" id="ss-submit">Continue to card checkout</button>
-          <p class="cx-form-status" id="ss-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="cx-invoice" id="ss-invoice" hidden>
-          <img id="ss-qr" alt="Lightning invoice QR code" width="220" height="220">
-          <p class="cx-form-status" id="ss-invoice-meta"></p>
-          <label for="ss-bolt11">Lightning invoice</label>
-          <input id="ss-bolt11" type="text" readonly>
-          <p class="cx-form-note">Invoice id — save this to look up your subscription later: <code id="ss-invoice-id"></code></p>
-          <button class="cx-btn cx-btn--dark" type="button" id="ss-claim">I have paid — issue my key</button>
-          <p class="cx-form-status" id="ss-claim-status" role="status" aria-live="polite"></p>
-          <div class="cx-key" id="ss-key" hidden>
-            <label for="ss-apikey">Managed API key — shown once, store it now</label>
-            <input id="ss-apikey" type="text" readonly>
-            <p class="cx-form-note">Endpoint: <code id="ss-endpoint"></code></p>
+        <span class="cx-kicker">Managed access</span>
+        <h2 class="cx-h2">Request a managed gateway.</h2>
+        <p class="cx-lead">Managed gateway access is available on request. Choose a reference tier and the team will scope access; card checkout is registered and awaiting verification, and Lightning appears when its backend is connected.</p>
+        <div class="cx-access-form" id="serve-form">
+          <p class="cx-form-note">Choose a reference tier on the <a href="/pricing">pricing page</a>. The team scopes the tier and the gateway issues your key once an approved rail settles.</p>
+          <div class="cx-btn-row">
+            <a class="cx-btn cx-btn--primary" href="#request-access">Request access</a>
+            <a class="cx-btn cx-btn--ghost" href="/pricing">See plans</a>
           </div>
         </div>
         <form class="cx-access-form" id="lookup-form" novalidate style="margin-top:1.5rem">
@@ -133,7 +110,7 @@
           <div class="cx-card">
             <span class="cx-card-num">PATH 02</span>
             <h3>Use the managed gateway</h3>
-            <p>Buy a managed gateway plan and get an endpoint, metered relay, RWA verification, and settlement operations.</p>
+            <p>Request a managed gateway plan and get an endpoint, metered relay, RWA verification, and settlement operations.</p>
             <div class="cx-btn-row"><a class="cx-btn cx-btn--ghost" href="/pricing">See managed plans</a></div>
           </div>
           <div class="cx-card">
@@ -183,9 +160,9 @@
             <p>Self-serve sign-up for a sandbox tenant and an API key, where the deployment enables it. <a href="/get-started/signup">Create a sandbox</a>.</p>
           </div>
           <div class="cx-card">
-            <span class="cx-card-num">SELF-SERVE</span>
+            <span class="cx-card-num">ON REQUEST</span>
             <h3>Managed gateway</h3>
-            <p>Pick a plan, pay by card, and receive your managed API key when the payment settles. Lightning is a pilot when its backend is connected. <a href="#self-serve">Buy a managed gateway</a>.</p>
+            <p>Request a managed gateway and the team scopes access. Lightning is a pilot when its backend is connected; card checkout is registered and awaiting verification. <a href="#request-access">Request access</a>.</p>
           </div>
           <div class="cx-card">
             <span class="cx-card-num">ON REQUEST</span>

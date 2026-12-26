@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -54,7 +56,12 @@ CHECKS_GREEN_RE = re.compile(
     r"^[-*]?\s*Required checks:\s*`?green`?\s*$",
     re.IGNORECASE | re.MULTILINE,
 )
-CI_RUN_URL_RE = re.compile(r"https://github\.com/[^\s)]+/actions/runs/[0-9]+")
+CI_RUN_URL_RE = re.compile(
+    r"(?:https://github\.com/[^\s)]+/actions/runs/[0-9]+"
+    r"|https://app\.circleci\.com/(?:pipelines/gh/[^\s)]+"
+    r"|workflow/[0-9a-f-]{36}"
+    r"|job/[0-9a-f-]{36}))"
+)
 BODY_SHA_RE = re.compile(r"^[-*]\s*Promotion source SHA:\s*`?([0-9a-f]{40})`?\s*$", re.IGNORECASE | re.MULTILINE)
 
 
@@ -85,6 +92,7 @@ class PullRequestContext:
     head_repo: str | None
     body: str
     actor: str
+    changed_files: tuple[str, ...] = ()
 
     @property
     def same_repository(self) -> bool:
@@ -109,6 +117,18 @@ def _has_heading(body: str, heading: str) -> bool:
         )
     )
 
+
+# Files that decide whether the gate holds. A pull request that edits one of these can weaken
+# every later check, so it needs an explicit owner decision recorded in the body. CircleCI reads
+# its config from the pull request head, which is why this rule exists at all: without it, a pull
+# request could rewrite the job that is supposed to judge it.
+PROTECTED_PATHS = (
+    "scripts/branch_promotion_policy.py",
+    "scripts/tests/test_branch_promotion_policy.py",
+    ".circleci/config.yml",
+    ".github/workflows/branch-promotion-policy.yml",
+)
+GATE_CHANGE_MARKER_RE = re.compile(r"GATE-CHANGE-APPROVED", re.IGNORECASE)
 
 EVIDENCE_PLACEHOLDER_RE = re.compile(
     r"complete\s+(?:all\s+fields|before\s+review)",
@@ -143,8 +163,9 @@ def _validate_system_gated_evidence(ctx: PullRequestContext, errors: list[str]) 
     body = ctx.body or ""
     if not CI_RUN_URL_RE.search(body):
         errors.append(
-            "System-gated evidence requires a CI run URL "
-            "(https://github.com/<org>/<repo>/actions/runs/<id>) for the promotion commit."
+            "System-gated evidence requires a CI run URL for the promotion commit: a "
+            "CircleCI pipeline or workflow (https://app.circleci.com/pipelines/gh/<org>/<repo>/<number>) "
+            "or a GitHub Actions run (https://github.com/<org>/<repo>/actions/runs/<id>)."
         )
     if not CHECKS_GREEN_RE.search(body):
         errors.append(
@@ -198,6 +219,29 @@ def _validate_generated_evidence(
         errors.append("Generated candidate commit window must start at the recorded target-base SHA.")
 
 
+def _validate_gate_self_protection(ctx: PullRequestContext) -> list[str]:
+    """A pull request that edits the gate needs an owner decision, recorded.
+
+    Unknown file lists fail closed. The alternative — treating "we were not told which files
+    changed" as "no protected file changed" — turns every lane that forgets to supply the list
+    into a bypass, and a bypass that reports green is worse than a blocked pull request.
+    """
+    if not ctx.changed_files:
+        return [
+            "changed files were not supplied, so the gate cannot tell whether this pull request "
+            "edits its own enforcement; supply pull_request.files"
+        ]
+    touched = sorted(path for path in ctx.changed_files if path in PROTECTED_PATHS)
+    if not touched:
+        return []
+    if GATE_CHANGE_MARKER_RE.search(ctx.body or ""):
+        return []
+    return [
+        "this pull request edits the promotion gate (" + ", ".join(touched) + "), so it needs "
+        "the owner decision marker GATE-CHANGE-APPROVED in the body"
+    ]
+
+
 def validate_pull_request(
     ctx: PullRequestContext,
     bootstrap_exception: BootstrapException = BOOTSTRAP_EXCEPTION,
@@ -209,6 +253,8 @@ def validate_pull_request(
 
     errors: list[str] = []
     body = ctx.body or ""
+
+    errors.extend(_validate_gate_self_protection(ctx))
 
     # Reverse-drift back-merge PRs (reconcile automation) target staged/dev with a
     # `backmerge/<source>-to-<target>` branch and are exempt from the forward
@@ -326,15 +372,79 @@ def context_from_event(event: dict[str, Any]) -> PullRequestContext:
         head_repo=pr.get("head", {}).get("repo", {}).get("full_name"),
         body=pr.get("body") or "",
         actor=pr.get("user", {}).get("login") or event.get("sender", {}).get("login", ""),
+        changed_files=_changed_files(pr),
     )
+
+
+def _changed_files(pr: dict[str, Any]) -> tuple[str, ...]:
+    """Read the touched paths from whichever shape the lane supplied.
+
+    The Actions event does not carry them and the API returns them from a separate endpoint, so
+    the workflow writes them into the event. Absent is not empty: an empty tuple means unknown,
+    and an unknown file list cannot clear a gate that turns on which files were touched.
+    """
+    files = pr.get("files")
+    if not isinstance(files, list):
+        return ()
+    names: list[str] = []
+    for entry in files:
+        name = entry.get("filename") if isinstance(entry, dict) else entry
+        if isinstance(name, str) and name:
+            names.append(name)
+    return tuple(names)
+
+
+def fetch_pull_request_event(repo: str, number: int) -> dict[str, Any]:
+    """Build the same event shape as GitHub from a public pull request.
+
+    The CircleCI lane has no event file, and the Actions lane cannot execute while the org is
+    billing-locked. Reading the PR from the public API keeps one mapping (context_from_event)
+    for both lanes instead of a second, drifting interpretation of the route.
+    """
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/pulls/{number}",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "conxian-promotion-gate",
+        },
+    )
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(request, timeout=30) as response:
+        pull_request = json.load(response)
+
+    files: list[dict[str, str]] = []
+    page = 1
+    while True:
+        page_request = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/pulls/{number}/files?per_page=100&page={page}",
+            headers=request.headers,
+        )
+        with urllib.request.urlopen(page_request, timeout=30) as response:
+            batch = json.load(response)
+        files.extend({"filename": entry["filename"]} for entry in batch)
+        if len(batch) < 100:
+            break
+        page += 1
+    pull_request["files"] = files
+    return {"pull_request": pull_request, "repository": pull_request.get("base", {}).get("repo", {})}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--event-path", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--event-path", type=Path)
+    source.add_argument("--pr", type=int)
+    parser.add_argument("--repo", help="owner/name; required with --pr")
     args = parser.parse_args()
 
-    event = json.loads(args.event_path.read_text(encoding="utf-8"))
+    if args.pr is not None:
+        if not args.repo:
+            parser.error("--repo is required with --pr")
+        event = fetch_pull_request_event(args.repo, args.pr)
+    else:
+        event = json.loads(args.event_path.read_text(encoding="utf-8"))
     ctx = context_from_event(event)
     errors = validate_pull_request(ctx)
     print(

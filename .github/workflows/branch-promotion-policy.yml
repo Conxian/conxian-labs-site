@@ -9,6 +9,10 @@ permissions:
   contents: read
   pull-requests: read
 
+# Scope: the route (feature -> dev -> staged -> main), the evidence each route requires, and the
+# gate's own enforcement surface. A pull request that edits scripts/branch_promotion_policy.py,
+# .circleci/config.yml or this file needs GATE-CHANGE-APPROVED in its body.
+#
 # A promotion PR receives synchronize/edited/ready_for_review events in quick
 # succession; without a concurrency group each event bills a full run. Keep only
 # the newest event per pull request so the previous run is cancelled.
@@ -29,6 +33,50 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 1
           persist-credentials: false
+
+      # The event does not carry the changed files, and the gate turns on them: a pull request
+      # that edits its own enforcement needs an owner decision. Attach the list here so the two
+      # lanes feed one rule rather than one lane enforcing and the other silently passing.
+      - name: Attach the changed-file list to the event
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+
+          event_path = os.environ["GITHUB_EVENT_PATH"]
+          with open(event_path, encoding="utf-8") as handle:
+              event = json.load(handle)
+
+          repo = event["repository"]["full_name"]
+          number = event["pull_request"]["number"]
+          token = os.environ.get("GH_TOKEN", "")
+
+          def get(url):
+              request = urllib.request.Request(
+                  url,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "User-Agent": "conxian-gate",
+                      "Authorization": f"Bearer {token}",
+                  },
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return json.load(response)
+
+          files, page = [], 1
+          while True:
+              batch = get(f"https://api.github.com/repos/{repo}/pulls/{number}/files?per_page=100&page={page}")
+              files += [{"filename": entry["filename"]} for entry in batch]
+              if len(batch) < 100:
+                  break
+              page += 1
+
+          event["pull_request"]["files"] = files
+          with open(event_path, "w", encoding="utf-8") as handle:
+              json.dump(event, handle)
+          print(f"attached {len(files)} changed files")
+          PY
 
       - name: Enforce exact route and evidence matrix
         env:

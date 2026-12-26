@@ -53,15 +53,10 @@
     ];
   }
 
-  // Every entry resolves to a distinct destination (page or in-page anchor) so
-  // no menu presents two labels for the same target.
-  var SOLUTIONS = [
-    ["/enterprise", "Financial infrastructure", "ISO 20022 bridging and settlement"],
-    ["/commercial", "Agentic commerce", "Metered machine-to-machine payments"],
-    ["/sdk", "Signing and custody", "Hardware-enforced key control"],
-    ["/operators", "Node operations", "Run and scale verification nodes"],
-  ];
-
+  // One unified Products menu is the single product surface. The former
+  // "Solutions" menu pointed at the same pages with different fragments, which
+  // made the IA look larger than it was; the use-case framing lives on each
+  // product page and on /commercial instead.
   var DEVELOPERS = [
     ["/docs", "Documentation", "Architecture and integration guides"],
     ["/changelog", "Changelog", "Dated record with proof links"],
@@ -113,7 +108,6 @@
       '<span class="cx-brand-text">CONXIAN<em>LABS</em></span></a>' +
       '<nav class="cx-links" aria-label="Primary">' +
       dropdown("Products", PRODUCTS) +
-      dropdown("Solutions", SOLUTIONS) +
       dropdown("Developers", DEVELOPERS) +
       '<a class="cx-navlink" href="/pricing">Pricing</a>' +
       dropdown("Company", COMPANY) +

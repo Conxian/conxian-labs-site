@@ -92,11 +92,13 @@ test.describe('Conxian Labs Comprehensive Site Verification', () => {
         await expect(page.getByRole('heading', { name: /Provision, manage, and scale/i })).toBeVisible();
         await expect(page.locator('main').getByRole('link', { name: 'Request access' }).first()).toHaveAttribute('href', '/get-started#request-access');
         await expect(page.locator('main')).toContainText('cancel');
-        // Card is the only live rail. The tier cards are reference-only and the
-        // Lightning pilot cannot start an invoice while its backend is down.
+        // Card checkout is registered and awaiting verification. Every rail is
+        // disabled and the page routes to request access instead of a purchase.
         await expect(page.locator('#plan-fieldset input:disabled')).toHaveCount(3);
         await expect(page.locator('input[name="rail"][value="lightning"]')).toBeDisabled();
-        await expect(page.locator('#ss-submit')).toHaveText('Continue to card checkout');
+        await expect(page.locator('input[name="rail"][value="card"]')).toBeDisabled();
+        await expect(page.locator('#ss-submit')).toHaveCount(0);
+        await expect(page.locator('main').getByRole('link', { name: 'Request access' }).first()).toHaveAttribute('href', '/get-started#request-access');
         await expect(page.locator('#ss-invoice')).toBeHidden();
         // No customer-facing link may point at the internal BOS operator surface.
         await expect(page.locator('main a[href*="bos.conxian-labs.com"]')).toHaveCount(0);
