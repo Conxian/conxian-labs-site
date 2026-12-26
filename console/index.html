@@ -547,6 +547,8 @@
         var lightningReady = p.lightningAvailable === true
           && Array.isArray(p.paymentRails)
           && p.paymentRails.indexOf("lightning-pilot") !== -1;
+        const cardReady = Array.isArray(p.paymentRails)
+          && p.paymentRails.indexOf("card") !== -1;
         if (lightningInput) lightningInput.disabled = !lightningReady;
         if (lightningLabel) {
           lightningLabel.classList.toggle("cx-plan--disabled", !lightningReady);
@@ -554,13 +556,13 @@
           lightningLabel.setAttribute("data-available", lightningReady ? "true" : "false");
         }
         if (p.pilot === true) {
-          O.setState(tier, "warn", lightningReady
-            ? "Early access pilot — production attestation is still pending. Card and Lightning are both available."
-            : "Early access pilot — production attestation is still pending. Card checkout is live; Lightning is unavailable until a funded backend is connected.");
+          O.setState(tier, "warn", "Early access pilot — production attestation is still pending. "
+            + [cardReady ? "Card checkout is available" : "Card checkout is registered and awaiting verification",
+               lightningReady ? "Lightning is available" : "Lightning is unavailable until a funded backend is connected"].join("; ") + ".");
         } else if (p.availability === "available" || p.productionSupported === true) {
-          O.setState(tier, "ok", lightningReady
-            ? "Managed tier is live. Card and Lightning are both available."
-            : "Managed tier is live. Card checkout is available; Lightning requires a connected backend.");
+          O.setState(tier, "ok", "Managed tier is live. "
+            + [cardReady ? "Card checkout is available" : "Card checkout is registered and awaiting verification",
+               lightningReady ? "Lightning is available" : "Lightning requires a connected backend"].join("; ") + ".");
         } else {
           O.setState(tier, "error", "Managed checkout is not available right now. Request access and the team will scope it.");
           if (submitBtn) submitBtn.disabled = true;
