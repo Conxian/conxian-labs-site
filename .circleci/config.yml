@@ -68,6 +68,26 @@ jobs:
               -o /tmp/branch_promotion_policy.py
             python3 /tmp/branch_promotion_policy.py --event-path /tmp/event.json
 
+  # CircleCI Smarter Testing (Playwright, chromium). The `tests` suite
+  # (.circleci/test-suites.yml) discovers *.spec.* under tests/. CLI + testsuite
+  # extension are pre-installed in the container; do not install the local extension.
+  tests:
+    docker:
+      - image: cimg/node:26.13.1
+    parallelism: 2
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: install deps
+          command: npm ci
+      - run:
+          name: install chromium for Playwright
+          command: npx playwright install --with-deps chromium
+      - run:
+          name: test (split by timing across nodes, results to the Tests tab)
+          command: circleci testsuite run "tests"
+
 workflows:
   ci:
     jobs:
@@ -76,9 +96,5 @@ workflows:
           name: verify
           package_manager: npm
           build_cmd: npm run test:api
-      - conxian/node-test:
-          name: tests
-          package_manager: npm
-          runner: playwright
-          browsers: true
+      - tests:
           requires: [verify]
